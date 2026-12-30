@@ -1,0 +1,8 @@
+# Keep binary media out of text diffs.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.mp4 binary
+*.webm binary
+*.glb binary

@@ -27,3 +27,8 @@ The full legal text is available at
 Source code in this repository is licensed separately under the MIT License;
 see [LICENSE](LICENSE). Project documentation is provided to explain the
 project and is not a substitute for the license text.
+
+Third-party assets keep their own licenses and are not covered by the
+CC BY-SA 4.0 dedication above. In particular, the celestial-body textures in
+`assets/textures` are licensed under CC BY 4.0; see
+[`assets/textures/ATTRIBUTION.md`](assets/textures/ATTRIBUTION.md).

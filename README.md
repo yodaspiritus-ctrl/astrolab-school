@@ -53,6 +53,20 @@ All of this is planned for one browser tab, on any device, without installation,
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list of goals. Estimates are plans, not delivery commitments.
 
+## Visual assets
+
+The first texture pack is ready for the future planetarium:
+
+![Preview of the Sun, Moon, and eight planet textures](assets/textures/preview.jpg)
+
+It includes ten **2048 × 1024 equirectangular color textures**: the Sun, the
+Moon, and all eight planets. The images are ready to be wrapped around spheres
+when the 3D scene is implemented. See
+[assets/textures/README.md](assets/textures/README.md) for file notes and usage
+guidance, and
+[assets/textures/ATTRIBUTION.md](assets/textures/ATTRIBUTION.md) for CC BY 4.0
+credit and source details.
+
 ## Project structure
 
 ```text
@@ -62,6 +76,9 @@ astrolab-school/
 ├── LICENSE                   MIT license for source code
 ├── CONTENT_LICENSE.md        CC BY-SA 4.0 statement for educational content
 ├── .gitignore                Dependencies, build output, environment files, OS junk
+├── .gitattributes            Binary handling for media files
+├── assets/
+│   └── textures/             CC BY 4.0 celestial-body textures and attribution
 └── docs/
     ├── PROJECT_BRIEF.md      Full project description and mission
     └── ROADMAP.md            Short-term, mid-term, and long-term goals
@@ -83,6 +100,7 @@ Project ideas and proposals should be discussed in an issue before large changes
 
 - **Source code:** [MIT](LICENSE).
 - **Educational content** — lesson texts, quiz questions, teacher guides, and other learning materials — is licensed under [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/). See [CONTENT_LICENSE.md](CONTENT_LICENSE.md).
+- **Third-party visual assets** — the celestial-body textures in `assets/textures` — are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with attribution in [assets/textures/ATTRIBUTION.md](assets/textures/ATTRIBUTION.md).
 
 AstroLab School is an education-only project. It does not collect personal data from students, display advertisements, or share student data with third parties.
 
