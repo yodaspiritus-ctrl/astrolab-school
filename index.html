@@ -25,7 +25,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <span class="version-pill">v0.2.1 · Solar System labs</span>
+          <span class="version-pill">v0.3.0 · Solar System labs</span>
           <button
             id="toggle-music"
             class="ghost-button ghost-button--music"
@@ -50,6 +50,7 @@
         </button>
         <button class="mode-button" type="button" data-mode="orbit-lab">Orbit lab</button>
         <button class="mode-button" type="button" data-mode="moon-phases">Moon phases</button>
+        <button class="mode-button" type="button" data-mode="eclipses">Eclipses</button>
       </nav>
 
       <div id="time-nav" class="time-nav" role="group" aria-label="Time scale">
@@ -301,6 +302,108 @@
           <p class="lab-hint">
             Slide to a phase. Press <strong>Resume</strong> in the header to watch a full
             lunar month play automatically.
+          </p>
+        </div>
+      </aside>
+
+      <aside id="eclipse-panel" class="lab-panel" aria-labelledby="eclipse-title" hidden>
+        <div class="info-header">
+          <p class="info-kicker">Eclipse lab</p>
+          <button
+            id="eclipse-toggle"
+            class="info-toggle"
+            type="button"
+            aria-controls="eclipse-body"
+            aria-expanded="true"
+          >
+            <span id="eclipse-toggle-label">Hide controls</span>
+            <svg class="info-chevron" viewBox="0 0 12 8" aria-hidden="true">
+              <path d="M1 1.5 6 6.5l5-5" />
+            </svg>
+          </button>
+        </div>
+        <h2 id="eclipse-title" class="info-title">Eclipses</h2>
+        <p class="info-tagline">
+          Why the Moon does not land in Earth’s shadow every month.
+        </p>
+        <div id="eclipse-body" class="lab-body">
+          <div class="lab-block">
+            <span id="eclipse-kind-label" class="lab-label">Which eclipse?</span>
+            <div
+              id="eclipse-kind"
+              class="preset-row"
+              role="group"
+              aria-labelledby="eclipse-kind-label"
+            >
+              <button
+                class="preset-button"
+                type="button"
+                data-eclipse-kind="solar"
+                aria-pressed="true"
+              >
+                Solar
+              </button>
+              <button
+                class="preset-button"
+                type="button"
+                data-eclipse-kind="lunar"
+                aria-pressed="false"
+              >
+                Lunar
+              </button>
+            </div>
+            <p class="lab-note lab-note--tight">
+              Solar: the Moon passes in front of the Sun at new moon. Lunar: the Moon enters Earth’s shadow at full moon.
+            </p>
+          </div>
+          <div class="lab-controls">
+            <div class="lab-control">
+              <div class="lab-label-row">
+                <label for="eclipse-node">Node-line angle from the Sun–Earth line</label>
+                <output id="eclipse-node-value" for="eclipse-node">0°</output>
+              </div>
+              <input
+                id="eclipse-node"
+                class="lab-range"
+                type="range"
+                min="0"
+                max="60"
+                step="1"
+                value="0"
+              />
+            </div>
+            <div class="lab-control">
+              <div class="lab-label-row">
+                <label for="eclipse-inclination">Lunar orbit inclination</label>
+                <output id="eclipse-inclination-value" for="eclipse-inclination">5.1°</output>
+              </div>
+              <input
+                id="eclipse-inclination"
+                class="lab-range"
+                type="range"
+                min="0"
+                max="10"
+                step="0.1"
+                value="5.145"
+              />
+            </div>
+          </div>
+          <div class="phase-summary eclipse-summary">
+            <strong id="eclipse-result" class="phase-name">Total solar eclipse</strong>
+            <span id="eclipse-coverage" class="phase-illum">100% covered</span>
+            <span id="eclipse-season" class="phase-day">Eclipse season: nodes aligned</span>
+          </div>
+          <div class="info-highlight">
+            <span class="info-highlight-label">Try this</span>
+            <p id="eclipse-description" class="info-highlight-text">
+              Slide the node angle away from 0° and watch the Moon move off the Sun–Earth line: the eclipse turns partial, then disappears.
+            </p>
+          </div>
+          <p class="lab-note">
+            Top view from above Earth’s north pole, not to scale. The Moon’s orbit is tilted by about 5.1° to the ecliptic, so it crosses the Sun–Earth line only near its nodes. Those nodes line up with the Sun twice a year — the eclipse seasons.
+          </p>
+          <p class="lab-hint">
+            The Moon always crosses the nodes at the same points of its orbit; sliding the <strong>node line</strong> simulates how that line shifts slowly through the year.
           </p>
         </div>
       </aside>

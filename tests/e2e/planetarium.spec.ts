@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 
 test.describe('AstroLab School v0.2 Solar System labs', () => {
   test('loads the 3D scene and lets a student explore worlds', async ({ page }) => {
+    // Software WebGL in headless Chromium can take tens of seconds for the
+    // first interaction; keep this end-to-end walkthrough generous.
+    test.setTimeout(90_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -380,8 +383,9 @@ test.describe('AstroLab School v0.2 Solar System labs', () => {
 
     await page.goto('/#orbit-lab');
     await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
-    const simulation = page.getByRole('button', { name: 'Simulation', exact: true });
-    const realTime = page.getByRole('button', { name: 'Real time', exact: true });
+    const timeNav = page.getByRole('group', { name: 'Time scale' });
+    const simulation = timeNav.getByRole('button', { name: 'Simulation', exact: true });
+    const realTime = timeNav.getByRole('button', { name: 'Real time', exact: true });
     await expect(simulation).toHaveAttribute('aria-pressed', 'true');
     await expect(realTime).toHaveAttribute('aria-pressed', 'false');
 
@@ -400,9 +404,15 @@ test.describe('AstroLab School v0.2 Solar System labs', () => {
     await expect
       .poll(() => page.evaluate(() => window.__astrolab?.getState().timeMode))
       .toBe('real');
+    // In real time the comet moves only a tiny fraction of a pixel per second,
+    // while the 3-decimal AU readout can still round to the next unit when a
+    // slow headless frame lands on the boundary. Compare the numeric change
+    // over two seconds instead of demanding an identical rounded string.
     const realStart = await page.locator('#orbit-live-distance').textContent();
-    await page.waitForTimeout(800);
-    expect(await page.locator('#orbit-live-distance').textContent()).toBe(realStart);
+    await page.waitForTimeout(2_000);
+    const realEnd = await page.locator('#orbit-live-distance').textContent();
+    const parseAu = (text: string | null): number => Number.parseFloat((text ?? '0').replace(' AU', ''));
+    expect(Math.abs(parseAu(realEnd) - parseAu(realStart))).toBeLessThanOrEqual(0.001);
 
     await simulation.click();
     await expect(simulation).toHaveAttribute('aria-pressed', 'true');
@@ -411,7 +421,7 @@ test.describe('AstroLab School v0.2 Solar System labs', () => {
     );
     await expect
       .poll(() => page.locator('#orbit-live-distance').textContent(), { timeout: 6_000 })
-      .not.toBe(realStart);
+      .not.toBe(realEnd);
 
     // The time scale is global and also governs the Moon-phase cycle.
     await page.getByRole('button', { name: 'Moon phases', exact: true }).click();
@@ -433,6 +443,126 @@ test.describe('AstroLab School v0.2 Solar System labs', () => {
         timeout: 6_000,
       })
       .not.toBe(realDayEnd);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('AstroLab School solar and lunar eclipses', () => {
+  test('explores eclipses, the eclipse season, and why they do not happen every month', async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#eclipses');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(
+      page.getByRole('button', { name: 'Eclipses', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Eclipses' }),
+    ).toBeVisible();
+    await expect(page.locator('canvas.eclipse-lab-canvas')).toBeVisible();
+    expect(await page.evaluate(() => window.__astrolab?.getState())).toMatchObject({
+      mode: 'eclipses',
+      eclipseReady: true,
+      eclipseKind: 'solar',
+      eclipseNodeDeg: 0,
+    });
+
+    const panel = page.locator('#eclipse-panel');
+    if (
+      await panel.evaluate((element) => element.classList.contains('is-collapsed'))
+    ) {
+      await panel.getByRole('button', { name: 'Show controls' }).click();
+    }
+
+    // At the node, a mean-distance new moon gives an annular solar eclipse.
+    await expect(page.locator('#eclipse-result')).toHaveText('Annular solar eclipse');
+    await expect(page.locator('#eclipse-coverage')).toContainText('covered');
+    await expect(page.locator('#eclipse-season')).toContainText('Eclipse season');
+
+    // Moving the node line far from the Sun–Earth line removes the eclipse.
+    await page.locator('#eclipse-node').evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '20';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(page.locator('#eclipse-node-value')).toHaveText('20°');
+    await expect(page.locator('#eclipse-result')).toHaveText('No eclipse');
+    await expect(page.locator('#eclipse-season')).toContainText('Outside the eclipse season');
+
+    // A small offset still yields a partial eclipse inside the season.
+    await page.locator('#eclipse-node').evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '4';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(page.locator('#eclipse-result')).toHaveText('Partial solar eclipse');
+
+    // Node aligned again, switch to the lunar view at full moon.
+    await page.locator('#eclipse-node').evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '0';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await panel.getByRole('button', { name: 'Lunar', exact: true }).click();
+    await expect(page.locator('#eclipse-result')).toHaveText('Total lunar eclipse');
+    expect(await page.evaluate(() => window.__astrolab?.getState().eclipseKind)).toBe(
+      'lunar',
+    );
+    await expect(
+      panel.getByRole('button', { name: 'Lunar', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    // A moderate node offset keeps the Moon inside the umbra; raising the
+    // inclination then increases the miss until only a partial eclipse remains.
+    await page.locator('#eclipse-node').evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '4';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(page.locator('#eclipse-result')).toHaveText('Total lunar eclipse');
+    await page.locator('#eclipse-inclination').evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '10';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(page.locator('#eclipse-inclination-value')).toHaveText('10.0°');
+    await expect(page.locator('#eclipse-result')).toHaveText('Partial lunar eclipse');
+    expect(await page.evaluate(() => window.__astrolab?.getState().eclipseInclinationDeg)).toBe(
+      10,
+    );
+
+    // Going back to a small inclination and aligned nodes restores the eclipse;
+    // zero inclination makes both every-month eclipses possible.
+    await page.locator('#eclipse-node').evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '0';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.locator('#eclipse-inclination').evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '0';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(page.locator('#eclipse-result')).toHaveText('Total lunar eclipse');
+
+    // Pause/resume works in this lab too.
+    await page.getByRole('button', { name: 'Pause animation' }).click();
+    await expect(page.getByRole('button', { name: 'Resume animation' })).toBeVisible();
+    await page.getByRole('button', { name: 'Resume animation' }).click();
+
+    // The other labs remain reachable.
+    await page.getByRole('button', { name: 'Moon phases', exact: true }).click();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Phases of the Moon' }),
+    ).toBeVisible();
+    await expect(page.locator('canvas.moon-lab-canvas')).toBeVisible();
     expect(errors).toEqual([]);
   });
 });

@@ -1,18 +1,19 @@
 # Roadmap
 
 This roadmap describes the intended direction of AstroLab School. The
-planetarium, Orbit lab, and Moon phases labs are on `main`; later items are
-planned work and the application has not yet been publicly deployed. Timelines
-are planning estimates, not commitments. Progress is tracked through issues and
-milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md) for what is
-currently implemented.
+planetarium, Orbit lab, Moon phases, and Eclipses labs are on `main`; the v0.2
+visual scope is complete (release 0.3.0). Later items are planned work and the
+application has not yet been publicly deployed. Timelines are planning
+estimates, not commitments. Progress is tracked through issues and milestones
+in this repository. See [CHANGELOG.md](../CHANGELOG.md) for what is currently
+implemented.
 
 ## Release milestones
 
 | Version | Scope | Planning estimate | Status |
 |---|---|---|---|
 | **v0.1** | 3D planetarium, OrbitControls, star field | 3 weeks | Implemented on `main` |
-| **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks | Orbit lab and Moon phases implemented; eclipses planned next |
+| **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks | Implemented on `main` (release 0.3.0) |
 | **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | Planned |
 | **v1.0** | Gamification, progress, mobile layout | 4 weeks | Planned |
 
@@ -60,7 +61,7 @@ The first browser application foundation is in place on `main`:
 The stack is Vite, TypeScript, Three.js for the 3D scene, and Canvas 2D plus
 plain DOM/CSS for the 2D labs and interface.
 
-## Second implementation milestone (v0.2, in progress)
+## Second implementation milestone (v0.2, complete)
 
 The Orbit lab and Moon phases labs are implemented on `main`:
 
@@ -77,14 +78,18 @@ The Orbit lab and Moon phases labs are implemented on `main`:
   mean synodic month. The model uses a circular lunar orbit and mean motion and
   does not yet include orbital inclination, axial tilt, or elliptical
   eccentricity.
-- Both labs use Canvas 2D, are keyboard accessible through native controls,
-  fit desktop and mobile layouts, and remain usable if WebGL 2 is unavailable.
+- **Eclipses** is a fourth Canvas 2D lab: solar and lunar views at syzygy;
+  node-line angle and inclination sliders; tilted lunar orbit and amber
+  nodes; umbra and penumbra cones; classification as none, partial, annular,
+  or total; coverage percentage; eclipse-season readout. The model uses real
+  angular radii and shadow geometry with exaggerated on-screen scale, and
+  shows why the 5.1° lunar inclination limits eclipses to seasons.
+- The Canvas 2D labs are keyboard accessible through native controls, fit
+  desktop and mobile layouts, remain usable if WebGL 2 is unavailable, and
+  only paint while active.
 - A global **Simulation / Real time** switch changes the pace in all three
   labs. Simulation keeps the compressed rates for a clear overview; Real time
   uses one physical second per elapsed second and continues from the current
   illustrative state rather than performing a live ephemeris lookup.
 
-Still to come in the original v0.2 scope: interactive **solar and lunar
-eclipses**, including umbra/penumbra geometry and the reason eclipses do not
-happen every month. After that, v0.3 adds the first ten mini-lessons and three
-quizzes.
+The next milestone, v0.3, adds the first ten mini-lessons and three quizzes.

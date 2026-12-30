@@ -1,6 +1,6 @@
 # Screenshot Attribution
 
-The images in this folder are screenshots of the AstroLab School v0.2.1
+The images in this folder are screenshots of the AstroLab School v0.3.0
 application (the 3D planetarium, Orbit lab, and Moon phases) in desktop and
 mobile Chromium, captured on 30 December 2026.
 

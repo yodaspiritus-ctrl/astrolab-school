@@ -6,12 +6,12 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.2.1 Solar System labs** is implemented on `main`. The
-> planetarium, Orbit lab, and Moon phases are playable locally; the project is
-> not yet publicly deployed. Solar and lunar eclipses, mini-lessons, quizzes,
-> and progress are planned for later milestones.
+> **Project status:** **v0.3.0 Solar System labs** is implemented on `main`. The
+> planetarium, Orbit lab, Moon phases, and Eclipses labs are playable locally;
+> the project is not yet publicly deployed. The **v0.2** roadmap scope is now
+> complete. Mini-lessons, quizzes, and progress are planned for v0.3 and v1.0.
 
-![AstroLab School v0.2: the desktop 3D planetarium](docs/screenshots/desktop-overview.jpg)
+![AstroLab School v0.3: the desktop 3D planetarium](docs/screenshots/desktop-overview.jpg)
 
 *The 3D planetarium. Sizes, distances, positions, and motion are schematic; the
 open fact card uses NASA reference data.*
@@ -22,7 +22,7 @@ Astronomy is one of the most visual subjects in school, yet it is often taught t
 
 As a result, topics from Moon phases to Kepler's laws can become a list of facts to memorize instead of a living picture of the world. AstroLab School aims to make that picture interactive and accessible.
 
-## What you can do in v0.2
+## What you can do in v0.3
 
 Use the three tabs under the header to move between the labs.
 
@@ -80,6 +80,27 @@ Deep link: add `#orbit-lab` to the local preview URL.
 
 Deep link: add `#moon-phases` to the local preview URL.
 
+### Eclipses
+
+![Eclipse lab showing the node line and shadow cones](docs/screenshots/desktop-eclipses-solar.jpg)
+
+- **Compare solar and lunar** — the **Solar** view puts the Moon between the
+  Sun and Earth at new moon; the **Lunar** view puts it on the far side at full
+  moon. The Sun sits on the left, Earth at the center and the Moon on its
+  designed lunar orbit.
+- **Slide the node-line angle** (0–60°) to rotate the Moon's line of nodes
+  relative to the Sun–Earth line. The two amber node points, tilted lunar
+  orbit, Moon offset, and shadow cones move together: the eclipse turns
+  partial and then vanishes outside the eclipse season.
+- **Change the lunar orbit inclination** (0–10°, default 5.145°) to see why a
+  flat orbit would line up for eclipses every month while the real 5.1° tilt
+  limits eclipses to the seasons.
+- **Read the result live** — No eclipse, Partial, Annular, or Total, a
+  coverage percentage, a "nodes aligned · eclipse season" indicator, and a
+  plain-language explanation.
+
+Deep link: add `#eclipses` to the local preview URL.
+
 ### Across all labs
 
 - **Choose the time scale** — the **Speed** switch offers **Simulation** for an
@@ -132,6 +153,16 @@ can plan around them.
   orbit, the 5° orbital inclination, axial tilt, or eclipses, and its sizes and
   distances are not to scale. The "view from Earth" follows the northern
   hemisphere's convention.
+- **Eclipses:** a schematic top view from above Earth's north pole. The Sun
+  radius and Earth–Moon distances are real physical values for the angular
+  geometry: Sun and Moon angular radii, umbra/penumbra cones, overlap-area
+  classification (no eclipse, partial, annular, or total), and eclipse-season
+  screening. The node-line angle models the slowly rotating line of nodes;
+  the inclination slider encodes how far the Moon is displaced above or below
+  the ecliptic at syzygy. The lab deliberately exaggerates the drawn tilt so
+  the geometry is readable at classroom scale and does not simulate an
+  ephemeris for a specific date. The angular sizes of the Sun, Earth, and
+  Moon on screen are schematic.
 - **Time scale:** **Simulation** uses the compressed rates described above
   (about 36 seconds per Earth year in the planetarium and Orbit lab, about 48
   seconds per Earth day in the planetarium, and one synodic month in 48 seconds
@@ -175,15 +206,17 @@ pnpm exec playwright install chromium   # first browser-test run only
 pnpm test:e2e
 ```
 
-The unit suite currently includes **40 checks**: the reference dataset, fact
+The unit suite currently includes **55 checks**: the reference dataset, fact
 formatting, illustrative motion, the seeded generator, ambient harmony, a
 Kepler-equation solver, Kepler's third law, the vis-viva speed law, equal-area
-sector comparison, the Moon phase model, and the real-time pace helpers. The
-Playwright suite runs **12
+sector comparison, the Moon phase model, the real-time pace helpers, and the
+eclipse angular geometry (umbra, overlap area, solar/lunar classification,
+eclipse season). The Playwright suite runs **14
 scenarios** in desktop and mobile Chromium: the 3D scene and direct picking,
 deep links, the music toggle and audio state, Orbit lab presets/sliders/live
-readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, and
-the Simulation / Real time switch across the Orbit lab and Moon phases.
+readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, the
+Simulation / Real time switch, and the Eclipse lab's solar/lunar views, node
+and inclination sliders, eclipse-season status, and local pause control.
 
 ## Under the hood
 
@@ -198,10 +231,11 @@ The main modules are:
 |---|---|
 | [`src/data/bodies.ts`](src/data/bodies.ts) | NASA reference values and schematic planetarium parameters |
 | [`src/data/orbitPresets.ts`](src/data/orbitPresets.ts) | Orbit lab presets and their comparison data |
-| [`src/domain/`](src/domain) | Fact formatting, illustrative motion, Kepler solver, Moon-phase model, real-time pace helpers, seeded PRNG |
+| [`src/domain/`](src/domain) | Fact formatting, illustrative motion, Kepler solver, Moon-phase model, eclipse geometry, real-time pace helpers, seeded PRNG |
 | [`src/scene/Planetarium.ts`](src/scene/Planetarium.ts) | Three.js scene, labels, camera choreography, picking, animation |
 | [`src/scene/OrbitLab.ts`](src/scene/OrbitLab.ts) | Canvas 2D orbit diagram, Kepler motion, velocity arrow, equal-area wedges |
 | [`src/scene/MoonPhases.ts`](src/scene/MoonPhases.ts) | Canvas 2D Earth–Moon geometry and Earth-view phase inset |
+| [`src/scene/EclipseLab.ts`](src/scene/EclipseLab.ts) | Canvas 2D eclipse diagram: node line, inclined orbit, shadow cones |
 | [`src/scene/canvasSupport.ts`](src/scene/canvasSupport.ts) | Shared canvas backdrop, labels, layout safety area, sphere drawing |
 | [`src/scene/starfield.ts`](src/scene/starfield.ts) | Seeded procedural 3D star field |
 | [`src/scene/sunGlow.ts`](src/scene/sunGlow.ts) | Procedural solar halo |
@@ -210,8 +244,8 @@ The main modules are:
 | [`tests/unit/`](tests/unit) | Vitest checks for data and pure helpers |
 | [`tests/e2e/`](tests/e2e) | Playwright browser scenarios |
 
-The later product vision includes eclipses, mini-lessons, quizzes, and
-optional local progress and badges. Everything is intended to stay in one
+The later product vision includes mini-lessons, quizzes, and optional local
+progress and badges. Everything is intended to stay in one
 browser tab, on any device, without installation, accounts, ads, or tracking.
 
 ## Who it is for
@@ -236,13 +270,12 @@ browser tab, on any device, without installation, accounts, ads, or tracking.
 | Version | Scope | Planning estimate | Status |
 |---|---|---|---|
 | **v0.1** | 3D planetarium, camera controls, star field | 3 weeks | Implemented on `main` |
-| **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks | Orbit lab and Moon phases implemented; eclipses remain planned |
+| **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks | Implemented on `main` (completed in release 0.3.0) |
 | **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | Planned |
 | **v1.0** | Gamification, progress, mobile layout | 4 weeks | Planned |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list of goals and scientific
-scope. Estimates are plans, not delivery commitments. The next visual feature
-is solar and lunar eclipses.
+scope. Estimates are plans, not delivery commitments.
 
 ## Visual assets
 

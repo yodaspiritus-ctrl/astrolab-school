@@ -33,6 +33,8 @@ interface Star {
 export class CanvasBackdrop {
   private stars: Star[] = [];
   private cachedKey = '';
+  private bitmap: HTMLCanvasElement | null = null;
+  private bitmapKey = '';
 
   constructor(
     private readonly seed: number,
@@ -40,6 +42,31 @@ export class CanvasBackdrop {
   ) {}
 
   draw(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+    // The star field is static. Rasterize it once per size into an offscreen
+    // bitmap, then blit the bitmap on each animation frame; drawing hundreds
+    // of individual arcs every frame was costly for software Canvas.
+    const key = `${Math.round(width)}x${Math.round(height)}`;
+    if (!this.bitmap || this.bitmapKey !== key) {
+      const ratio = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+      const bitmap = document.createElement('canvas');
+      bitmap.width = Math.max(1, Math.round(width * ratio));
+      bitmap.height = Math.max(1, Math.round(height * ratio));
+      const bitmapContext = bitmap.getContext('2d');
+      if (bitmapContext) {
+        bitmapContext.scale(ratio, ratio);
+        this.renderBackdrop(bitmapContext, width, height);
+        this.bitmap = bitmap;
+        this.bitmapKey = key;
+      }
+    }
+    if (this.bitmap) {
+      ctx.drawImage(this.bitmap, 0, 0, width, height);
+      return;
+    }
+    this.renderBackdrop(ctx, width, height);
+  }
+
+  private renderBackdrop(ctx: CanvasRenderingContext2D, width: number, height: number): void {
     this.ensureStars(width, height);
     const centerX = width * 0.52;
     const centerY = height * 0.44;

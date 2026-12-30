@@ -6,9 +6,43 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Planning for v0.3: 10 mini-lessons and 3 quizzes. The next visual feature is
-solar and lunar eclipses, the remaining part of the v0.2 roadmap.
+Planning for v0.3.1: the first 10 mini-lessons and 3 quizzes.
 
+## [0.3.0] — 2026-12-31
+
+### Added
+
+- **Eclipses** tab, a fourth Canvas 2D laboratory, with deep link `#eclipses`.
+  - **Solar and lunar** views switch between a new-moon solar eclipse and a
+    full-moon lunar eclipse.
+  - **Node-line angle** (0–60°) shows the lunar orbit's tilt relative to the
+    Sun–Earth line. The two amber nodes, the tilted orbit frame, the Moon's
+    offset, and the shadow cones update together.
+  - **Inclination slider** (0–10°, default 5.145°) shows that a flat lunar
+    orbit would line up for eclipses every month, while the real 5.1° tilt
+    keeps them to the eclipse seasons.
+  - **Classification and readout**: no eclipse, partial, annular, or total,
+    with a coverage percentage, eclipse-season state, and plain-language
+    explanation.
+- **Eclipse geometry module** (`src/domain/eclipses.ts`): angular radii of
+  Sun and Moon, umbra/penumbra geometry at lunar distance, disc-overlap area,
+  eclipse classification at syzygy, and eclipse-season screening; covered by
+  15 unit tests.
+- Eclipses lab screenshots for desktop and mobile, and unit/browser tests.
+
+### Changed
+
+- Canvas 2D labs lazy-load their offscreen bitmaps and only draw while active;
+  hidden labs stop rendering, improving performance on software-rendered
+  devices. The static Eclipse diagram paints only when controls change.
+- Inactive Canvas labs initialise lazily, so the planetarium's first view
+  stays responsive.
+
+### Fixed
+
+- Corrected Earth's umbra angular formula in the eclipse model after the unit
+  tests caught an error (Earth's shadow edge uses Earth's radius at lunar
+  distance, not the Sun's position).
 ## [0.2.1] — 2026-12-30
 
 ### Added

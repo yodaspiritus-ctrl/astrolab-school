@@ -23,18 +23,20 @@ import {
   type MoonPhaseMilestone,
 } from '../domain/moonPhases';
 import type { TimeMode } from '../domain/time';
+import { MOON_ORBIT_INCLINATION_DEG } from '../domain/eclipses';
+import { EclipseLab, type EclipseReadout, type EclipsesKind } from '../scene/EclipseLab';
 import { MoonPhases } from '../scene/MoonPhases';
 import { OrbitLab, type OrbitReadout } from '../scene/OrbitLab';
 import { Planetarium } from '../scene/Planetarium';
 
-type ModeId = 'planetarium' | 'orbit-lab' | 'moon-phases';
+type ModeId = 'planetarium' | 'orbit-lab' | 'moon-phases' | 'eclipses';
 
 const OVERVIEW = {
   kicker: 'Explore',
   title: 'The Solar System',
   tagline: 'One star. Eight planets. A Moon to begin.',
   description:
-    'AstroLab School turns astronomy into a place you can explore. Drag to look around, zoom in on a world, or choose one from the list. Then visit Orbit lab to shape a planetary orbit and Moon phases to see why the Moon changes shape. Sizes, distances, and speeds are compressed; open facts use NASA reference data.',
+    'AstroLab School turns astronomy into a place you can explore. Drag to look around, zoom in on a world, or choose one from the list. Then visit Orbit lab to shape a planetary orbit, Moon phases to see why the Moon changes shape, and Eclipses to discover why they do not happen every month. Sizes, distances, and speeds are compressed; open facts use NASA reference data.',
   facts: [
     { label: 'Star', value: '1 — the Sun' },
     { label: 'Planets', value: '8' },
@@ -55,6 +57,7 @@ interface AppState {
   sceneReady: boolean;
   orbitReady: boolean;
   moonReady: boolean;
+  eclipseReady: boolean;
   loadingDone: boolean;
   orbitPresetId: OrbitPresetId;
   orbitA: number;
@@ -63,6 +66,10 @@ interface AppState {
   orbitExpanded: boolean;
   moonDay: number;
   moonExpanded: boolean;
+  eclipseKind: EclipsesKind;
+  eclipseNodeDeg: number;
+  eclipseInclinationDeg: number;
+  eclipseExpanded: boolean;
   timeMode: TimeMode;
 }
 
@@ -75,11 +82,15 @@ interface DebugState {
   readonly sceneReady: boolean;
   readonly orbitReady: boolean;
   readonly moonReady: boolean;
+  readonly eclipseReady: boolean;
   readonly orbitA: number;
   readonly orbitE: number;
   readonly orbitPresetId: OrbitPresetId;
   readonly orbitShowSectors: boolean;
   readonly moonDay: number;
+  readonly eclipseKind: EclipsesKind;
+  readonly eclipseNodeDeg: number;
+  readonly eclipseInclinationDeg: number;
   readonly timeMode: TimeMode;
 }
 
@@ -89,6 +100,8 @@ interface AstrolabDebugApi {
   setOrbit: (aAu: number, eccentricity: number) => void;
   setMoonDay: (day: number) => void;
   setTimeMode: (mode: TimeMode) => void;
+  setEclipseKind: (kind: EclipsesKind) => void;
+  setEclipseNodeDeg: (degrees: number) => void;
   projectBody: (id: BodyId) => { x: number; y: number } | null;
   getState: () => DebugState;
 }
@@ -106,7 +119,12 @@ function requireElement<T extends HTMLElement>(id: string): T {
 }
 
 function isModeId(value: string | undefined): value is ModeId {
-  return value === 'planetarium' || value === 'orbit-lab' || value === 'moon-phases';
+  return (
+    value === 'planetarium' ||
+    value === 'orbit-lab' ||
+    value === 'moon-phases' ||
+    value === 'eclipses'
+  );
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
@@ -167,6 +185,19 @@ export function createAstroLabApp(): void {
   const moonDayReadout = requireElement<HTMLElement>('moon-day-readout');
   const moonMilestones = requireElement<HTMLDivElement>('moon-milestones');
 
+  const eclipsePanel = requireElement<HTMLElement>('eclipse-panel');
+  const eclipseToggle = requireElement<HTMLButtonElement>('eclipse-toggle');
+  const eclipseToggleLabel = requireElement<HTMLSpanElement>('eclipse-toggle-label');
+  const eclipseKindGroup = requireElement<HTMLDivElement>('eclipse-kind');
+  const eclipseNodeInput = requireElement<HTMLInputElement>('eclipse-node');
+  const eclipseNodeValue = requireElement<HTMLOutputElement>('eclipse-node-value');
+  const eclipseInclinationInput = requireElement<HTMLInputElement>('eclipse-inclination');
+  const eclipseInclinationValue = requireElement<HTMLOutputElement>('eclipse-inclination-value');
+  const eclipseResult = requireElement<HTMLElement>('eclipse-result');
+  const eclipseCoverage = requireElement<HTMLElement>('eclipse-coverage');
+  const eclipseSeason = requireElement<HTMLElement>('eclipse-season');
+  const eclipseDescription = requireElement<HTMLElement>('eclipse-description');
+
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobileQuery = window.matchMedia('(max-width: 1080px)');
   const initialPreset = getOrbitPreset(DEFAULT_ORBIT_PRESET_ID);
@@ -180,6 +211,7 @@ export function createAstroLabApp(): void {
     sceneReady: false,
     orbitReady: false,
     moonReady: false,
+    eclipseReady: false,
     loadingDone: false,
     orbitPresetId: DEFAULT_ORBIT_PRESET_ID,
     orbitA: initialPreset.aAu,
@@ -188,11 +220,19 @@ export function createAstroLabApp(): void {
     orbitExpanded: true,
     moonDay: 0,
     moonExpanded: true,
+    eclipseKind: 'solar',
+    eclipseNodeDeg: 0,
+    eclipseInclinationDeg: MOON_ORBIT_INCLINATION_DEG,
+    eclipseExpanded: true,
     timeMode: 'simulation',
   };
 
   const initialHash = window.location.hash.replace(/^#/, '');
-  if (initialHash === 'orbit-lab' || initialHash === 'moon-phases') {
+  if (
+    initialHash === 'orbit-lab' ||
+    initialHash === 'moon-phases' ||
+    initialHash === 'eclipses'
+  ) {
     state.mode = initialHash;
   } else if (
     initialHash === 'planetarium' ||
@@ -208,6 +248,8 @@ export function createAstroLabApp(): void {
   let planetarium: Planetarium | null = null;
   let orbitLab: OrbitLab | null = null;
   let moonLab: MoonPhases | null = null;
+  let eclipseLab: EclipseLab | null = null;
+  const initializingLabs = new Set<ModeId>();
   const ambientMusic = new AmbientMusic();
   const modeButtons = Array.from(
     modeNav.querySelectorAll<HTMLButtonElement>('.mode-button'),
@@ -364,6 +406,14 @@ export function createAstroLabApp(): void {
     moonLab?.refreshLayout();
   }
 
+  function updateEclipseExpanded(): void {
+    eclipsePanel.classList.toggle('is-collapsed', !state.eclipseExpanded);
+    eclipseToggle.setAttribute('aria-expanded', String(state.eclipseExpanded));
+    eclipseToggleLabel.textContent = state.eclipseExpanded ? 'Hide controls' : 'Show controls';
+    eclipseToggle.classList.toggle('is-collapsed', !state.eclipseExpanded);
+    eclipseLab?.refreshLayout();
+  }
+
   /* ----------------------------------------------------------------- orbits */
 
   function findMatchingOrbitPreset(
@@ -502,11 +552,75 @@ export function createAstroLabApp(): void {
     }
   }
 
+  /* -------------------------------------------------------------- Eclipses */
+
+  function eclipseResultLabel(kind: EclipsesKind, eventKind: string): string {
+    if (eventKind === 'none') return 'No eclipse';
+    const label = eventKind[0]?.toUpperCase() + eventKind.slice(1);
+    return `${label} ${kind} eclipse`;
+  }
+
+  function updateEclipseUI(): void {
+    eclipseNodeInput.value = state.eclipseNodeDeg.toFixed(0);
+    eclipseNodeValue.textContent = `${state.eclipseNodeDeg.toFixed(0)}°`;
+    eclipseInclinationInput.value = state.eclipseInclinationDeg.toFixed(1);
+    eclipseInclinationValue.textContent = `${state.eclipseInclinationDeg.toFixed(1)}°`;
+    for (const button of eclipseKindGroup.querySelectorAll<HTMLButtonElement>('.preset-button')) {
+      button.setAttribute(
+        'aria-pressed',
+        String(button.dataset.eclipseKind === state.eclipseKind),
+      );
+    }
+    eclipsePanel.style.setProperty(
+      '--body-accent',
+      state.eclipseKind === 'solar' ? '#ffb24a' : '#9fb7ff',
+    );
+    const nodePhaseRad = (state.eclipseNodeDeg * Math.PI) / 180;
+    const aligned = nodePhaseRad <= (10 * Math.PI) / 180;
+    eclipseSeason.textContent = aligned
+      ? 'Eclipse season: nodes aligned with the Sun'
+      : 'Outside the eclipse season: nodes far from the Sun';
+  }
+
+  function handleEclipseReadout(readout: EclipseReadout): void {
+    eclipseResult.textContent = eclipseResultLabel(readout.kind, readout.eventKind);
+    eclipseCoverage.textContent =
+      readout.eventKind === 'none'
+        ? 'The Moon misses the shadow or the Sun'
+        : `${readout.coveragePercent}% covered`;
+    eclipseDescription.textContent = readout.description;
+  }
+
+  function setEclipseKind(kind: EclipsesKind, announce = true): void {
+    state.eclipseKind = kind;
+    eclipseLab?.setKind(kind);
+    updateEclipseUI();
+    if (announce && state.eclipseReady) {
+      sceneStatus.textContent =
+        kind === 'solar' ? 'Solar eclipse selected.' : 'Lunar eclipse selected.';
+    }
+  }
+
+  function setEclipseNodeDeg(degrees: number): void {
+    if (!Number.isFinite(degrees)) return;
+    state.eclipseNodeDeg = clamp(Math.round(degrees), 0, 60);
+    eclipseLab?.setNodePhaseDegrees(state.eclipseNodeDeg);
+    updateEclipseUI();
+  }
+
+  function setEclipseInclinationDeg(degrees: number): void {
+    if (!Number.isFinite(degrees)) return;
+    state.eclipseInclinationDeg = clamp(Math.round(degrees * 10) / 10, 0, 10);
+    eclipseLab?.setInclinationDegrees(state.eclipseInclinationDeg);
+    updateEclipseUI();
+  }
+
   /* ------------------------------------------------------------ motion/music */
 
   function isModeReady(mode: ModeId): boolean {
     if (mode === 'planetarium') return state.sceneReady;
     if (mode === 'orbit-lab') return state.orbitReady;
+    if (mode === 'eclipses') return state.eclipseReady;
     return state.moonReady;
   }
 
@@ -514,7 +628,8 @@ export function createAstroLabApp(): void {
     const action = running ? 'Pause' : 'Resume';
     if (mode === 'planetarium') return `${action} orbital motion`;
     if (mode === 'orbit-lab') return `${action} orbit simulation`;
-    return `${action} lunar cycle`;
+    if (mode === 'moon-phases') return `${action} lunar cycle`;
+    return state.motionOn ? 'Pause animation' : 'Resume animation';
   }
 
   function motionStatusMessage(): string {
@@ -524,16 +639,20 @@ export function createAstroLabApp(): void {
     if (state.mode === 'orbit-lab') {
       return state.motionOn ? 'Orbit simulation resumed.' : 'Orbit simulation paused.';
     }
-    return state.motionOn ? 'Lunar cycle resumed.' : 'Lunar cycle paused.';
+    if (state.mode === 'moon-phases') {
+      return state.motionOn ? 'Lunar cycle resumed.' : 'Lunar cycle paused.';
+    }
+    return state.motionOn ? 'Animation resumed.' : 'Animation paused.';
   }
 
   function updateMotionButton(): void {
     if (!isModeReady(state.mode)) {
+      const initializing = initializingLabs.has(state.mode);
       motionButton.disabled = true;
       motionExtra.hidden = true;
-      motionIcon.textContent = state.loadingDone ? '×' : '◌';
-      motionLabel.textContent = state.loadingDone ? 'Unavailable' : 'Loading';
-      const label = state.loadingDone ? 'Simulation unavailable' : 'Loading simulation';
+      motionIcon.textContent = initializing ? '◌' : '×';
+      motionLabel.textContent = initializing ? 'Loading' : 'Unavailable';
+      const label = initializing ? 'Loading simulation' : 'Simulation unavailable';
       motionButton.title = label;
       motionButton.setAttribute('aria-label', label);
       return;
@@ -552,6 +671,7 @@ export function createAstroLabApp(): void {
     planetarium?.setRunning(running);
     orbitLab?.setRunning(running);
     moonLab?.setRunning(running);
+    eclipseLab?.setRunning(running);
     updateMotionButton();
     if (announce) sceneStatus.textContent = motionStatusMessage();
   }
@@ -564,6 +684,7 @@ export function createAstroLabApp(): void {
     planetarium?.setTimeMode(mode);
     orbitLab?.setTimeMode(mode);
     moonLab?.setTimeMode(mode);
+    eclipseLab?.setTimeMode(mode);
     if (announce) {
       sceneStatus.textContent =
         mode === 'real'
@@ -631,6 +752,7 @@ export function createAstroLabApp(): void {
     interactionHint.hidden = state.mode !== 'planetarium';
     orbitPanel.hidden = state.mode !== 'orbit-lab';
     moonPanel.hidden = state.mode !== 'moon-phases';
+    eclipsePanel.hidden = state.mode !== 'eclipses';
     for (const button of modeButtons) {
       if (button.dataset.mode === state.mode) {
         button.setAttribute('aria-current', 'page');
@@ -641,10 +763,12 @@ export function createAstroLabApp(): void {
     planetarium?.setActive(state.mode === 'planetarium');
     orbitLab?.setActive(state.mode === 'orbit-lab');
     moonLab?.setActive(state.mode === 'moon-phases');
+    eclipseLab?.setActive(state.mode === 'eclipses');
     // Keep every lab's clock state in sync with the active mode.
     planetarium?.setRunning(state.motionOn);
     orbitLab?.setRunning(state.motionOn);
     moonLab?.setRunning(state.motionOn);
+    eclipseLab?.setRunning(state.motionOn);
     updateFallback();
     updateMotionButton();
   }
@@ -656,7 +780,8 @@ export function createAstroLabApp(): void {
         : `Focused on ${BODY_BY_ID[state.selected].name}.`;
     }
     if (state.mode === 'orbit-lab') return 'Orbit lab ready.';
-    return 'Moon phases ready.';
+    if (state.mode === 'moon-phases') return 'Moon phases ready.';
+    return 'Eclipse lab ready.';
   }
 
   function selectMode(mode: ModeId, writeLocation = true): void {
@@ -664,6 +789,10 @@ export function createAstroLabApp(): void {
     state.mode = mode;
     applyMode();
     if (writeLocation) updateLocation();
+    // Only the active laboratory runs an animation loop; an inactive Canvas
+    // lab is created lazily on first use so opening the planetarium stays
+    // responsive even on software-rendered devices.
+    void ensureModeLab(mode);
     if (changed && state.loadingDone && isModeReady(mode)) {
       sceneStatus.textContent = modeStatusMessage();
     }
@@ -715,6 +844,26 @@ export function createAstroLabApp(): void {
     updateMoonExpanded();
   });
 
+  eclipseToggle.addEventListener('click', () => {
+    state.eclipseExpanded = !state.eclipseExpanded;
+    updateEclipseExpanded();
+  });
+
+  for (const button of eclipseKindGroup.querySelectorAll<HTMLButtonElement>('.preset-button')) {
+    button.addEventListener('click', () => {
+      const kind = button.dataset.eclipseKind;
+      if (kind === 'solar' || kind === 'lunar') setEclipseKind(kind);
+    });
+  }
+
+  eclipseNodeInput.addEventListener('input', () => {
+    setEclipseNodeDeg(Number(eclipseNodeInput.value));
+  });
+
+  eclipseInclinationInput.addEventListener('input', () => {
+    setEclipseInclinationDeg(Number(eclipseInclinationInput.value));
+  });
+
   motionButton.addEventListener('click', () => {
     if (!isModeReady(state.mode)) return;
     applyMotion(!state.motionOn);
@@ -760,6 +909,8 @@ export function createAstroLabApp(): void {
   updateOrbitExpanded();
   updateMoonUI(state.moonDay);
   updateMoonExpanded();
+  updateEclipseUI();
+  updateEclipseExpanded();
   setTimeMode(state.timeMode, false);
   updateMusicButton();
   updateNavSelection();
@@ -775,6 +926,8 @@ export function createAstroLabApp(): void {
       commitMoonDay(day);
     },
     setTimeMode: (mode) => setTimeMode(mode),
+    setEclipseKind: (kind) => setEclipseKind(kind),
+    setEclipseNodeDeg: (degrees) => setEclipseNodeDeg(degrees),
     projectBody: (id) => planetarium?.debugProjectBody(id) ?? null,
     getState: () => ({
       selected: state.selected,
@@ -785,11 +938,15 @@ export function createAstroLabApp(): void {
       sceneReady: state.sceneReady,
       orbitReady: state.orbitReady,
       moonReady: state.moonReady,
+      eclipseReady: state.eclipseReady,
       orbitA: state.orbitA,
       orbitE: state.orbitE,
       orbitPresetId: state.orbitPresetId,
       orbitShowSectors: state.orbitShowSectors,
       moonDay: state.moonDay,
+      eclipseKind: state.eclipseKind,
+      eclipseNodeDeg: state.eclipseNodeDeg,
+      eclipseInclinationDeg: state.eclipseInclinationDeg,
       timeMode: state.timeMode,
     }),
   };
@@ -806,6 +963,7 @@ export function createAstroLabApp(): void {
       scene.setTimeMode(state.timeMode);
       scene.setRunning(state.motionOn);
       if (state.selected !== 'overview') scene.setSelected(state.selected);
+      scene.setActive(state.mode === 'planetarium');
     } catch (error) {
       console.warn('AstroLab could not start the 3D scene:', error);
       scene.dispose();
@@ -832,7 +990,7 @@ export function createAstroLabApp(): void {
       });
       lab.setShowSectors(state.orbitShowSectors);
       lab.setRunning(state.motionOn);
-      lab.setActive(false);
+      lab.setActive(state.mode === 'orbit-lab');
     } catch (error) {
       console.warn('AstroLab could not start the orbit lab:', error);
       lab.dispose();
@@ -854,7 +1012,7 @@ export function createAstroLabApp(): void {
       lab.setTimeMode(state.timeMode);
       lab.setDay(state.moonDay);
       lab.setRunning(state.motionOn);
-      lab.setActive(false);
+      lab.setActive(state.mode === 'moon-phases');
     } catch (error) {
       console.warn('AstroLab could not start the Moon lab:', error);
       lab.dispose();
@@ -863,8 +1021,62 @@ export function createAstroLabApp(): void {
     }
   }
 
+  async function initEclipseLab(): Promise<void> {
+    const lab = new EclipseLab(viewport, {
+      panelId: 'eclipse-panel',
+      modeNavId: 'mode-nav',
+      onReadout: handleEclipseReadout,
+    });
+    eclipseLab = lab;
+    try {
+      await lab.init();
+      state.eclipseReady = true;
+      lab.setTimeMode(state.timeMode);
+      lab.setKind(state.eclipseKind);
+      lab.setNodePhaseDegrees(state.eclipseNodeDeg);
+      lab.setInclinationDegrees(state.eclipseInclinationDeg);
+      lab.setRunning(state.motionOn);
+      lab.setActive(state.mode === 'eclipses');
+    } catch (error) {
+      console.warn('AstroLab could not start the eclipse lab:', error);
+      lab.dispose();
+      if (eclipseLab === lab) eclipseLab = null;
+      state.eclipseReady = false;
+    }
+  }
+
+  function modeInitializer(mode: ModeId): () => Promise<void> {
+    if (mode === 'planetarium') return initPlanetarium;
+    if (mode === 'orbit-lab') return initOrbitLab;
+    if (mode === 'moon-phases') return initMoonLab;
+    return initEclipseLab;
+  }
+
+  function ensureModeLab(mode: ModeId): Promise<void> {
+    if (isModeReady(mode) || initializingLabs.has(mode)) return Promise.resolve();
+    initializingLabs.add(mode);
+    applyMode();
+    const initializer = modeInitializer(mode);
+    return initializer().then(async () => {
+      initializingLabs.delete(mode);
+      // A lab just created while this mode is active should start showing.
+      applyMode();
+      if (state.mode === mode && state.loadingDone) {
+        sceneStatus.textContent = modeStatusMessage();
+      }
+    });
+  }
+
   async function startScenes(): Promise<void> {
-    await Promise.all([initPlanetarium(), initOrbitLab(), initMoonLab()]);
+    // Initialise the selected mode first, then the lightweight Canvas labs.
+    // They load local images and do not create a WebGL context until needed.
+    await ensureModeLab(state.mode);
+    await Promise.all([
+      state.mode === 'planetarium' ? Promise.resolve() : ensureModeLab('planetarium'),
+      state.mode === 'orbit-lab' ? Promise.resolve() : ensureModeLab('orbit-lab'),
+      state.mode === 'moon-phases' ? Promise.resolve() : ensureModeLab('moon-phases'),
+      state.mode === 'eclipses' ? Promise.resolve() : ensureModeLab('eclipses'),
+    ]);
     state.loadingDone = true;
     loadingScreen.classList.add('is-hidden');
     window.setTimeout(() => loadingScreen.remove(), 600);
@@ -873,7 +1085,7 @@ export function createAstroLabApp(): void {
       sceneStatus.textContent = modeStatusMessage();
     } else if (state.mode === 'planetarium') {
       sceneStatus.textContent =
-        'The 3D view could not start. Orbit lab and Moon phases are still available.';
+        'The 3D view could not start. Orbit lab, Moon phases, and Eclipses are still available.';
     }
   }
 

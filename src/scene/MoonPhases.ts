@@ -100,6 +100,7 @@ export class MoonPhases {
     this.canvas.hidden = !active;
     if (active) {
       this.resize();
+      this.draw();
       this.lastFrameTime = null;
     }
     this.updateLoop();
@@ -189,7 +190,7 @@ export class MoonPhases {
   };
 
   private draw(): void {
-    if (this.destroyed || !this.ctx || !this.canvas) return;
+    if (this.destroyed || !this.ctx || !this.canvas || !this.active) return;
     const ctx = this.ctx;
     const { width, height, dpr } = this;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
