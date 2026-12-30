@@ -25,7 +25,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <span class="version-pill">v0.2 · Solar System labs</span>
+          <span class="version-pill">v0.2.1 · Solar System labs</span>
           <button
             id="toggle-music"
             class="ghost-button ghost-button--music"
@@ -51,6 +51,28 @@
         <button class="mode-button" type="button" data-mode="orbit-lab">Orbit lab</button>
         <button class="mode-button" type="button" data-mode="moon-phases">Moon phases</button>
       </nav>
+
+      <div id="time-nav" class="time-nav" role="group" aria-label="Time scale">
+        <span class="time-nav-label" aria-hidden="true">Speed</span>
+        <button
+          class="time-button"
+          type="button"
+          data-time-mode="simulation"
+          aria-pressed="true"
+          title="Accelerated simulation speed for a quick overview"
+        >
+          Simulation
+        </button>
+        <button
+          class="time-button"
+          type="button"
+          data-time-mode="real"
+          aria-pressed="false"
+          title="Real pace: 1 second of model time per second"
+        >
+          Real time
+        </button>
+      </div>
 
       <nav id="world-nav" class="world-nav" aria-label="Choose a world"></nav>
 

@@ -79,6 +79,10 @@ The Orbit lab and Moon phases labs are implemented on `main`:
   eccentricity.
 - Both labs use Canvas 2D, are keyboard accessible through native controls,
   fit desktop and mobile layouts, and remain usable if WebGL 2 is unavailable.
+- A global **Simulation / Real time** switch changes the pace in all three
+  labs. Simulation keeps the compressed rates for a clear overview; Real time
+  uses one physical second per elapsed second and continues from the current
+  illustrative state rather than performing a live ephemeris lookup.
 
 Still to come in the original v0.2 scope: interactive **solar and lunar
 eclipses**, including umbra/penumbra geometry and the reason eclipses do not

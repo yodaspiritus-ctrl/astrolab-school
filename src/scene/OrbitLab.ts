@@ -5,6 +5,7 @@ import {
   orbitStateFromMeanAnomaly,
   type OrbitState,
 } from '../domain/orbit';
+import { realMeanAnomalyPerSecond, type TimeMode } from '../domain/time';
 import {
   CanvasBackdrop,
   drawCaption,
@@ -54,6 +55,7 @@ export class OrbitLab {
   private active = false;
   private running = false;
   private destroyed = false;
+  private timeMode: TimeMode = 'simulation';
   private aAu = 1;
   private eccentricity = 0.017;
   private accent = '#8fe3ff';
@@ -131,6 +133,11 @@ export class OrbitLab {
     this.updateLoop();
   }
 
+  /** Switch the time scale without jumping to a different orbital phase. */
+  setTimeMode(mode: TimeMode): void {
+    this.timeMode = mode;
+  }
+
   isRunning(): boolean {
     return this.running;
   }
@@ -189,8 +196,12 @@ export class OrbitLab {
         ? 0
         : Math.min((now - this.lastFrameTime) / 1000, 0.1);
     this.lastFrameTime = now;
+    const angularSpeed =
+      this.timeMode === 'real'
+        ? realMeanAnomalyPerSecond(this.aAu)
+        : meanAnomalyPerSecond(this.aAu);
     this.meanAnomaly = normalizeMeanAnomaly(
-      this.meanAnomaly + dt * meanAnomalyPerSecond(this.aAu),
+      this.meanAnomaly + dt * angularSpeed,
     );
     this.readoutAccumulator += dt;
     if (this.readoutAccumulator >= 0.08) {

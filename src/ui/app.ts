@@ -22,6 +22,7 @@ import {
   normalizeMoonDay,
   type MoonPhaseMilestone,
 } from '../domain/moonPhases';
+import type { TimeMode } from '../domain/time';
 import { MoonPhases } from '../scene/MoonPhases';
 import { OrbitLab, type OrbitReadout } from '../scene/OrbitLab';
 import { Planetarium } from '../scene/Planetarium';
@@ -62,6 +63,7 @@ interface AppState {
   orbitExpanded: boolean;
   moonDay: number;
   moonExpanded: boolean;
+  timeMode: TimeMode;
 }
 
 interface DebugState {
@@ -78,6 +80,7 @@ interface DebugState {
   readonly orbitPresetId: OrbitPresetId;
   readonly orbitShowSectors: boolean;
   readonly moonDay: number;
+  readonly timeMode: TimeMode;
 }
 
 interface AstrolabDebugApi {
@@ -85,6 +88,7 @@ interface AstrolabDebugApi {
   selectMode: (mode: ModeId) => void;
   setOrbit: (aAu: number, eccentricity: number) => void;
   setMoonDay: (day: number) => void;
+  setTimeMode: (mode: TimeMode) => void;
   projectBody: (id: BodyId) => { x: number; y: number } | null;
   getState: () => DebugState;
 }
@@ -113,6 +117,7 @@ export function createAstroLabApp(): void {
   const app = requireElement<HTMLDivElement>('app');
   const viewport = requireElement<HTMLDivElement>('viewport');
   const modeNav = requireElement<HTMLElement>('mode-nav');
+  const timeNav = requireElement<HTMLElement>('time-nav');
   const worldNav = requireElement<HTMLElement>('world-nav');
   const infoPanel = requireElement<HTMLElement>('info-panel');
   const infoKicker = requireElement<HTMLParagraphElement>('info-kicker');
@@ -183,6 +188,7 @@ export function createAstroLabApp(): void {
     orbitExpanded: true,
     moonDay: 0,
     moonExpanded: true,
+    timeMode: 'simulation',
   };
 
   const initialHash = window.location.hash.replace(/^#/, '');
@@ -205,6 +211,9 @@ export function createAstroLabApp(): void {
   const ambientMusic = new AmbientMusic();
   const modeButtons = Array.from(
     modeNav.querySelectorAll<HTMLButtonElement>('.mode-button'),
+  );
+  const timeButtons = Array.from(
+    timeNav.querySelectorAll<HTMLButtonElement>('.time-button'),
   );
 
   /* -------------------------------------------------------------- navigation */
@@ -547,6 +556,22 @@ export function createAstroLabApp(): void {
     if (announce) sceneStatus.textContent = motionStatusMessage();
   }
 
+  function setTimeMode(mode: TimeMode, announce = true): void {
+    state.timeMode = mode;
+    for (const button of timeButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.timeMode === mode));
+    }
+    planetarium?.setTimeMode(mode);
+    orbitLab?.setTimeMode(mode);
+    moonLab?.setTimeMode(mode);
+    if (announce) {
+      sceneStatus.textContent =
+        mode === 'real'
+          ? 'Real-time pace selected. One second of model time equals one second.'
+          : 'Simulation pace selected for a quick overview.';
+    }
+  }
+
   function updateMusicButton(): void {
     const label = state.musicOn ? 'Pause ambient music' : 'Play ambient music';
     musicButton.disabled = false;
@@ -668,6 +693,13 @@ export function createAstroLabApp(): void {
     }
   }
 
+  for (const button of timeButtons) {
+    button.addEventListener('click', () => {
+      const mode = button.dataset.timeMode;
+      if (mode === 'simulation' || mode === 'real') setTimeMode(mode);
+    });
+  }
+
   infoToggle.addEventListener('click', () => {
     state.infoExpanded = !state.infoExpanded;
     updateInfoExpanded();
@@ -728,6 +760,7 @@ export function createAstroLabApp(): void {
   updateOrbitExpanded();
   updateMoonUI(state.moonDay);
   updateMoonExpanded();
+  setTimeMode(state.timeMode, false);
   updateMusicButton();
   updateNavSelection();
   renderInfo();
@@ -741,6 +774,7 @@ export function createAstroLabApp(): void {
       if (state.motionOn) applyMotion(false, false);
       commitMoonDay(day);
     },
+    setTimeMode: (mode) => setTimeMode(mode),
     projectBody: (id) => planetarium?.debugProjectBody(id) ?? null,
     getState: () => ({
       selected: state.selected,
@@ -756,6 +790,7 @@ export function createAstroLabApp(): void {
       orbitPresetId: state.orbitPresetId,
       orbitShowSectors: state.orbitShowSectors,
       moonDay: state.moonDay,
+      timeMode: state.timeMode,
     }),
   };
 
@@ -768,6 +803,7 @@ export function createAstroLabApp(): void {
     try {
       await scene.init();
       state.sceneReady = true;
+      scene.setTimeMode(state.timeMode);
       scene.setRunning(state.motionOn);
       if (state.selected !== 'overview') scene.setSelected(state.selected);
     } catch (error) {
@@ -788,6 +824,7 @@ export function createAstroLabApp(): void {
     try {
       await lab.init();
       state.orbitReady = true;
+      lab.setTimeMode(state.timeMode);
       const preset = getOrbitPreset(state.orbitPresetId);
       lab.setElements(state.orbitA, state.orbitE, {
         accent: preset.accent,
@@ -814,6 +851,7 @@ export function createAstroLabApp(): void {
     try {
       await lab.init();
       state.moonReady = true;
+      lab.setTimeMode(state.timeMode);
       lab.setDay(state.moonDay);
       lab.setRunning(state.motionOn);
       lab.setActive(false);

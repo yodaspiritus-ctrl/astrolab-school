@@ -368,4 +368,71 @@ test.describe('AstroLab School v0.2 Solar System labs', () => {
     await expect(page.locator('canvas.planetarium-canvas')).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test('switches between overview simulation speed and real-time pace', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#orbit-lab');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    const simulation = page.getByRole('button', { name: 'Simulation', exact: true });
+    const realTime = page.getByRole('button', { name: 'Real time', exact: true });
+    await expect(simulation).toHaveAttribute('aria-pressed', 'true');
+    await expect(realTime).toHaveAttribute('aria-pressed', 'false');
+
+    // A comet has a large excursion, so fast simulation is easy to observe.
+    await page.getByRole('button', { name: 'Comet', exact: true }).click();
+    const simulationStart = await page.locator('#orbit-live-distance').textContent();
+    await expect
+      .poll(() => page.locator('#orbit-live-distance').textContent(), { timeout: 6_000 })
+      .not.toBe(simulationStart);
+
+    // Real time advances at one physical second per second: the rounded
+    // distance readout barely changes over a short pause.
+    await realTime.click();
+    await expect(realTime).toHaveAttribute('aria-pressed', 'true');
+    await expect(simulation).toHaveAttribute('aria-pressed', 'false');
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().timeMode))
+      .toBe('real');
+    const realStart = await page.locator('#orbit-live-distance').textContent();
+    await page.waitForTimeout(800);
+    expect(await page.locator('#orbit-live-distance').textContent()).toBe(realStart);
+
+    await simulation.click();
+    await expect(simulation).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => window.__astrolab?.getState().timeMode)).toBe(
+      'simulation',
+    );
+    await expect
+      .poll(() => page.locator('#orbit-live-distance').textContent(), { timeout: 6_000 })
+      .not.toBe(realStart);
+
+    // The time scale is global and also governs the Moon-phase cycle.
+    await page.getByRole('button', { name: 'Moon phases', exact: true }).click();
+    await page.getByRole('button', { name: 'Full', exact: true }).click();
+    await realTime.click();
+    await page.getByRole('button', { name: 'Resume lunar cycle' }).click();
+    const realDayStart = await page.evaluate(
+      () => window.__astrolab?.getState().moonDay ?? 0,
+    );
+    await page.waitForTimeout(700);
+    const realDayEnd = await page.evaluate(
+      () => window.__astrolab?.getState().moonDay ?? 0,
+    );
+    expect(Math.abs(realDayEnd - realDayStart)).toBeLessThan(0.001);
+
+    await simulation.click();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().moonDay ?? 0), {
+        timeout: 6_000,
+      })
+      .not.toBe(realDayEnd);
+    expect(errors).toEqual([]);
+  });
 });

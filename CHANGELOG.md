@@ -9,6 +9,27 @@ and versions follow [Semantic Versioning](https://semver.org/).
 Planning for v0.3: 10 mini-lessons and 3 quizzes. The next visual feature is
 solar and lunar eclipses, the remaining part of the v0.2 roadmap.
 
+## [0.2.1] — 2026-12-30
+
+### Added
+
+- Global **Speed** switch with two modes: **Simulation** (accelerated pace for
+  a quick overview) and **Real time** (one physical second per elapsed
+  second). The setting applies to the planetarium's orbits and axial spin,
+  the Orbit lab simulation, and the Moon-phase cycle. Switching changes only
+  the rate; each model continues from its current position or phase without
+  jumping. Real time continues from the illustrative starting state and is not
+  a live ephemeris for today's sky positions.
+- Unit checks for the real-time rate helpers and a Playwright scenario that
+  verifies the switch in Orbit lab and Moon phases on desktop and mobile.
+
+### Changed
+
+- The Moon phases sunlight indicator was redrawn as three warm, fading arrows
+  with a "Sunlight →" label instead of five faint horizontal lines. These
+  arrows are intentional: they show that sunlight arrives from the left and
+  stop before Earth so they read as light rays rather than stripes.
+
 ## [0.2.0] — 2026-12-30
 
 ### Added

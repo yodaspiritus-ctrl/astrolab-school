@@ -8,6 +8,11 @@ import {
   visualOrbitPeriodSeconds,
   visualSpinRadiansPerSecond,
 } from '../domain/motion';
+import {
+  realOrbitAngularSpeed,
+  realSpinAngularSpeed,
+  type TimeMode,
+} from '../domain/time';
 import { createStarField } from './starfield';
 import { createSunGlow } from './sunGlow';
 
@@ -93,6 +98,9 @@ export class Planetarium {
   private pointerStart: { x: number; y: number; id: number } | null = null;
   private destroyed = false;
   private active = true;
+  private timeMode: TimeMode = 'simulation';
+  private readonly orbitAngles = new Map<BodyId, number>();
+  private readonly spinAngles = new Map<BodyId, number>();
   private width = 1;
   private height = 1;
   private readonly projection = new THREE.Vector3();
@@ -110,11 +118,12 @@ export class Planetarium {
     this.setupScene();
     await this.loadTextures();
     this.buildBodies();
+    this.initializePhases();
     this.setupControls();
     this.bindEvents();
     this.resize();
     this.applyOverviewPoseImmediately();
-    this.updateBodies();
+    this.updateBodies(0);
     this.renderFrame();
     this.startLoop();
   }
@@ -138,6 +147,11 @@ export class Planetarium {
   /** Pause or resume orbital and axial motion. Camera interaction stays live. */
   setRunning(running: boolean): void {
     this.running = running;
+  }
+
+  /** Switch the time scale without jumping to a different orbital phase. */
+  setTimeMode(mode: TimeMode): void {
+    this.timeMode = mode;
   }
 
   /** Show or hide the 3D planetarium and stop its render loop while hidden. */
@@ -591,7 +605,7 @@ export class Planetarium {
       this.starField.rotation.y += delta * 0.002;
       this.starField.rotation.x += delta * 0.0004;
     }
-    this.updateBodies();
+    this.updateBodies(this.running ? delta : 0);
     this.updateCamera(now);
     this.renderFrame();
   };
@@ -609,17 +623,28 @@ export class Planetarium {
     }
   }
 
-  private updateBodies(): void {
-    const time = this.elapsedSeconds;
+  private initializePhases(): void {
+    for (const body of bodies) {
+      this.orbitAngles.set(body.id, degToRad(body.visual.orbitStartAngleDeg));
+      this.spinAngles.set(body.id, 0);
+    }
+  }
+
+  private updateBodies(deltaSeconds: number): void {
     for (const body of bodies) {
       const view = this.bodyViews.get(body.id);
       if (!view) continue;
       const orbitRadius = body.visual.orbitRadius;
-      let angle = degToRad(body.visual.orbitStartAngleDeg);
+      let angle =
+        this.orbitAngles.get(body.id) ?? degToRad(body.visual.orbitStartAngleDeg);
 
       if (orbitRadius !== null && body.orbitalPeriodDays !== null) {
-        const visualPeriod = visualOrbitPeriodSeconds(body.orbitalPeriodDays);
-        angle += (TAU * time) / visualPeriod;
+        const angularSpeed =
+          this.timeMode === 'real'
+            ? realOrbitAngularSpeed(body.orbitalPeriodDays)
+            : TAU / visualOrbitPeriodSeconds(body.orbitalPeriodDays);
+        angle += angularSpeed * deltaSeconds;
+        this.orbitAngles.set(body.id, angle);
         view.anchor.position.set(
           Math.cos(angle) * orbitRadius,
           0,
@@ -632,8 +657,14 @@ export class Planetarium {
         // keeps facing Earth while the pair travels around the Sun.
         view.mesh.rotation.y = angle + Math.PI / 2;
       } else if (body.rotationPeriodHours !== null) {
-        view.mesh.rotation.y =
-          time * visualSpinRadiansPerSecond(body.rotationPeriodHours);
+        const spinSpeed =
+          this.timeMode === 'real'
+            ? realSpinAngularSpeed(body.rotationPeriodHours)
+            : visualSpinRadiansPerSecond(body.rotationPeriodHours);
+        const spinAngle =
+          (this.spinAngles.get(body.id) ?? 0) + spinSpeed * deltaSeconds;
+        this.spinAngles.set(body.id, spinAngle);
+        view.mesh.rotation.y = spinAngle;
       }
     }
     this.scene.updateMatrixWorld(true);

@@ -6,7 +6,7 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.2 Solar System labs** is implemented on `main`. The
+> **Project status:** **v0.2.1 Solar System labs** is implemented on `main`. The
 > planetarium, Orbit lab, and Moon phases are playable locally; the project is
 > not yet publicly deployed. Solar and lunar eclipses, mini-lessons, quizzes,
 > and progress are planned for later milestones.
@@ -66,6 +66,9 @@ Deep link: add `#orbit-lab` to the local preview URL.
 - **Look down on the Earth–Moon system** — sunlight arrives from the left.
   The Moon's sunlit half always faces the Sun, while an inset shows the phase
   an observer on Earth would see.
+- **Read the sunlight arrows** — the three warm arrows at the left are a
+  deliberate explanatory label showing the direction of sunlight, not orbit
+  objects or a rendering glitch. They fade toward Earth and stop before it.
 - **Move through the month** — choose New, First quarter, Full, or Last quarter,
   or drag the "Days since new moon" slider. Selecting a phase or dragging the
   slider pauses the automatic cycle so you can inspect it.
@@ -79,6 +82,13 @@ Deep link: add `#moon-phases` to the local preview URL.
 
 ### Across all labs
 
+- **Choose the time scale** — the **Speed** switch offers **Simulation** for an
+  accelerated, quick overview and **Real time** for a 1:1 pace: one elapsed
+  second advances the model by one real second. Switching changes only the
+  rate; orbits, spins, and the Moon phase continue from their current state
+  without jumping. Real orbital motion is extremely slow, so use Simulation
+  for a tour. Real time is a pace mode, not an ephemeris lookup for today's
+  sky positions.
 - **Pause and resume motion** — the header button is context-aware: orbital
   motion in the planetarium, the orbit simulation in Orbit lab, or the lunar
   cycle in Moon phases. Other controls remain usable while paused.
@@ -122,6 +132,13 @@ can plan around them.
   orbit, the 5° orbital inclination, axial tilt, or eclipses, and its sizes and
   distances are not to scale. The "view from Earth" follows the northern
   hemisphere's convention.
+- **Time scale:** **Simulation** uses the compressed rates described above
+  (about 36 seconds per Earth year in the planetarium and Orbit lab, about 48
+  seconds per Earth day in the planetarium, and one synodic month in 48 seconds
+  in Moon phases). **Real time** uses one physical second per elapsed second
+  for orbital motion, axial spin, and lunar phase; it continues from the
+  current illustrative positions and does not align the scene to a calendar
+  date or calculate a live ephemeris.
 
 Reference values in the planetarium fact cards and orbit presets come from the
 NASA NSSDCA [Planetary Fact Sheet (metric)](https://nssdc.gsfc.nasa.gov/planetary/factsheet/),
@@ -158,13 +175,15 @@ pnpm exec playwright install chromium   # first browser-test run only
 pnpm test:e2e
 ```
 
-The unit suite currently includes **36 checks**: the reference dataset, fact
+The unit suite currently includes **40 checks**: the reference dataset, fact
 formatting, illustrative motion, the seeded generator, ambient harmony, a
 Kepler-equation solver, Kepler's third law, the vis-viva speed law, equal-area
-sector comparison, and the Moon phase model. The Playwright suite runs **10
+sector comparison, the Moon phase model, and the real-time pace helpers. The
+Playwright suite runs **12
 scenarios** in desktop and mobile Chromium: the 3D scene and direct picking,
 deep links, the music toggle and audio state, Orbit lab presets/sliders/live
-readouts/sectors/pause-resume, and Moon phases milestones/slider/auto-cycle.
+readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, and
+the Simulation / Real time switch across the Orbit lab and Moon phases.
 
 ## Under the hood
 
@@ -179,7 +198,7 @@ The main modules are:
 |---|---|
 | [`src/data/bodies.ts`](src/data/bodies.ts) | NASA reference values and schematic planetarium parameters |
 | [`src/data/orbitPresets.ts`](src/data/orbitPresets.ts) | Orbit lab presets and their comparison data |
-| [`src/domain/`](src/domain) | Fact formatting, illustrative motion, Kepler solver, Moon-phase model, seeded PRNG |
+| [`src/domain/`](src/domain) | Fact formatting, illustrative motion, Kepler solver, Moon-phase model, real-time pace helpers, seeded PRNG |
 | [`src/scene/Planetarium.ts`](src/scene/Planetarium.ts) | Three.js scene, labels, camera choreography, picking, animation |
 | [`src/scene/OrbitLab.ts`](src/scene/OrbitLab.ts) | Canvas 2D orbit diagram, Kepler motion, velocity arrow, equal-area wedges |
 | [`src/scene/MoonPhases.ts`](src/scene/MoonPhases.ts) | Canvas 2D Earth–Moon geometry and Earth-view phase inset |

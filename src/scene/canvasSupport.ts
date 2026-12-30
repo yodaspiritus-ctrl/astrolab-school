@@ -126,6 +126,13 @@ export function getSafeCanvasArea(
       top = Math.max(top, rect.bottom + 16);
     }
   }
+  const timeNav = document.getElementById('time-nav');
+  if (timeNav && !timeNav.hidden) {
+    const rect = timeNav.getBoundingClientRect();
+    if (rect.height > 0) {
+      top = Math.max(top, rect.bottom + 14);
+    }
+  }
 
   const panel = document.getElementById(panelId);
   if (panel && !panel.hidden) {

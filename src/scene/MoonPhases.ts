@@ -5,6 +5,7 @@ import {
   normalizeMoonDay,
   type MoonPhaseInfo,
 } from '../domain/moonPhases';
+import { realMoonPhaseDaysPerSecond, type TimeMode } from '../domain/time';
 import {
   CanvasBackdrop,
   drawCaption,
@@ -42,6 +43,7 @@ export class MoonPhases {
   private active = false;
   private running = false;
   private destroyed = false;
+  private timeMode: TimeMode = 'simulation';
   private day = 0;
   private earthImage: HTMLImageElement | null = null;
   private moonImage: HTMLImageElement | null = null;
@@ -109,6 +111,11 @@ export class MoonPhases {
     this.updateLoop();
   }
 
+  /** Switch the time scale without jumping to a different lunar day. */
+  setTimeMode(mode: TimeMode): void {
+    this.timeMode = mode;
+  }
+
   isRunning(): boolean {
     return this.running;
   }
@@ -167,9 +174,11 @@ export class MoonPhases {
         ? 0
         : Math.min((now - this.lastFrameTime) / 1000, 0.1);
     this.lastFrameTime = now;
-    this.day = normalizeMoonDay(
-      this.day + (dt * SYNODIC_MONTH_DAYS) / MOON_CYCLE_SECONDS,
-    );
+    const daysPerSecond =
+      this.timeMode === 'real'
+        ? realMoonPhaseDaysPerSecond()
+        : SYNODIC_MONTH_DAYS / MOON_CYCLE_SECONDS;
+    this.day = normalizeMoonDay(this.day + dt * daysPerSecond);
     this.emitAccumulator += dt;
     if (this.emitAccumulator >= 0.08) {
       this.emitAccumulator = 0;
@@ -205,7 +214,7 @@ export class MoonPhases {
     const earthRadius = Math.min(46, Math.max(22, orbitRadius * 0.17));
     const moonRadius = earthRadius * 0.42;
 
-    this.drawSunlight(ctx, safe, orbitCenterY, orbitRadius);
+    this.drawSunlight(ctx, safe, orbitCenterX, orbitCenterY, orbitRadius);
 
     ctx.save();
     ctx.strokeStyle = 'rgba(160, 197, 255, 0.22)';
@@ -262,7 +271,7 @@ export class MoonPhases {
       safe.right,
     );
 
-    drawCaption(ctx, 'Sunlight', safe.left + 6, safe.top + 14, {
+    drawCaption(ctx, 'Sunlight →', safe.left + 6, safe.top + 14, {
       color: 'rgba(255, 201, 127, 0.86)',
       fontSize: 11,
       weight: 600,
@@ -279,26 +288,54 @@ export class MoonPhases {
   private drawSunlight(
     ctx: CanvasRenderingContext2D,
     safe: { left: number; right: number },
+    orbitCenterX: number,
     centerY: number,
     orbitRadius: number,
   ): void {
-    const startX = safe.left + 12;
-    const endX = safe.right - 12;
-    const offsets = [-0.8, -0.42, 0, 0.42, 0.8];
+    // Three warm, fading arrows are an explanatory label for sunlight, not
+    // physical objects. They travel from the left toward Earth and stop before
+    // the planet so they read as rays rather than horizontal stripes.
+    const startX = safe.left + 8;
+    const endX = Math.min(safe.right - 24, orbitCenterX - orbitRadius * 0.28);
+    if (endX <= startX + 24) return;
+
+    const glowX = safe.left + 18;
+    const glow = ctx.createRadialGradient(
+      glowX,
+      centerY,
+      0,
+      glowX,
+      centerY,
+      orbitRadius * 0.9,
+    );
+    glow.addColorStop(0, 'rgba(255, 205, 120, 0.2)');
+    glow.addColorStop(0.45, 'rgba(255, 160, 70, 0.07)');
+    glow.addColorStop(1, 'rgba(255, 140, 50, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(glowX, centerY, orbitRadius * 0.9, 0, TAU);
+    ctx.fill();
+
+    const offsets = [-0.52, 0, 0.52];
     ctx.save();
-    ctx.strokeStyle = 'rgba(255, 197, 107, 0.12)';
-    ctx.fillStyle = 'rgba(255, 197, 107, 0.16)';
-    ctx.lineWidth = 1.2;
+    ctx.fillStyle = 'rgba(255, 205, 120, 0.34)';
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'round';
     for (const offset of offsets) {
       const y = centerY + offset * orbitRadius;
+      const gradient = ctx.createLinearGradient(startX, y, endX, y);
+      gradient.addColorStop(0, 'rgba(255, 205, 120, 0.4)');
+      gradient.addColorStop(0.62, 'rgba(255, 205, 120, 0.17)');
+      gradient.addColorStop(1, 'rgba(255, 205, 120, 0.03)');
+      ctx.strokeStyle = gradient;
       ctx.beginPath();
       ctx.moveTo(startX, y);
-      ctx.lineTo(endX - 12, y);
+      ctx.lineTo(endX - 10, y);
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(endX - 4, y);
-      ctx.lineTo(endX - 13, y - 4);
-      ctx.lineTo(endX - 13, y + 4);
+      ctx.moveTo(endX, y);
+      ctx.lineTo(endX - 11, y - 4.5);
+      ctx.lineTo(endX - 11, y + 4.5);
       ctx.closePath();
       ctx.fill();
     }
