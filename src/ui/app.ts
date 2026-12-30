@@ -1,3 +1,4 @@
+import { AmbientMusic } from '../audio/ambientMusic';
 import { BODY_BY_ID, bodies, isBodyId, type BodyId, type ViewId } from '../data/bodies';
 import { getFacts, type Fact } from '../domain/facts';
 import { Planetarium } from '../scene/Planetarium';
@@ -23,13 +24,20 @@ interface AppState {
   selected: ViewId;
   infoExpanded: boolean;
   motionOn: boolean;
+  musicOn: boolean;
   sceneReady: boolean;
 }
 
 interface AstrolabDebugApi {
   selectView: (view: ViewId) => void;
   projectBody: (id: BodyId) => { x: number; y: number } | null;
-  getState: () => Readonly<{ selected: ViewId; motionOn: boolean; sceneReady: boolean }>;
+  getState: () => Readonly<{
+    selected: ViewId;
+    motionOn: boolean;
+    musicOn: boolean;
+    musicAudioState: string;
+    sceneReady: boolean;
+  }>;
 }
 
 declare global {
@@ -60,6 +68,9 @@ export function createAstroLabApp(): void {
   const motionButton = requireElement<HTMLButtonElement>('toggle-motion');
   const motionLabel = requireElement<HTMLSpanElement>('motion-label');
   const motionIcon = requireElement<HTMLSpanElement>('motion-icon');
+  const motionExtra = requireElement<HTMLSpanElement>('motion-extra');
+  const musicButton = requireElement<HTMLButtonElement>('toggle-music');
+  const musicIcon = requireElement<HTMLSpanElement>('music-icon');
   const loadingScreen = requireElement<HTMLDivElement>('loading-screen');
   const fallback = requireElement<HTMLDivElement>('viewport-fallback');
   const sceneStatus = requireElement<HTMLDivElement>('scene-status');
@@ -70,10 +81,12 @@ export function createAstroLabApp(): void {
     selected: 'overview',
     infoExpanded: !mobileQuery.matches,
     motionOn: !prefersReducedMotion,
+    musicOn: false,
     sceneReady: false,
   };
 
   let planetarium: Planetarium | null = null;
+  const ambientMusic = new AmbientMusic();
 
   const hashView = window.location.hash.replace(/^#/, '');
   if (hashView === 'overview' || isBodyId(hashView)) {
@@ -213,14 +226,50 @@ export function createAstroLabApp(): void {
       motionButton.disabled = true;
       motionLabel.textContent = 'Loading';
       motionIcon.textContent = '◌';
+      motionExtra.hidden = true;
+      motionButton.setAttribute('aria-label', 'Loading 3D scene');
       return;
     }
     motionButton.disabled = false;
-    motionLabel.textContent = state.motionOn ? 'Pause motion' : 'Resume motion';
+    motionLabel.textContent = state.motionOn ? 'Pause' : 'Resume';
     motionIcon.textContent = state.motionOn ? 'Ⅱ' : '▶';
-    motionButton.title = state.motionOn
-      ? 'Pause orbital motion'
-      : 'Resume orbital motion';
+    motionExtra.hidden = false;
+    const label = state.motionOn ? 'Pause orbital motion' : 'Resume orbital motion';
+    motionButton.title = label;
+    motionButton.setAttribute('aria-label', label);
+  }
+
+  function updateMusicButton(): void {
+    const label = state.musicOn ? 'Pause ambient music' : 'Play ambient music';
+    musicButton.disabled = false;
+    musicButton.setAttribute('aria-pressed', String(state.musicOn));
+    musicButton.setAttribute('aria-label', label);
+    musicButton.title = label;
+    musicIcon.textContent = state.musicOn ? '♫' : '♪';
+  }
+
+  async function toggleMusic(): Promise<void> {
+    if (state.musicOn) {
+      ambientMusic.stop();
+      state.musicOn = false;
+      updateMusicButton();
+      sceneStatus.textContent = 'Ambient music paused.';
+      return;
+    }
+    musicButton.disabled = true;
+    try {
+      await ambientMusic.start();
+      state.musicOn = true;
+      sceneStatus.textContent = 'Ambient music playing.';
+    } catch (error) {
+      console.warn('AstroLab could not start ambient music:', error);
+      ambientMusic.stop();
+      state.musicOn = false;
+      sceneStatus.textContent = 'Ambient music is unavailable in this browser.';
+    } finally {
+      musicButton.disabled = false;
+      updateMusicButton();
+    }
   }
 
   function updateLocation(viewId: ViewId): void {
@@ -256,10 +305,15 @@ export function createAstroLabApp(): void {
     sceneStatus.textContent = state.motionOn ? 'Orbital motion resumed.' : 'Orbital motion paused.';
   });
 
+  musicButton.addEventListener('click', () => {
+    void toggleMusic();
+  });
+
   buildNavigation();
   selectView(state.selected, false);
   updateInfoExpanded();
   updateMotionButton();
+  updateMusicButton();
 
   window.__astrolab = {
     selectView: (viewId) => selectView(viewId),
@@ -267,6 +321,8 @@ export function createAstroLabApp(): void {
     getState: () => ({
       selected: state.selected,
       motionOn: state.motionOn,
+      musicOn: state.musicOn,
+      musicAudioState: ambientMusic.audioState,
       sceneReady: state.sceneReady,
     }),
   };

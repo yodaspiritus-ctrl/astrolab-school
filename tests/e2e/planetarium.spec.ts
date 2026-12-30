@@ -80,10 +80,10 @@ test.describe('AstroLab School v0.1 planetarium', () => {
       .toBeLessThan(60);
 
     // Motion can be paused and resumed without losing the current selection.
-    await page.getByRole('button', { name: 'Pause motion' }).click();
-    await expect(page.getByRole('button', { name: 'Resume motion' })).toBeVisible();
+    await page.getByRole('button', { name: 'Pause orbital motion' }).click();
+    await expect(page.getByRole('button', { name: 'Resume orbital motion' })).toBeVisible();
     expect(await page.evaluate(() => window.__astrolab?.getState().motionOn)).toBe(false);
-    await page.getByRole('button', { name: 'Resume motion' }).click();
+    await page.getByRole('button', { name: 'Resume orbital motion' }).click();
     expect(await page.evaluate(() => window.__astrolab?.getState().motionOn)).toBe(true);
 
     // Return to the overview, then pick the Sun by clicking the canvas itself.
@@ -140,5 +140,51 @@ test.describe('AstroLab School v0.1 planetarium', () => {
     await expect(facts).toContainText('6,792 km');
     await expect(facts).toContainText('687 days');
     await expect(facts).toContainText('25.2°');
+  });
+
+  test('keeps music opt-in and toggles the generative ambient soundtrack', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+
+    const play = page.getByRole('button', { name: 'Play ambient music' });
+    await expect(play).toBeVisible();
+    await expect(play).toHaveAttribute('aria-pressed', 'false');
+    expect(await page.evaluate(() => window.__astrolab?.getState().musicOn)).toBe(false);
+
+    await play.click();
+    const pause = page.getByRole('button', { name: 'Pause ambient music' });
+    await expect(pause).toHaveAttribute('aria-pressed', 'true');
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().musicOn))
+      .toBe(true);
+    await expect
+      .poll(
+        () => page.evaluate(() => window.__astrolab?.getState().musicAudioState),
+        { timeout: 5_000 },
+      )
+      .toBe('running');
+
+    await pause.click();
+    await expect(page.getByRole('button', { name: 'Play ambient music' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect(await page.evaluate(() => window.__astrolab?.getState().musicOn)).toBe(false);
+    await expect
+      .poll(
+        () => page.evaluate(() => window.__astrolab?.getState().musicAudioState),
+        { timeout: 5_000 },
+      )
+      .toBe('closed');
+
+    expect(errors).toEqual([]);
   });
 });

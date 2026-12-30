@@ -6,6 +6,28 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Optional generative space-ambient soundtrack, synthesized in the browser
+  with the Web Audio API: slow D-major pads, a low drone, soft filtered air,
+  sparse bell tones, and a gentle echo. The header **Music** control fades the
+  sound in and out; there are no audio files, extra downloads, or runtime
+  network requests. Music remains off until the learner starts it, respecting
+  browser autoplay rules.
+- Unit checks for the ambient harmony definitions and a browser scenario for
+  the opt-in music toggle on desktop and mobile.
+
+### Changed
+
+- Slowed illustrative motion by half: an Earth year now takes about 36 seconds
+  on screen (previously 18 s), and an Earth day about 48 seconds (previously
+  24 s). The relative order of periods and the pause/resume behaviour are
+  unchanged.
+- The top bar now keeps compact labels for the motion and music controls on
+  narrow screens.
+
+### Planned
+
 Planning for v0.2: interactive orbit experiments, Moon phases, and eclipses.
 
 ## [0.1.0] — 2026-12-30

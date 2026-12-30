@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   TAU,
+  VISUAL_ORBIT_BASE_SECONDS,
+  VISUAL_SPIN_BASE_SECONDS,
   compressOrbitRadius,
   degToRad,
   visualOrbitPeriodSeconds,
@@ -24,11 +26,22 @@ describe('illustrative motion helpers', () => {
   });
 
   it('compresses periods so outer planets remain visibly animated', () => {
-    expect(visualOrbitPeriodSeconds(4331)).toBeLessThan(90);
-    expect(visualOrbitPeriodSeconds(59800)).toBeLessThan(180);
+    expect(visualOrbitPeriodSeconds(4331)).toBeLessThan(180);
+    expect(visualOrbitPeriodSeconds(59800)).toBeLessThan(360);
     expect(visualOrbitPeriodSeconds(88) / visualOrbitPeriodSeconds(59800)).toBeGreaterThan(
       0.05,
     );
+  });
+
+  it('keeps the visual pace unhurried: 36 s per Earth year and 48 s per Earth day', () => {
+    expect(visualOrbitPeriodSeconds(365.25)).toBeCloseTo(VISUAL_ORBIT_BASE_SECONDS);
+    expect(visualOrbitPeriodSeconds(365.2)).toBeCloseTo(36, 1);
+    expect(visualSpinRadiansPerSecond(24)).toBeCloseTo(
+      TAU / VISUAL_SPIN_BASE_SECONDS,
+      6,
+    );
+    expect(VISUAL_ORBIT_BASE_SECONDS).toBeGreaterThanOrEqual(36);
+    expect(VISUAL_SPIN_BASE_SECONDS).toBeGreaterThanOrEqual(48);
   });
 
   it('rejects invalid orbital periods', () => {

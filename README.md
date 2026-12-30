@@ -36,14 +36,21 @@ As a result, topics from Moon phases to Kepler's laws can become a list of facts
   "Did you know?" highlight.
 - **Pause and resume motion** — stop or restart orbital and axial motion while
   keeping camera controls active.
+- **Turn on a calm soundtrack** — the **Music** button in the header fades in
+  an optional generative space-ambient soundscape (warm pads, a low drone, soft
+  air, and sparse bells). Everything is synthesized in the browser with the Web
+  Audio API: no audio files, downloads, or network requests. Music is off by
+  default and starts only after you press the button.
 - **Use it on desktop and mobile** — the interface includes a collapsible fact
   card, touch targets, keyboard-accessible controls, and reduced-motion
   support.
 
 The planetarium is a **schematic learning model, not a scale replica or a live
 ephemeris**: scene radii, distances, initial positions, and animation rates
-are compressed for clarity. The fact cards and their NASA reference values are
-kept separate from those visual choices.
+are compressed for clarity. Motion is unhurried — one Earth year is shown in
+about 36 seconds and one Earth day in about 48 seconds on screen — with
+pause/resume available at any time. The fact cards and their NASA reference
+values are kept separate from those visual choices.
 
 ## Try it locally
 
@@ -72,9 +79,10 @@ pnpm test:e2e
 ```
 
 The unit suite covers the reference dataset, display formatting, motion
-helpers, and the seeded star generator. The Playwright suite runs the built
-app in desktop and mobile Chromium, checks the 3D scene, keyboard selection,
-the fact card, deep links, motion pause/resume, and direct canvas picking.
+helpers, the seeded generator, and the ambient harmony definitions. The
+Playwright suite runs the built app in desktop and mobile Chromium, checks the
+3D scene, keyboard selection, the fact card, deep links, motion pause/resume,
+direct canvas picking, and the opt-in music toggle with its audio state.
 
 ## Under the hood
 
@@ -101,7 +109,8 @@ The main modules are:
 | [`src/scene/Planetarium.ts`](src/scene/Planetarium.ts) | Three.js scene, labels, camera choreography, picking, animation |
 | [`src/scene/starfield.ts`](src/scene/starfield.ts) | Seeded procedural star field |
 | [`src/scene/sunGlow.ts`](src/scene/sunGlow.ts) | Procedural solar halo |
-| [`src/ui/app.ts`](src/ui/app.ts) | Navigation, info card, motion control, loading/fallback states |
+| [`src/audio/ambientMusic.ts`](src/audio/ambientMusic.ts) | Generative Web Audio space-ambient soundtrack |
+| [`src/ui/app.ts`](src/ui/app.ts) | Navigation, info card, motion/music controls, loading/fallback states |
 | [`tests/unit/`](tests/unit) | Vitest checks for data and pure helpers |
 | [`tests/e2e/`](tests/e2e) | Playwright browser scenarios |
 
@@ -168,6 +177,7 @@ astrolab-school/
 │   ├── favicon.svg           Original project icon
 │   └── textures/             CC BY 4.0 planet, ring, and moon maps
 ├── src/
+│   ├── audio/               Generative Web Audio ambient soundtrack
 │   ├── data/                 NASA reference data and scene definitions
 │   ├── domain/               Fact formatting and illustrative motion helpers
 │   ├── scene/                Three.js planetarium, stars, Sun glow

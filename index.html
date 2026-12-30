@@ -26,9 +26,20 @@
         </div>
         <div class="topbar-actions">
           <span class="version-pill">v0.1 · 3D Planetarium</span>
+          <button
+            id="toggle-music"
+            class="ghost-button ghost-button--music"
+            type="button"
+            aria-pressed="false"
+            aria-label="Play ambient music"
+            title="Play ambient music"
+          >
+            <span id="music-icon" class="music-icon" aria-hidden="true">♪</span>
+            <span class="music-label">Music</span>
+          </button>
           <button id="toggle-motion" class="ghost-button" type="button" disabled>
             <span id="motion-icon" class="control-icon" aria-hidden="true">◌</span>
-            <span id="motion-label">Loading</span>
+            <span><span id="motion-label">Loading</span><span id="motion-extra" class="motion-extra" hidden> motion</span></span>
           </button>
         </div>
       </header>

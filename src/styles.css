@@ -251,6 +251,33 @@ a:focus-visible {
   line-height: 1;
 }
 
+.music-icon {
+  display: inline-grid;
+  width: 0.9rem;
+  place-items: center;
+  color: var(--cyan);
+  font-size: 0.9rem;
+  line-height: 1;
+  transition:
+    color 0.2s ease,
+    text-shadow 0.2s ease;
+}
+
+.ghost-button--music[aria-pressed='true'] {
+  border-color: rgba(143, 227, 255, 0.48);
+  color: #f4fcff;
+  background: rgba(13, 34, 46, 0.74);
+}
+
+.ghost-button--music[aria-pressed='true'] .music-icon {
+  color: #d8f6ff;
+  text-shadow: 0 0 10px rgba(143, 227, 255, 0.8);
+}
+
+.motion-extra[hidden] {
+  display: none;
+}
+
 .world-nav {
   position: absolute;
   z-index: 25;
@@ -981,6 +1008,18 @@ a:focus-visible {
   .ghost-button {
     padding: 0.44rem 0.58rem;
     font-size: 0.63rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .motion-extra {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .music-label {
+    display: none;
   }
 }
 

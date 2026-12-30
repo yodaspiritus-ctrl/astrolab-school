@@ -7,9 +7,14 @@ export const EARTH_YEAR_DAYS = 365.25;
  * Motion in the planetarium is intentionally illustrative. Real orbital-period
  * ratios would leave the outer planets almost still while Mercury races round
  * the Sun, so the ratios are compressed with a gentle power curve.
+ *
+ * The base periods are deliberately unhurried: one Earth year takes 36 seconds
+ * on screen and one Earth day takes 48 seconds, which keeps the scene calm
+ * enough to read the fact card while the planets are still visibly moving.
  */
-export const VISUAL_ORBIT_BASE_SECONDS = 18;
+export const VISUAL_ORBIT_BASE_SECONDS = 36;
 export const VISUAL_ORBIT_EXPONENT = 0.38;
+export const VISUAL_SPIN_BASE_SECONDS = 48;
 
 /**
  * Convert an orbital period in Earth days into a visible period in seconds.
@@ -37,7 +42,8 @@ export function visualSpinRadiansPerSecond(rotationPeriodHours: number): number 
     return 0;
   }
   const hours = Math.abs(rotationPeriodHours);
-  const visualPeriodSeconds = 24 * Math.pow(hours / 24, 0.42);
+  const visualPeriodSeconds =
+    VISUAL_SPIN_BASE_SECONDS * Math.pow(hours / 24, 0.42);
   return TAU / visualPeriodSeconds;
 }
 

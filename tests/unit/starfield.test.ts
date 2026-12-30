@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { mulberry32 } from '../../src/scene/starfield';
+import { mulberry32 } from '../../src/domain/random';
 
-describe('mulberry32', () => {
+describe('shared deterministic PRNG', () => {
   it('produces a repeatable sequence for a fixed seed', () => {
     const first = Array.from({ length: 8 }, mulberry32(2026));
     const second = Array.from({ length: 8 }, mulberry32(2026));
