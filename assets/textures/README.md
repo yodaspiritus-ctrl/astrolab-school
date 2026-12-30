@@ -2,9 +2,9 @@
 
 ![Preview of the ten equirectangular celestial-body textures](preview.jpg)
 
-This folder contains the first visual asset pack for the AstroLab School
+This folder contains the visual asset pack used by the AstroLab School
 planetarium: ten color textures of the Sun, the Moon, and the eight planets of
-the Solar System.
+the Solar System, plus a supporting transparency map for Saturn's rings.
 
 ## What is included
 
@@ -21,7 +21,7 @@ mesh files.
 | [`earth.jpg`](earth.jpg) | Earth | Day-side surface | Oceans, land, and ice; no separate clouds or night lights |
 | [`mars.jpg`](mars.jpg) | Mars | Surface | Global color map |
 | [`jupiter.jpg`](jupiter.jpg) | Jupiter | Atmosphere | Bands and storms, including the Great Red Spot |
-| [`saturn.jpg`](saturn.jpg) | Saturn | Atmosphere | Cloud tops only; the ring system is not included |
+| [`saturn.jpg`](saturn.jpg) | Saturn | Atmosphere | Cloud tops; the ring system uses [`saturn-ring.png`](saturn-ring.png) |
 | [`uranus.jpg`](uranus.jpg) | Uranus | Atmosphere | Pale cyan appearance |
 | [`neptune.jpg`](neptune.jpg) | Neptune | Atmosphere | Deep blue appearance |
 | [`moon.jpg`](moon.jpg) | Moon | Rocky surface | Earth's natural satellite |
@@ -30,7 +30,13 @@ The textures are supplied as visual color maps for teaching and visualization.
 They are not calibrated scientific datasets, and the source notes that colors
 can vary with lighting, exposure, and processing.
 
-Not included in this first pack: Saturn's rings, alternative Earth layers
+Supporting texture: [`saturn-ring.png`](saturn-ring.png) is a **2048 × 125 px
+RGBA PNG** radial strip for Saturn's ring system. Its horizontal axis runs from
+the inner ring edge to the outer edge; its alpha channel carries the gaps and
+transparency. The current app maps it radially around Saturn's tilted ring
+geometry.
+
+Not included in this pack: alternative Earth layers
 (night lights, clouds, normals, or specular maps), a radar surface map of
 Venus, other moons, the asteroid belt, background stars, 3D models, or video.
 
@@ -46,9 +52,9 @@ is useful for browsing the set but is not meant to be rendered on a sphere.
 
 ## Integrity
 
-The ten texture files are unmodified copies of the downloaded originals,
-renamed for clarity. Their SHA-256 hashes and the preview hash are recorded in
-[`SHA256SUMS`](SHA256SUMS). From this folder:
+The ten body textures and the Saturn-ring map are unmodified copies of the
+downloaded originals, renamed for clarity. Their SHA-256 hashes and the preview
+hash are recorded in [`SHA256SUMS`](SHA256SUMS). From this folder:
 
 ```sh
 shasum -a 256 -c SHA256SUMS   # macOS

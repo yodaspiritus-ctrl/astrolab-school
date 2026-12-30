@@ -34,12 +34,30 @@ Contributions should respect the project's core commitments:
 
 ## Before you start
 
-The project is at the foundation stage: there is no application code yet, so
-there are no local development or test commands to document. When the first
-milestone is implemented, those commands and the review workflow will be added
-to this file.
+The v0.1 3D planetarium is implemented on `main`. Read the setup and project
+layout in [README.md](README.md), then review
+[docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) and
+[docs/ROADMAP.md](docs/ROADMAP.md) before opening an issue or a pull request.
 
-For now:
+## Local development
+
+Requirements: Node.js 22.13 or newer and pnpm 11.
+
+```sh
+pnpm install
+pnpm dev          # start Vite on a local URL
+pnpm typecheck    # TypeScript checks
+pnpm test         # Vitest unit suite
+pnpm build        # optimized static build
+pnpm test:e2e     # Playwright desktop and mobile browser scenarios
+```
+
+The first browser-test run needs `pnpm exec playwright install chromium`. The
+browser suite builds and previews the app itself. When a headless environment
+cannot create WebGL, keep the checks headless-friendly and verify visual
+changes in a real browser with a GPU or a software-rendered WebGL backend.
+
+## Workflow
 
 1. Read [README.md](README.md), [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md),
    and [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -49,6 +67,12 @@ For now:
    significant effort.
 4. Use a clear pull request description: what changed, why it helps learners,
    and how it was checked.
+5. Keep new or changed reference facts separate from the schematic scene
+   parameters, and explain the simplifications where learners will see them.
+6. Include focused tests for new helpers and user-visible behaviours. Run the
+   unit suite, typecheck, and production build before requesting review.
+7. Update [CHANGELOG.md](CHANGELOG.md) for notable user-visible changes, and
+   update attribution files when adding third-party media.
 
 ## Scientific and classroom accuracy
 

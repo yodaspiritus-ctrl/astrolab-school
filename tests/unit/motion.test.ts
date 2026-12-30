@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import {
+  TAU,
+  compressOrbitRadius,
+  degToRad,
+  visualOrbitPeriodSeconds,
+  visualSpinRadiansPerSecond,
+} from '../../src/domain/motion';
+
+describe('illustrative motion helpers', () => {
+  it('turns degrees into radians', () => {
+    expect(degToRad(180)).toBeCloseTo(Math.PI);
+    expect(degToRad(360)).toBeCloseTo(TAU);
+  });
+
+  it('keeps planetary orbital periods in the correct order', () => {
+    const periods = [88, 224.7, 365.2, 687, 4331, 10747, 30589, 59800].map(
+      visualOrbitPeriodSeconds,
+    );
+    for (let index = 1; index < periods.length; index += 1) {
+      expect(periods[index]).toBeGreaterThan(periods[index - 1] ?? 0);
+    }
+    expect(periods[0]).toBeGreaterThan(4);
+  });
+
+  it('compresses periods so outer planets remain visibly animated', () => {
+    expect(visualOrbitPeriodSeconds(4331)).toBeLessThan(90);
+    expect(visualOrbitPeriodSeconds(59800)).toBeLessThan(180);
+    expect(visualOrbitPeriodSeconds(88) / visualOrbitPeriodSeconds(59800)).toBeGreaterThan(
+      0.05,
+    );
+  });
+
+  it('rejects invalid orbital periods', () => {
+    expect(() => visualOrbitPeriodSeconds(0)).toThrow(RangeError);
+    expect(() => visualOrbitPeriodSeconds(-3)).toThrow(RangeError);
+    expect(() => visualOrbitPeriodSeconds(Number.NaN)).toThrow(RangeError);
+  });
+
+  it('keeps longer rotation periods slower and ignores retrograde sign here', () => {
+    const fast = visualSpinRadiansPerSecond(9.9);
+    const earth = visualSpinRadiansPerSecond(23.9);
+    const slow = visualSpinRadiansPerSecond(1407.6);
+    expect(fast).toBeGreaterThan(earth);
+    expect(earth).toBeGreaterThan(slow);
+    expect(visualSpinRadiansPerSecond(-17.2)).toBeCloseTo(
+      visualSpinRadiansPerSecond(17.2),
+    );
+    expect(visualSpinRadiansPerSecond(0)).toBe(0);
+  });
+
+  it('compresses orbits monotonically so all planets fit one scene', () => {
+    const radii = [0.387, 0.723, 1, 1.524, 5.203, 9.537, 19.191, 30.069].map(
+      compressOrbitRadius,
+    );
+    for (let index = 1; index < radii.length; index += 1) {
+      expect(radii[index]).toBeGreaterThan(radii[index - 1] ?? 0);
+    }
+    expect(radii[0]).toBeGreaterThan(4);
+    expect(radii[radii.length - 1]).toBeLessThan(20);
+    expect(() => compressOrbitRadius(0)).toThrow(RangeError);
+  });
+});

@@ -1,0 +1,823 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
+import { bodies, type BodyId, type CelestialBody, type ViewId } from '../data/bodies';
+import {
+  TAU,
+  degToRad,
+  visualOrbitPeriodSeconds,
+  visualSpinRadiansPerSecond,
+} from '../domain/motion';
+import { createStarField } from './starfield';
+import { createSunGlow } from './sunGlow';
+
+interface PlanetariumOptions {
+  reducedMotion: boolean;
+  onPickBody: (id: BodyId) => void;
+}
+
+interface BodyView {
+  body: CelestialBody;
+  anchor: THREE.Object3D;
+  mesh: THREE.Mesh;
+  label: CSS2DObject;
+  orbitLine: THREE.LineLoop<THREE.BufferGeometry, THREE.LineBasicMaterial> | null;
+  orbitMaterial: THREE.LineBasicMaterial | null;
+  extentRadius: number;
+}
+
+interface CameraTransition {
+  viewId: ViewId;
+  startedAt: number;
+  duration: number;
+  fromCamera: THREE.Vector3;
+  fromTarget: THREE.Vector3;
+}
+
+interface FocusPose {
+  camera: THREE.Vector3;
+  target: THREE.Vector3;
+}
+
+const RING_INNER_RADIUS = 1.25;
+const RING_OUTER_RADIUS = 2.3;
+const ORBIT_DEFAULT_OPACITY = 0.2;
+const ORBIT_SELECTED_OPACITY = 0.62;
+
+function textureUrl(fileName: string): string {
+  return `${import.meta.env.BASE_URL}textures/${fileName}`;
+}
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function forEachMaterial(
+  material: THREE.Material | THREE.Material[],
+  callback: (value: THREE.Material) => void,
+): void {
+  if (Array.isArray(material)) {
+    material.forEach(callback);
+  } else {
+    callback(material);
+  }
+}
+
+/**
+ * The interactive Solar System scene. It owns Three.js resources, animation,
+ * camera choreography, labels, and direct pointer picking. UI state is managed
+ * by the caller; this class reports picks through `onPickBody`.
+ */
+export class Planetarium {
+  private readonly container: HTMLElement;
+  private readonly options: PlanetariumOptions;
+  private readonly scene = new THREE.Scene();
+  private readonly camera = new THREE.PerspectiveCamera(45, 1, 0.08, 450);
+  private renderer!: THREE.WebGLRenderer;
+  private labelRenderer!: CSS2DRenderer;
+  private controls!: OrbitControls;
+  private starField!: THREE.Group;
+  private readonly loader = new THREE.TextureLoader();
+  private readonly bodyViews = new Map<BodyId, BodyView>();
+  private readonly worldPositions = new Map<BodyId, THREE.Vector3>();
+  private readonly cleanup: Array<() => void> = [];
+  private resizeObserver: ResizeObserver | null = null;
+  private animationFrame: number | null = null;
+  private transition: CameraTransition | null = null;
+  private followingId: BodyId | null = null;
+  private followingPosition = new THREE.Vector3();
+  private selectedId: ViewId = 'overview';
+  private elapsedSeconds = 0;
+  private lastFrameTime: number | null = null;
+  private running: boolean;
+  private pointerStart: { x: number; y: number; id: number } | null = null;
+  private destroyed = false;
+  private width = 1;
+  private height = 1;
+  private readonly projection = new THREE.Vector3();
+  private readonly cameraDirection = new THREE.Vector3();
+  private readonly toPoint = new THREE.Vector3();
+
+  constructor(container: HTMLElement, options: PlanetariumOptions) {
+    this.container = container;
+    this.options = options;
+    this.running = !options.reducedMotion;
+  }
+
+  async init(): Promise<void> {
+    this.setupRenderer();
+    this.setupScene();
+    await this.loadTextures();
+    this.buildBodies();
+    this.setupControls();
+    this.bindEvents();
+    this.resize();
+    this.applyOverviewPoseImmediately();
+    this.updateBodies();
+    this.renderFrame();
+    this.animationFrame = requestAnimationFrame(this.animate);
+  }
+
+  /** Change the active body and animate the camera toward the best view. */
+  setSelected(viewId: ViewId): void {
+    this.selectedId = viewId;
+    this.updateOrbitHighlights();
+    const now = performance.now();
+    this.transition = {
+      viewId,
+      startedAt: now,
+      duration: this.options.reducedMotion ? 0 : 1150,
+      fromCamera: this.camera.position.clone(),
+      fromTarget: this.controls.target.clone(),
+    };
+    this.followingId = null;
+    this.controls.enabled = false;
+  }
+
+  /** Pause or resume orbital and axial motion. Camera interaction stays live. */
+  setRunning(running: boolean): void {
+    this.running = running;
+  }
+
+  isRunning(): boolean {
+    return this.running;
+  }
+
+  isReducedMotion(): boolean {
+    return this.options.reducedMotion;
+  }
+
+  dispose(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    if (this.animationFrame !== null) {
+      cancelAnimationFrame(this.animationFrame);
+    }
+    this.resizeObserver?.disconnect();
+    this.cleanup.forEach((remove) => remove());
+    this.cleanup.length = 0;
+    this.scene.traverse((object) => {
+      const withGeometry = object as THREE.Object3D & { geometry?: THREE.BufferGeometry };
+      withGeometry.geometry?.dispose();
+      const withMaterial = object as THREE.Object3D & {
+        material?: THREE.Material | THREE.Material[];
+      };
+      if (withMaterial.material) {
+        forEachMaterial(withMaterial.material, (material) => material.dispose());
+      }
+    });
+    this.controls?.dispose();
+    this.renderer?.dispose();
+    this.renderer?.domElement.remove();
+    this.labelRenderer?.domElement.remove();
+  }
+
+  private setupRenderer(): void {
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.domElement.className = 'planetarium-canvas';
+    this.renderer.domElement.setAttribute('role', 'img');
+    this.renderer.domElement.setAttribute(
+      'aria-label',
+      'Interactive 3D model of the Solar System. Drag or use arrow keys to orbit the camera, scroll or use plus and minus to zoom, and use the world list to focus on a celestial body.',
+    );
+    this.renderer.domElement.tabIndex = 0;
+    this.renderer.domElement.setAttribute(
+      'aria-keyshortcuts',
+      'ArrowLeft ArrowRight ArrowUp ArrowDown + -',
+    );
+    this.container.appendChild(this.renderer.domElement);
+
+    this.labelRenderer = new CSS2DRenderer();
+    this.labelRenderer.domElement.className = 'label-layer';
+    this.labelRenderer.domElement.setAttribute('aria-hidden', 'true');
+    this.labelRenderer.domElement.style.position = 'absolute';
+    this.labelRenderer.domElement.style.inset = '0';
+    this.labelRenderer.domElement.style.pointerEvents = 'none';
+    this.container.appendChild(this.labelRenderer.domElement);
+  }
+
+  private setupScene(): void {
+    this.scene.background = new THREE.Color('#02040c');
+    this.camera.position.set(0, 15, 34);
+    this.scene.add(this.camera);
+
+    this.starField = createStarField(Math.min(window.devicePixelRatio || 1, 2));
+    this.scene.add(this.starField);
+
+    // A gentle ambient fill keeps the night sides readable in a classroom,
+    // while the Sun remains the dominant light source.
+    const ambient = new THREE.AmbientLight(0x7287ba, 0.58);
+    this.scene.add(ambient);
+    const sunlight = new THREE.PointLight(0xfff1de, 3.2, 0, 0);
+    sunlight.name = 'Sunlight';
+    this.scene.add(sunlight);
+  }
+
+  private async loadTextures(): Promise<void> {
+    const names = new Set<string>(['saturn-ring.png']);
+    bodies.forEach((body) => names.add(body.texture));
+    const entries = await Promise.all(
+      [...names].map(async (name) => {
+        const texture = await this.loader.loadAsync(textureUrl(name));
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+        texture.needsUpdate = true;
+        return [name, texture] as const;
+      }),
+    );
+    for (const [name, texture] of entries) {
+      this.textures.set(name, texture);
+    }
+  }
+
+  private readonly textures = new Map<string, THREE.Texture>();
+
+  private buildBodies(): void {
+    const sun = bodies.find((body) => body.id === 'sun');
+    if (!sun) throw new Error('Sun definition is missing');
+
+    const sunAnchor = new THREE.Group();
+    sunAnchor.name = 'Sun anchor';
+    this.scene.add(sunAnchor);
+    const sunView = this.createBodyView(sun, sunAnchor, null, sun.visual.radius);
+    this.bodyViews.set('sun', sunView);
+    sunAnchor.add(createSunGlow());
+
+    for (const body of bodies) {
+      if (body.kind !== 'planet' || body.parentId !== 'sun') continue;
+      if (body.visual.orbitRadius === null) {
+        throw new Error(`Orbit radius for ${body.id} is missing`);
+      }
+
+      const plane = new THREE.Group();
+      plane.name = `${body.name} orbital plane`;
+      plane.rotation.x = degToRad(body.orbitalInclinationDeg);
+      this.scene.add(plane);
+
+      const anchor = new THREE.Group();
+      anchor.name = `${body.name} anchor`;
+      plane.add(anchor);
+
+      const orbitMaterial = new THREE.LineBasicMaterial({
+        color: new THREE.Color(body.accent),
+        transparent: true,
+        opacity: ORBIT_DEFAULT_OPACITY,
+        depthWrite: false,
+        toneMapped: false,
+      });
+      const orbitLine = this.createOrbitLoop(body.visual.orbitRadius, orbitMaterial);
+      plane.add(orbitLine);
+
+      let extentRadius = body.visual.radius;
+      if (body.id === 'saturn') {
+        extentRadius = RING_OUTER_RADIUS * body.visual.radius;
+      }
+
+      const view = this.createBodyView(body, anchor, orbitLine, extentRadius, orbitMaterial);
+      this.bodyViews.set(body.id, view);
+
+      if (body.id === 'earth') {
+        this.buildMoonSystem(anchor);
+      }
+    }
+
+    // Saturn's ring system uses a radial alpha texture, mapped along the ring
+    // rather than across the longitude/latitude grid of the planet sphere.
+    const saturn = this.bodyViews.get('saturn');
+    if (saturn) {
+      const ringTexture = this.textures.get('saturn-ring.png');
+      if (!ringTexture) throw new Error('Saturn ring texture did not load');
+      const ringGeometry = new THREE.RingGeometry(
+        RING_INNER_RADIUS * saturn.body.visual.radius,
+        RING_OUTER_RADIUS * saturn.body.visual.radius,
+        192,
+        1,
+      );
+      const positions = ringGeometry.getAttribute('position');
+      const uvs = ringGeometry.getAttribute('uv');
+      const inner = RING_INNER_RADIUS * saturn.body.visual.radius;
+      const outer = RING_OUTER_RADIUS * saturn.body.visual.radius;
+      for (let index = 0; index < positions.count; index += 1) {
+        const x = positions.getX(index);
+        const y = positions.getY(index);
+        const radius = Math.sqrt(x * x + y * y);
+        uvs.setXY(index, THREE.MathUtils.clamp((radius - inner) / (outer - inner), 0, 1), 0.5);
+      }
+      uvs.needsUpdate = true;
+      const ringMaterial = new THREE.MeshBasicMaterial({
+        map: ringTexture,
+        transparent: true,
+        opacity: 0.96,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        toneMapped: false,
+        alphaTest: 0.01,
+      });
+      const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+      ring.name = 'Saturn rings';
+      ring.rotation.x = -Math.PI / 2;
+      // `tilt` sits below the mesh's anchor, but above the orbital anchor.
+      const saturnAnchor = saturn.anchor;
+      const tilt = saturnAnchor.children.find(
+        (child) => child instanceof THREE.Group && child.name === 'Saturn axial tilt',
+      );
+      (tilt ?? saturnAnchor).add(ring);
+    }
+  }
+
+  private buildMoonSystem(earthAnchor: THREE.Object3D): void {
+    const moon = bodies.find((body) => body.id === 'moon');
+    if (!moon) throw new Error('Moon definition is missing');
+    if (moon.visual.orbitRadius === null) throw new Error('Moon orbit radius is missing');
+
+    const moonPlane = new THREE.Group();
+    moonPlane.name = 'Moon orbital plane';
+    moonPlane.rotation.x = degToRad(moon.orbitalInclinationDeg);
+    earthAnchor.add(moonPlane);
+
+    const anchor = new THREE.Group();
+    anchor.name = 'Moon anchor';
+    moonPlane.add(anchor);
+
+    const orbitMaterial = new THREE.LineBasicMaterial({
+      color: new THREE.Color(moon.accent),
+      transparent: true,
+      opacity: ORBIT_DEFAULT_OPACITY,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    const orbitLine = this.createOrbitLoop(moon.visual.orbitRadius, orbitMaterial);
+    moonPlane.add(orbitLine);
+
+    const view = this.createBodyView(
+      moon,
+      anchor,
+      orbitLine,
+      moon.visual.radius,
+      orbitMaterial,
+    );
+    this.bodyViews.set('moon', view);
+  }
+
+  private createBodyView(
+    body: CelestialBody,
+    anchor: THREE.Object3D,
+    orbitLine: THREE.LineLoop<THREE.BufferGeometry, THREE.LineBasicMaterial> | null,
+    extentRadius: number,
+    orbitMaterial: THREE.LineBasicMaterial | null = null,
+  ): BodyView {
+    const texture = this.textures.get(body.texture);
+    if (!texture) throw new Error(`Texture for ${body.id} did not load`);
+
+    const geometry = new THREE.SphereGeometry(body.visual.radius, 48, 32);
+    let material: THREE.Material;
+    if (body.kind === 'star') {
+      material = new THREE.MeshBasicMaterial({
+        map: texture,
+        toneMapped: false,
+      });
+    } else {
+      material = new THREE.MeshStandardMaterial({
+        map: texture,
+        roughness: body.id === 'earth' ? 0.78 : 0.92,
+        metalness: 0,
+      });
+    }
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = `${body.name} surface`;
+
+    const tilt = new THREE.Group();
+    tilt.name = `${body.name} axial tilt`;
+    tilt.rotation.z = degToRad(body.axialTiltDeg ?? 0);
+    tilt.add(mesh);
+    anchor.add(tilt);
+
+    const labelElement = document.createElement('span');
+    labelElement.className = 'world-label';
+    labelElement.textContent = body.name;
+    labelElement.style.setProperty('--world-accent', body.accent);
+    const label = new CSS2DObject(labelElement);
+    label.position.set(0, extentRadius + 0.28, 0);
+    label.center.set(0.5, 1);
+    anchor.add(label);
+
+    return { body, anchor, mesh, label, orbitLine, orbitMaterial, extentRadius };
+  }
+
+  private createOrbitLoop(
+    radius: number,
+    material: THREE.LineBasicMaterial,
+  ): THREE.LineLoop<THREE.BufferGeometry, THREE.LineBasicMaterial> {
+    const points: THREE.Vector3[] = [];
+    const segments = 160;
+    for (let index = 0; index < segments; index += 1) {
+      const angle = (index / segments) * TAU;
+      points.push(new THREE.Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
+    }
+    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+    return new THREE.LineLoop(geometry, material);
+  }
+
+  private setupControls(): void {
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.065;
+    this.controls.enablePan = false;
+    this.controls.rotateSpeed = 0.55;
+    this.controls.zoomSpeed = 0.8;
+    this.controls.minDistance = 0.75;
+    this.controls.maxDistance = 220;
+    this.controls.minPolarAngle = 0.05;
+    this.controls.maxPolarAngle = Math.PI - 0.05;
+    this.controls.target.set(0, 0, 0);
+    this.controls.update();
+  }
+
+  private bindEvents(): void {
+    const canvas = this.renderer.domElement;
+    const onPointerDown = (event: PointerEvent) => {
+      this.pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      canvas.style.cursor = 'grabbing';
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      canvas.style.cursor = 'grab';
+      const start = this.pointerStart;
+      this.pointerStart = null;
+      if (!start || start.id !== event.pointerId) return;
+      const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+      if (moved > 6) return;
+      const picked = this.pickBody(event.clientX, event.clientY, event.pointerType);
+      if (picked) this.options.onPickBody(picked);
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
+      const picked = this.pickBody(event.clientX, event.clientY, event.pointerType);
+      canvas.style.cursor = picked ? 'pointer' : 'grab';
+    };
+    const onPointerCancel = () => {
+      this.pointerStart = null;
+      canvas.style.cursor = 'grab';
+    };
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      canvas.dispatchEvent(new CustomEvent('astrolab:context-lost', { bubbles: true }));
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (this.transition) return;
+      let theta = 0;
+      let phi = 0;
+      let zoom = 1;
+      switch (event.key) {
+        case 'ArrowLeft':
+          theta = -0.12;
+          break;
+        case 'ArrowRight':
+          theta = 0.12;
+          break;
+        case 'ArrowUp':
+          phi = -0.1;
+          break;
+        case 'ArrowDown':
+          phi = 0.1;
+          break;
+        case '+':
+        case '=':
+          zoom = 0.88;
+          break;
+        case '-':
+        case '_':
+          zoom = 1.14;
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+      this.orbitCamera(theta, phi, zoom);
+    };
+
+    canvas.style.cursor = 'grab';
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointercancel', onPointerCancel);
+    canvas.addEventListener('pointerleave', onPointerCancel);
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('keydown', onKeyDown);
+    this.cleanup.push(() => {
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointercancel', onPointerCancel);
+      canvas.removeEventListener('pointerleave', onPointerCancel);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('keydown', onKeyDown);
+    });
+
+    const onResize = () => this.resize();
+    window.addEventListener('resize', onResize);
+    this.cleanup.push(() => window.removeEventListener('resize', onResize));
+    if ('ResizeObserver' in window) {
+      this.resizeObserver = new ResizeObserver(onResize);
+      this.resizeObserver.observe(this.container);
+    }
+  }
+
+  private resize(): void {
+    if (this.destroyed) return;
+    const width = Math.max(1, this.container.clientWidth);
+    const height = Math.max(1, this.container.clientHeight);
+    this.width = width;
+    this.height = height;
+    this.renderer.setSize(width, height, false);
+    this.labelRenderer.setSize(width, height);
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+  }
+
+  private orbitCamera(thetaDelta: number, phiDelta: number, zoom: number): void {
+    const offset = this.camera.position.clone().sub(this.controls.target);
+    const spherical = new THREE.Spherical().setFromVector3(offset);
+    spherical.theta += thetaDelta;
+    spherical.phi = THREE.MathUtils.clamp(
+      spherical.phi + phiDelta,
+      this.controls.minPolarAngle,
+      this.controls.maxPolarAngle,
+    );
+    spherical.radius = THREE.MathUtils.clamp(
+      spherical.radius * zoom,
+      this.controls.minDistance,
+      this.controls.maxDistance,
+    );
+    offset.setFromSpherical(spherical);
+    this.camera.position.copy(this.controls.target).add(offset);
+    this.controls.update();
+  }
+
+  private animate = (now: number): void => {
+    if (this.destroyed) return;
+    this.animationFrame = requestAnimationFrame(this.animate);
+    const delta =
+      this.lastFrameTime === null
+        ? 0
+        : Math.min((now - this.lastFrameTime) / 1000, 0.05);
+    this.lastFrameTime = now;
+    if (this.running) {
+      this.elapsedSeconds += delta;
+      this.starField.rotation.y += delta * 0.002;
+      this.starField.rotation.x += delta * 0.0004;
+    }
+    this.updateBodies();
+    this.updateCamera(now);
+    this.renderFrame();
+  };
+
+  private updateBodies(): void {
+    const time = this.elapsedSeconds;
+    for (const body of bodies) {
+      const view = this.bodyViews.get(body.id);
+      if (!view) continue;
+      const orbitRadius = body.visual.orbitRadius;
+      let angle = degToRad(body.visual.orbitStartAngleDeg);
+
+      if (orbitRadius !== null && body.orbitalPeriodDays !== null) {
+        const visualPeriod = visualOrbitPeriodSeconds(body.orbitalPeriodDays);
+        angle += (TAU * time) / visualPeriod;
+        view.anchor.position.set(
+          Math.cos(angle) * orbitRadius,
+          0,
+          Math.sin(angle) * orbitRadius,
+        );
+      }
+
+      if (body.id === 'moon') {
+        // Tidally locked: the Moon turns once per orbit, so its near side
+        // keeps facing Earth while the pair travels around the Sun.
+        view.mesh.rotation.y = angle + Math.PI / 2;
+      } else if (body.rotationPeriodHours !== null) {
+        view.mesh.rotation.y =
+          time * visualSpinRadiansPerSecond(body.rotationPeriodHours);
+      }
+    }
+    this.scene.updateMatrixWorld(true);
+    for (const [id, view] of this.bodyViews) {
+      const position = view.anchor.getWorldPosition(new THREE.Vector3());
+      this.worldPositions.set(id, position);
+    }
+    this.updateLabelVisibility();
+  }
+
+  private updateLabelVisibility(): void {
+    const moon = this.bodyViews.get('moon');
+    if (moon) {
+      const moonPosition = this.worldPositions.get('moon');
+      const closeToMoon =
+        moonPosition !== undefined &&
+        this.camera.position.distanceTo(moonPosition) < 13;
+      const showMoon = closeToMoon || this.selectedId === 'moon' || this.selectedId === 'earth';
+      moon.label.element.style.display = showMoon ? '' : 'none';
+    }
+    for (const [id, view] of this.bodyViews) {
+      view.label.element.classList.toggle('world-label--selected', id === this.selectedId);
+    }
+  }
+
+  private updateCamera(now: number): void {
+    if (this.transition) {
+      const elapsed = now - this.transition.startedAt;
+      const progress =
+        this.transition.duration <= 0
+          ? 1
+          : Math.min(1, Math.max(0, elapsed / this.transition.duration));
+      const eased = easeInOutCubic(progress);
+      const desired = this.getFocusPose(this.transition.viewId);
+      this.camera.position.lerpVectors(
+        this.transition.fromCamera,
+        desired.camera,
+        eased,
+      );
+      this.controls.target.lerpVectors(this.transition.fromTarget, desired.target, eased);
+      this.camera.lookAt(this.controls.target);
+      if (progress >= 1) {
+        const completed = this.transition.viewId;
+        this.transition = null;
+        this.controls.enabled = true;
+        this.followingId = completed === 'overview' ? null : completed;
+        if (this.followingId) {
+          const position = this.worldPositions.get(this.followingId);
+          if (position) this.followingPosition.copy(position);
+        }
+        this.controls.update();
+      }
+      return;
+    }
+
+    if (this.followingId) {
+      const position = this.worldPositions.get(this.followingId);
+      if (position) {
+        const delta = position.clone().sub(this.followingPosition);
+        this.camera.position.add(delta);
+        this.controls.target.copy(position);
+        this.followingPosition.copy(position);
+      }
+    }
+    this.controls.update();
+  }
+
+  private getOverviewPose(): FocusPose {
+    const maxOrbit = Math.max(
+      ...bodies
+        .filter((body) => body.kind === 'planet')
+        .map((body) => body.visual.orbitRadius ?? 0),
+    );
+    // On wide layouts the side panels sit over the canvas. Keep every orbit
+    // inside the unobstructed central band instead of hiding Neptune behind
+    // the information card. Narrow layouts use the bottom-sheet UI and keep
+    // the full viewport width.
+    let safeLeft = Math.min(28, this.width * 0.1);
+    let safeRight = this.width - safeLeft;
+    if (this.width > 1080) {
+      const nav = document.getElementById('world-nav');
+      const info = document.getElementById('info-panel');
+      const navRight = nav?.getBoundingClientRect().right ?? 0;
+      const infoLeft = info?.getBoundingClientRect().left ?? this.width;
+      safeLeft = Math.min(this.width * 0.35, navRight + 28);
+      safeRight = Math.max(this.width * 0.65, infoLeft - 28);
+    }
+    const safeWidth = Math.max(1, safeRight - safeLeft);
+    const widthExpansion = this.width / safeWidth;
+    const halfVerticalFov = degToRad(this.camera.fov / 2);
+    const halfHorizontalFov = Math.atan(
+      Math.tan(halfVerticalFov) * this.camera.aspect,
+    );
+    const elevation = degToRad(24);
+    const horizontalDistance =
+      (maxOrbit / Math.tan(halfHorizontalFov)) * 1.1 * widthExpansion;
+    const verticalDistance =
+      (maxOrbit * Math.sin(elevation) / Math.tan(halfVerticalFov)) * 1.1;
+    const distance = Math.max(horizontalDistance, verticalDistance, 34);
+    const direction = new THREE.Vector3(
+      0,
+      Math.sin(elevation),
+      Math.cos(elevation),
+    ).normalize();
+    const safeCenter = (safeLeft + safeRight) / 2;
+    const desiredNdc = (safeCenter / this.width) * 2 - 1;
+    const targetX = -desiredNdc * distance * Math.tan(halfHorizontalFov);
+    const target = new THREE.Vector3(targetX, 0, 0);
+    return {
+      camera: target.clone().add(direction.multiplyScalar(distance)),
+      target,
+    };
+  }
+
+  private getFocusPose(viewId: ViewId): FocusPose {
+    if (viewId === 'overview') return this.getOverviewPose();
+
+    const view = this.bodyViews.get(viewId);
+    const target =
+      this.worldPositions.get(viewId)?.clone() ?? new THREE.Vector3(0, 0, 0);
+    if (!view) return { camera: target.clone().add(new THREE.Vector3(0, 0, 10)), target };
+
+    const halfVerticalFov = degToRad(this.camera.fov / 2);
+    const halfHorizontalFov = Math.atan(
+      Math.tan(halfVerticalFov) * this.camera.aspect,
+    );
+    const limitingHalfFov = Math.min(halfVerticalFov, halfHorizontalFov);
+    const extent = view.extentRadius;
+    const distance = Math.max((extent / Math.sin(limitingHalfFov)) * 1.42, 2.2);
+
+    let direction: THREE.Vector3;
+    if (viewId === 'sun') {
+      direction = new THREE.Vector3(0.08, 0.24, 1).normalize();
+    } else {
+      // View from the sunlit side so the selected world shows its lit face.
+      direction = target
+        .clone()
+        .multiplyScalar(-1)
+        .add(new THREE.Vector3(0, 0.32, 0))
+        .normalize();
+    }
+    return {
+      camera: target.clone().addScaledVector(direction, distance),
+      target,
+    };
+  }
+
+  private applyOverviewPoseImmediately(): void {
+    const pose = this.getOverviewPose();
+    this.camera.position.copy(pose.camera);
+    this.controls.target.copy(pose.target);
+    this.camera.lookAt(pose.target);
+    this.controls.update();
+  }
+
+  private updateOrbitHighlights(): void {
+    for (const [id, view] of this.bodyViews) {
+      if (!view.orbitMaterial) continue;
+      const selected = id === this.selectedId;
+      view.orbitMaterial.opacity = selected
+        ? ORBIT_SELECTED_OPACITY
+        : ORBIT_DEFAULT_OPACITY;
+    }
+  }
+
+  private pickBody(
+    clientX: number,
+    clientY: number,
+    pointerType: string,
+  ): BodyId | null {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const pointerX = clientX - rect.left;
+    const pointerY = clientY - rect.top;
+    const focalPixels =
+      rect.height / (2 * Math.tan(degToRad(this.camera.fov) / 2));
+    this.camera.getWorldDirection(this.cameraDirection);
+    let picked: BodyId | null = null;
+    let bestScore = Number.POSITIVE_INFINITY;
+
+    for (const [id, view] of this.bodyViews) {
+      const position = this.worldPositions.get(id);
+      if (!position) continue;
+      this.toPoint.copy(position).sub(this.camera.position);
+      if (this.toPoint.dot(this.cameraDirection) <= 0) continue;
+      this.projection.copy(position).project(this.camera);
+      const screenX = (this.projection.x * 0.5 + 0.5) * rect.width;
+      const screenY = (-this.projection.y * 0.5 + 0.5) * rect.height;
+      const distance = Math.hypot(pointerX - screenX, pointerY - screenY);
+      const cameraDistance = position.distanceTo(this.camera.position);
+      const projectedRadius = (view.extentRadius / cameraDistance) * focalPixels;
+      const minimumTarget = pointerType === 'touch' ? 32 : 18;
+      const threshold = Math.max(minimumTarget, projectedRadius + 8);
+      const score = distance / threshold;
+      if (score <= 1 && score < bestScore) {
+        bestScore = score;
+        picked = id;
+      }
+    }
+    return picked;
+  }
+
+  private renderFrame(): void {
+    this.renderer.render(this.scene, this.camera);
+    this.labelRenderer.render(this.scene, this.camera);
+  }
+
+  /** Exposed for end-to-end checks without coupling the UI to Three.js. */
+  debugProjectBody(id: BodyId): { x: number; y: number } | null {
+    const position = this.worldPositions.get(id);
+    if (!position) return null;
+    const projected = position.clone().project(this.camera);
+    return {
+      x: (projected.x * 0.5 + 0.5) * this.width,
+      y: (-projected.y * 0.5 + 0.5) * this.height,
+    };
+  }
+}

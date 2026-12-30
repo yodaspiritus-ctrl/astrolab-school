@@ -34,6 +34,7 @@ pixels, compression, dimensions, or metadata were edited.
 | `uranus.jpg` | `2k_uranus.jpg` | <https://www.solarsystemscope.com/textures/download/2k_uranus.jpg> | Uranus |
 | `neptune.jpg` | `2k_neptune.jpg` | <https://www.solarsystemscope.com/textures/download/2k_neptune.jpg> | Neptune |
 | `moon.jpg` | `2k_moon.jpg` | <https://www.solarsystemscope.com/textures/download/2k_moon.jpg> | Moon |
+| `saturn-ring.png` | `2k_saturn_ring_alpha.png` | <https://www.solarsystemscope.com/textures/download/2k_saturn_ring_alpha.png> | Saturn rings (radial alpha map) |
 
 The [`preview.jpg`](preview.jpg) contact sheet is a new derivative work made by
 AstroLab School contributors from the textures listed above. It downscales and

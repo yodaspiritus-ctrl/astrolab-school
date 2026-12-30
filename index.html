@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#02040c" />
+    <meta
+      name="description"
+      content="AstroLab School is a free, interactive Solar System explorer for students: a 3D planetarium with NASA reference facts."
+    />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>AstroLab School · Interactive Solar System</title>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <div id="viewport" class="viewport"></div>
+      <div class="scene-atmosphere" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <div class="brand">
+          <img class="brand-mark" src="./favicon.svg" alt="" width="46" height="46" />
+          <div>
+            <h1 class="brand-name">AstroLab School</h1>
+            <p class="brand-subtitle">Interactive Solar System</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="version-pill">v0.1 · 3D Planetarium</span>
+          <button id="toggle-motion" class="ghost-button" type="button" disabled>
+            <span id="motion-icon" class="control-icon" aria-hidden="true">◌</span>
+            <span id="motion-label">Loading</span>
+          </button>
+        </div>
+      </header>
+
+      <nav id="world-nav" class="world-nav" aria-label="Choose a world"></nav>
+
+      <aside
+        id="info-panel"
+        class="info-panel"
+        aria-label="Selected world information"
+      >
+        <div class="info-header">
+          <p id="info-kicker" class="info-kicker">Explore</p>
+          <button
+            id="info-toggle"
+            class="info-toggle"
+            type="button"
+            aria-controls="info-body"
+            aria-expanded="true"
+          >
+            <span id="info-toggle-label">Hide details</span>
+            <svg class="info-chevron" viewBox="0 0 12 8" aria-hidden="true">
+              <path d="M1 1.5 6 6.5l5-5" />
+            </svg>
+          </button>
+        </div>
+        <h2 id="info-title" class="info-title">The Solar System</h2>
+        <p id="info-tagline" class="info-tagline"></p>
+        <div id="info-body" class="info-body">
+          <p id="info-description" class="info-description"></p>
+          <dl id="info-facts" class="info-facts"></dl>
+          <div class="info-highlight">
+            <span id="info-highlight-label" class="info-highlight-label">Did you know?</span>
+            <p id="info-highlight" class="info-highlight-text"></p>
+          </div>
+        </div>
+        <footer class="info-credit">
+          Textures by
+          <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noreferrer"
+            >Solar System Scope</a
+          >
+          (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer"
+            >CC BY 4.0</a
+          >). Reference data:
+          <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noreferrer"
+            >NASA NSSDCA</a
+          >.
+        </footer>
+      </aside>
+
+      <div class="interaction-hint" aria-hidden="true">
+        <span class="mouse-glyph"></span>
+        <span>Drag to orbit · Scroll or pinch to zoom · Select a world</span>
+      </div>
+
+      <div
+        id="viewport-fallback"
+        class="viewport-fallback"
+        role="alert"
+        hidden
+      >
+        <span class="fallback-orbit" aria-hidden="true"></span>
+        <h2>The 3D view could not start</h2>
+        <p>
+          Your browser may not support WebGL 2. You can still choose a world
+          from the list and read its facts.
+        </p>
+      </div>
+
+      <div id="scene-status" class="sr-only" aria-live="polite"></div>
+
+      <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+        <div class="loading-content">
+          <div class="loading-orbit" aria-hidden="true"><span></span></div>
+          <p class="loading-title">Assembling the Solar System…</p>
+          <p class="loading-subtitle">Loading textures and star field</p>
+        </div>
+      </div>
+    </div>
+
+    <noscript>
+      <div class="noscript">
+        <h1>AstroLab School</h1>
+        <p>
+          This interactive Solar System needs JavaScript. Enable it in your
+          browser to explore the 3D planetarium.
+        </p>
+      </div>
+    </noscript>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

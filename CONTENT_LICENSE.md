@@ -1,8 +1,9 @@
 # Educational Content License
 
-Unless otherwise noted, the educational content in this project — including
-lesson texts, quiz questions, teacher guides, and other learning materials —
-is Copyright (c) 2026 AstroLab School contributors and is licensed under the
+Unless otherwise noted, the educational content and project-authored creative
+work in this project — including lesson texts, quiz questions, teacher guides,
+project documentation, screenshots, and original artwork — is
+Copyright (c) 2026 AstroLab School contributors and is licensed under the
 [Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).
 
 You are free to:

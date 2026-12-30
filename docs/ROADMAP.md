@@ -1,15 +1,17 @@
 # Roadmap
 
-This roadmap describes the intended direction of AstroLab School. All items are
-planned work; the application has not yet reached its first release. Timelines
-are planning estimates, not commitments. Progress is tracked through issues and
-milestones in this repository.
+This roadmap describes the intended direction of AstroLab School. The first
+implementation milestone is on `main`; later items are planned work and the
+application has not yet been publicly deployed. Timelines are planning
+estimates, not commitments. Progress is tracked through issues and milestones
+in this repository. See [CHANGELOG.md](../CHANGELOG.md) for what is currently
+implemented.
 
 ## Release milestones
 
 | Version | Scope | Planning estimate | Status |
 |---|---|---|---|
-| **v0.1** | 3D planetarium, OrbitControls, star field | 3 weeks | Planned |
+| **v0.1** | 3D planetarium, OrbitControls, star field | 3 weeks | Implemented on `main` |
 | **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks | Planned |
 | **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | Planned |
 | **v1.0** | Gamification, progress, mobile layout | 4 weeks | Planned |
@@ -41,14 +43,20 @@ milestones in this repository.
    systems.
 4. Expand into space physics, basics of astrophysics, and astronautics.
 
-## First implementation milestone
+## First implementation milestone (v0.1)
 
-The v0.1 milestone will establish the browser application's foundation:
+The first browser application foundation is in place on `main`:
 
-- a 3D Solar System scene that can be viewed from different angles;
-- camera interaction for rotating and zooming;
-- a star field background;
-- an accessible interface shell that later lessons can live in.
+- a 3D Solar System scene with the Sun, eight planets, the Moon, and Saturn's
+  rings;
+- camera interaction for rotating, zooming, keyboard orbiting, and focusing on
+  a chosen body;
+- a procedural star field and solar glow, with illustrative orbital and axial
+  motion that can be paused;
+- an accessible interface shell: world navigation, collapsible fact cards with
+  NASA reference values, deep links, reduced-motion support, and a static
+  fallback message when WebGL is unavailable.
 
-The technology stack is intentionally not fixed in this planning document. It
-will be recorded in the repository when implementation begins.
+The stack is Vite, TypeScript, Three.js, and plain DOM/CSS. The next milestone,
+v0.2, will turn the planetarium into an orbit laboratory and add Moon phases
+and eclipses. It is not yet implemented.
