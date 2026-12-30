@@ -92,6 +92,7 @@ export class Planetarium {
   private running: boolean;
   private pointerStart: { x: number; y: number; id: number } | null = null;
   private destroyed = false;
+  private active = true;
   private width = 1;
   private height = 1;
   private readonly projection = new THREE.Vector3();
@@ -115,7 +116,7 @@ export class Planetarium {
     this.applyOverviewPoseImmediately();
     this.updateBodies();
     this.renderFrame();
-    this.animationFrame = requestAnimationFrame(this.animate);
+    this.startLoop();
   }
 
   /** Change the active body and animate the camera toward the best view. */
@@ -139,6 +140,20 @@ export class Planetarium {
     this.running = running;
   }
 
+  /** Show or hide the 3D planetarium and stop its render loop while hidden. */
+  setActive(active: boolean): void {
+    if (this.destroyed || this.active === active) return;
+    this.active = active;
+    this.renderer.domElement.hidden = !active;
+    this.labelRenderer.domElement.hidden = !active;
+    if (active) {
+      this.resize();
+      this.startLoop();
+    } else {
+      this.stopLoop();
+    }
+  }
+
   isRunning(): boolean {
     return this.running;
   }
@@ -150,9 +165,7 @@ export class Planetarium {
   dispose(): void {
     if (this.destroyed) return;
     this.destroyed = true;
-    if (this.animationFrame !== null) {
-      cancelAnimationFrame(this.animationFrame);
-    }
+    this.stopLoop();
     this.resizeObserver?.disconnect();
     this.cleanup.forEach((remove) => remove());
     this.cleanup.length = 0;
@@ -563,6 +576,10 @@ export class Planetarium {
 
   private animate = (now: number): void => {
     if (this.destroyed) return;
+    if (!this.active) {
+      this.animationFrame = null;
+      return;
+    }
     this.animationFrame = requestAnimationFrame(this.animate);
     const delta =
       this.lastFrameTime === null
@@ -578,6 +595,19 @@ export class Planetarium {
     this.updateCamera(now);
     this.renderFrame();
   };
+
+  private startLoop(): void {
+    if (this.animationFrame !== null || this.destroyed || !this.active) return;
+    this.lastFrameTime = null;
+    this.animationFrame = requestAnimationFrame(this.animate);
+  }
+
+  private stopLoop(): void {
+    if (this.animationFrame !== null) {
+      cancelAnimationFrame(this.animationFrame);
+      this.animationFrame = null;
+    }
+  }
 
   private updateBodies(): void {
     const time = this.elapsedSeconds;

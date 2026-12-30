@@ -2,9 +2,9 @@
 
 Public version for partner organizations.
 
-> **Implementation status:** The v0.1 3D planetarium is implemented and
-> playable locally. This brief describes the product vision, including
-> features planned for later releases.
+> **Implementation status:** The v0.1 3D planetarium and the v0.2 Orbit lab and
+> Moon phases labs are implemented and playable locally. This brief describes
+> the product vision, including features planned for later releases.
 
 ## In a nutshell
 

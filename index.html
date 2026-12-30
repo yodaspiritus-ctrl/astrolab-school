@@ -6,10 +6,10 @@
     <meta name="theme-color" content="#02040c" />
     <meta
       name="description"
-      content="AstroLab School is a free, interactive Solar System explorer for students: a 3D planetarium with NASA reference facts."
+      content="AstroLab School is a free, interactive astronomy lab for students: explore the Solar System in 3D, shape orbits with Kepler's laws, and see why the Moon changes shape."
     />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <title>AstroLab School · Interactive Solar System</title>
+    <title>AstroLab School · Interactive Astronomy</title>
   </head>
   <body>
     <div id="app" class="app-shell">
@@ -21,11 +21,11 @@
           <img class="brand-mark" src="./favicon.svg" alt="" width="46" height="46" />
           <div>
             <h1 class="brand-name">AstroLab School</h1>
-            <p class="brand-subtitle">Interactive Solar System</p>
+            <p class="brand-subtitle">Interactive Astronomy</p>
           </div>
         </div>
         <div class="topbar-actions">
-          <span class="version-pill">v0.1 · 3D Planetarium</span>
+          <span class="version-pill">v0.2 · Solar System labs</span>
           <button
             id="toggle-music"
             class="ghost-button ghost-button--music"
@@ -43,6 +43,14 @@
           </button>
         </div>
       </header>
+
+      <nav id="mode-nav" class="mode-nav" aria-label="Explore modes">
+        <button class="mode-button" type="button" data-mode="planetarium" aria-current="page">
+          Planetarium
+        </button>
+        <button class="mode-button" type="button" data-mode="orbit-lab">Orbit lab</button>
+        <button class="mode-button" type="button" data-mode="moon-phases">Moon phases</button>
+      </nav>
 
       <nav id="world-nav" class="world-nav" aria-label="Choose a world"></nav>
 
@@ -90,7 +98,192 @@
         </footer>
       </aside>
 
-      <div class="interaction-hint" aria-hidden="true">
+      <aside id="orbit-panel" class="lab-panel" aria-labelledby="orbit-title" hidden>
+        <div class="info-header">
+          <p class="info-kicker">Orbit lab</p>
+          <button
+            id="orbit-toggle"
+            class="info-toggle"
+            type="button"
+            aria-controls="orbit-body"
+            aria-expanded="true"
+          >
+            <span id="orbit-toggle-label">Hide controls</span>
+            <svg class="info-chevron" viewBox="0 0 12 8" aria-hidden="true">
+              <path d="M1 1.5 6 6.5l5-5" />
+            </svg>
+          </button>
+        </div>
+        <h2 id="orbit-title" class="info-title">Shape an orbit</h2>
+        <p class="info-tagline">
+          Change the shape of a planet’s path and watch how its speed responds.
+        </p>
+        <div id="orbit-body" class="lab-body">
+          <div class="lab-block">
+            <span id="orbit-presets-label" class="lab-label">Orbit presets</span>
+            <div
+              id="orbit-presets"
+              class="preset-row"
+              role="group"
+              aria-labelledby="orbit-presets-label"
+            ></div>
+            <p class="lab-note lab-note--tight">
+              Mercury–Mars use approximate NASA values. The comet is an illustrative example.
+            </p>
+          </div>
+          <div class="lab-controls">
+            <div class="lab-control">
+              <div class="lab-label-row">
+                <label for="orbit-a">Semi-major axis</label>
+                <output id="orbit-a-value" for="orbit-a">1.000 AU</output>
+              </div>
+              <input
+                id="orbit-a"
+                class="lab-range"
+                type="range"
+                min="0.3"
+                max="3"
+                step="0.001"
+                value="1"
+              />
+            </div>
+            <div class="lab-control">
+              <div class="lab-label-row">
+                <label for="orbit-e">Eccentricity</label>
+                <output id="orbit-e-value" for="orbit-e">0.017</output>
+              </div>
+              <input
+                id="orbit-e"
+                class="lab-range"
+                type="range"
+                min="0"
+                max="0.85"
+                step="0.001"
+                value="0.017"
+              />
+            </div>
+          </div>
+          <div class="lab-live" role="group" aria-label="Live orbit measurements">
+            <div class="lab-live-item">
+              <span>Distance now</span>
+              <strong id="orbit-live-distance">1.000 AU</strong>
+            </div>
+            <div class="lab-live-item">
+              <span>Speed now</span>
+              <strong id="orbit-live-speed">29.8 km/s</strong>
+            </div>
+          </div>
+          <dl class="info-facts lab-facts">
+            <div class="fact">
+              <dt>Orbital period</dt>
+              <dd id="orbit-period">1.00 years</dd>
+            </div>
+            <div class="fact">
+              <dt>Perihelion</dt>
+              <dd id="orbit-perihelion">0.983 AU</dd>
+            </div>
+            <div class="fact">
+              <dt>Aphelion</dt>
+              <dd id="orbit-aphelion">1.017 AU</dd>
+            </div>
+            <div class="fact">
+              <dt>T² = a³</dt>
+              <dd id="orbit-kepler">1.000 = 1.000</dd>
+            </div>
+          </dl>
+          <label class="lab-check">
+            <input id="orbit-sectors" type="checkbox" />
+            <span>
+              Show equal-area wedges
+              <small>Kepler’s 2nd law: equal time sweeps equal area</small>
+            </span>
+          </label>
+          <div class="lab-actions">
+            <button id="orbit-reset" class="text-button" type="button">Reset orbit</button>
+          </div>
+          <div class="info-highlight">
+            <span class="info-highlight-label">Try this</span>
+            <p class="info-highlight-text">
+              Start with Earth. Raise the eccentricity and watch the ellipse stretch: the
+              planet moves fastest at perihelion and slowest at aphelion.
+            </p>
+          </div>
+          <p class="lab-note">
+            The Sun sits at one focus, not at the center. T² = a³ assumes a planet far
+            lighter than the Sun; the drawing is schematic.
+          </p>
+        </div>
+      </aside>
+
+      <aside id="moon-panel" class="lab-panel" aria-labelledby="moon-title" hidden>
+        <div class="info-header">
+          <p class="info-kicker">Moon lab</p>
+          <button
+            id="moon-toggle"
+            class="info-toggle"
+            type="button"
+            aria-controls="moon-body"
+            aria-expanded="true"
+          >
+            <span id="moon-toggle-label">Hide controls</span>
+            <svg class="info-chevron" viewBox="0 0 12 8" aria-hidden="true">
+              <path d="M1 1.5 6 6.5l5-5" />
+            </svg>
+          </button>
+        </div>
+        <h2 id="moon-title" class="info-title">Phases of the Moon</h2>
+        <p class="info-tagline">
+          Why one half is always lit — and why its shape changes from Earth.
+        </p>
+        <div id="moon-body" class="lab-body">
+          <div class="phase-summary">
+            <strong id="moon-phase-name" class="phase-name">New Moon</strong>
+            <span id="moon-illumination" class="phase-illum">0% illuminated</span>
+            <span id="moon-day-readout" class="phase-day">Day 0.00 of 29.53</span>
+          </div>
+          <div class="lab-control">
+            <div class="lab-label-row">
+              <label for="moon-day">Days since new moon</label>
+              <output id="moon-day-value" for="moon-day">0.00 d</output>
+            </div>
+            <input
+              id="moon-day"
+              class="lab-range"
+              type="range"
+              min="0"
+              max="29.53"
+              step="0.01"
+              value="0"
+            />
+          </div>
+          <div
+            id="moon-milestones"
+            class="preset-row"
+            role="group"
+            aria-label="Jump to a principal phase"
+          ></div>
+          <div class="info-highlight">
+            <span class="info-highlight-label">What to notice</span>
+            <p class="info-highlight-text">
+              The Moon makes no light of its own: we see its Sun-lit half. In this view
+              sunlight comes from the left, so the lit half always faces the Sun. From
+              Earth, the part we can see changes through the month.
+            </p>
+          </div>
+          <p class="lab-note">
+            Schematic top view from above Earth’s north pole; sizes and distances are not
+            to scale. A phase month (new moon to new moon) lasts 29.53 days — longer than
+            the Moon’s 27.32-day orbit around Earth, because Earth also moves around the
+            Sun.
+          </p>
+          <p class="lab-hint">
+            Slide to a phase. Press <strong>Resume</strong> in the header to watch a full
+            lunar month play automatically.
+          </p>
+        </div>
+      </aside>
+
+      <div id="interaction-hint" class="interaction-hint" aria-hidden="true">
         <span class="mouse-glyph"></span>
         <span>Drag to orbit · Scroll or pinch to zoom · Select a world</span>
       </div>
@@ -104,8 +297,8 @@
         <span class="fallback-orbit" aria-hidden="true"></span>
         <h2>The 3D view could not start</h2>
         <p>
-          Your browser may not support WebGL 2. You can still choose a world
-          from the list and read its facts.
+          Your browser may not support WebGL 2. You can still use Orbit lab and Moon
+          phases, which draw with the standard 2D canvas.
         </p>
       </div>
 
@@ -115,7 +308,7 @@
         <div class="loading-content">
           <div class="loading-orbit" aria-hidden="true"><span></span></div>
           <p class="loading-title">Assembling the Solar System…</p>
-          <p class="loading-subtitle">Loading textures and star field</p>
+          <p class="loading-subtitle">Loading textures, orbits, and lunar geometry</p>
         </div>
       </div>
     </div>
@@ -124,8 +317,8 @@
       <div class="noscript">
         <h1>AstroLab School</h1>
         <p>
-          This interactive Solar System needs JavaScript. Enable it in your
-          browser to explore the 3D planetarium.
+          This interactive astronomy lab needs JavaScript. Enable it in your
+          browser to explore the planetarium, orbits, and Moon phases.
         </p>
       </div>
     </noscript>

@@ -1,18 +1,18 @@
 # Roadmap
 
-This roadmap describes the intended direction of AstroLab School. The first
-implementation milestone is on `main`; later items are planned work and the
-application has not yet been publicly deployed. Timelines are planning
-estimates, not commitments. Progress is tracked through issues and milestones
-in this repository. See [CHANGELOG.md](../CHANGELOG.md) for what is currently
-implemented.
+This roadmap describes the intended direction of AstroLab School. The
+planetarium, Orbit lab, and Moon phases labs are on `main`; later items are
+planned work and the application has not yet been publicly deployed. Timelines
+are planning estimates, not commitments. Progress is tracked through issues and
+milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md) for what is
+currently implemented.
 
 ## Release milestones
 
 | Version | Scope | Planning estimate | Status |
 |---|---|---|---|
 | **v0.1** | 3D planetarium, OrbitControls, star field | 3 weeks | Implemented on `main` |
-| **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks | Planned |
+| **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks | Orbit lab and Moon phases implemented; eclipses planned next |
 | **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | Planned |
 | **v1.0** | Gamification, progress, mobile layout | 4 weeks | Planned |
 
@@ -57,6 +57,30 @@ The first browser application foundation is in place on `main`:
   NASA reference values, deep links, reduced-motion support, and a static
   fallback message when WebGL is unavailable.
 
-The stack is Vite, TypeScript, Three.js, and plain DOM/CSS. The next milestone,
-v0.2, will turn the planetarium into an orbit laboratory and add Moon phases
-and eclipses. It is not yet implemented.
+The stack is Vite, TypeScript, Three.js for the 3D scene, and Canvas 2D plus
+plain DOM/CSS for the 2D labs and interface.
+
+## Second implementation milestone (v0.2, in progress)
+
+The Orbit lab and Moon phases labs are implemented on `main`:
+
+- **Orbit lab** draws an interactive Keplerian ellipse with the Sun at one
+  focus. Learners can pick Mercury–Mars presets or an illustrative comet, vary
+  the semi-major axis and eccentricity, and read live distance, speed, period,
+  perihelion, aphelion, and the `T² = a³` check. Equal-area wedges demonstrate
+  Kepler's second law. The model assumes a test planet of negligible mass and
+  ignores perturbations from other planets.
+- **Moon phases** shows a schematic top view from above Earth's north pole:
+  sunlight from the left, the Moon's lit half always facing the Sun, and an
+  inset showing the phase seen from Earth. Eight named phases, an illumination
+  percentage, a day slider, quick phase jumps, and automatic playback use the
+  mean synodic month. The model uses a circular lunar orbit and mean motion and
+  does not yet include orbital inclination, axial tilt, or elliptical
+  eccentricity.
+- Both labs use Canvas 2D, are keyboard accessible through native controls,
+  fit desktop and mobile layouts, and remain usable if WebGL 2 is unavailable.
+
+Still to come in the original v0.2 scope: interactive **solar and lunar
+eclipses**, including umbra/penumbra geometry and the reason eclipses do not
+happen every month. After that, v0.3 adds the first ten mini-lessons and three
+quizzes.

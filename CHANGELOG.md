@@ -6,16 +6,45 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+Planning for v0.3: 10 mini-lessons and 3 quizzes. The next visual feature is
+solar and lunar eclipses, the remaining part of the v0.2 roadmap.
+
+## [0.2.0] — 2026-12-30
+
 ### Added
 
+- Mode navigation between **Planetarium**, **Orbit lab**, and **Moon phases**,
+  with deep links (`#earth`, `#orbit-lab`, `#moon-phases`, and so on) and
+  per-mode pause/resume labels.
+- **Orbit lab**, a Canvas 2D Kepler laboratory:
+  - presets for Mercury, Venus, Earth, and Mars using approximate NASA
+    reference elements, plus a clearly labeled illustrative comet;
+  - semi-major-axis and eccentricity sliders with a live ellipse, perihelion,
+    aphelion, period, and the `T² = a³` check;
+  - live distance and speed readouts driven by the vis-viva law;
+  - a velocity arrow, a labelled scale bar, and optional equal-area wedges
+    comparing perihelion and aphelion sweeps;
+  - reset, pause, and resume controls, plus a unit-tested Kepler-equation
+    solver.
+- **Moon phases lab**, a Canvas 2D top-down Earth–Moon view:
+  - sunlight arriving from the left, a correctly half-lit Moon in orbit, and
+    an inset showing the phase visible from Earth;
+  - eight named phases, illumination percentage, a day-since-new-moon slider,
+    quick jumps to the four principal phases, and automatic cycle playback;
+  - a note distinguishing the 29.53-day synodic month from the 27.32-day
+    sidereal month.
+- Both 2D labs use the standard Canvas 2D API and remain available when WebGL 2
+  cannot start; the header pause control resumes the active lab.
 - Optional generative space-ambient soundtrack, synthesized in the browser
   with the Web Audio API: slow D-major pads, a low drone, soft filtered air,
   sparse bell tones, and a gentle echo. The header **Music** control fades the
   sound in and out; there are no audio files, extra downloads, or runtime
   network requests. Music remains off until the learner starts it, respecting
   browser autoplay rules.
-- Unit checks for the ambient harmony definitions and a browser scenario for
-  the opt-in music toggle on desktop and mobile.
+- Unit checks for the Kepler solver, third law, vis-viva speed, equal-area
+  sectors, the Moon phase model, and the ambient harmony definitions; browser
+  scenarios for the planetarium, music toggle, Orbit lab, and Moon phases on
+  desktop and mobile.
 
 ### Changed
 
@@ -25,10 +54,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
   unchanged.
 - The top bar now keeps compact labels for the motion and music controls on
   narrow screens.
+- The loading screen now prepares the planetarium, Orbit lab, and Moon phases
+  together; hidden labs stop their animation loops when another mode is active.
 
-### Planned
+### Deferred
 
-Planning for v0.2: interactive orbit experiments, Moon phases, and eclipses.
+- Solar and lunar eclipses remain planned as the next visual feature to
+  complete the original v0.2 roadmap scope.
 
 ## [0.1.0] — 2026-12-30
 

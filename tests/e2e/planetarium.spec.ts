@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('AstroLab School v0.1 planetarium', () => {
+test.describe('AstroLab School v0.2 Solar System labs', () => {
   test('loads the 3D scene and lets a student explore worlds', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -185,6 +185,187 @@ test.describe('AstroLab School v0.1 planetarium', () => {
       )
       .toBe('closed');
 
+    expect(errors).toEqual([]);
+  });
+
+  test('explores Kepler orbits in the Orbit lab', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#orbit-lab');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(
+      page.getByRole('button', { name: 'Orbit lab', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Shape an orbit' }),
+    ).toBeVisible();
+    await expect(page.locator('canvas.orbit-lab-canvas')).toBeVisible();
+    expect(await page.evaluate(() => window.__astrolab?.getState())).toMatchObject({
+      mode: 'orbit-lab',
+      orbitReady: true,
+      orbitPresetId: 'earth',
+      orbitA: 1,
+      orbitE: 0.017,
+    });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+
+    // Earth's reference elements and Kepler's third law.
+    await expect(page.locator('#orbit-period')).toHaveText('1.00 years');
+    await expect(page.locator('#orbit-perihelion')).toHaveText('0.983 AU');
+    await expect(page.locator('#orbit-aphelion')).toHaveText('1.017 AU');
+    await expect(page.locator('#orbit-kepler')).toHaveText('1.000 = 1.000');
+    await expect(
+      page.getByRole('button', { name: 'Earth', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    // A comet preset stretches the ellipse to e = 0.80.
+    await page.getByRole('button', { name: 'Comet', exact: true }).click();
+    await expect(page.locator('#orbit-e-value')).toHaveText('0.800');
+    await expect(page.locator('#orbit-period')).toHaveText('3.95 years');
+    await expect(page.locator('#orbit-perihelion')).toHaveText('0.500 AU');
+    await expect(page.locator('#orbit-aphelion')).toHaveText('4.500 AU');
+    await expect(page.locator('#orbit-reset')).toHaveText('Reset to Comet');
+    await expect(
+      page.getByRole('button', { name: 'Comet', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => window.__astrolab?.getState().orbitPresetId)).toBe(
+      'comet',
+    );
+
+    // A running simulation changes its live distance readout.
+    const firstDistance = await page.locator('#orbit-live-distance').textContent();
+    await expect
+      .poll(() => page.locator('#orbit-live-distance').textContent(), { timeout: 6_000 })
+      .not.toBe(firstDistance);
+
+    // Equal-area wedges can be switched on.
+    await page.locator('#orbit-sectors').check();
+    expect(await page.evaluate(() => window.__astrolab?.getState().orbitShowSectors)).toBe(
+      true,
+    );
+
+    // Dragging eccentricity makes the orbit custom while keeping the comet look.
+    await page.locator('#orbit-e').evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '0.500';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(page.locator('#orbit-e-value')).toHaveText('0.500');
+    await expect(
+      page.getByRole('button', { name: 'Comet', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'false');
+    expect(await page.evaluate(() => window.__astrolab?.getState())).toMatchObject({
+      orbitPresetId: 'comet',
+      orbitE: 0.5,
+    });
+    await expect(page.locator('#orbit-reset')).toHaveText('Reset to Comet');
+
+    // Reset restores the comet preset.
+    await page.getByRole('button', { name: 'Reset to Comet' }).click();
+    await expect(page.locator('#orbit-e-value')).toHaveText('0.800');
+
+    // Pausing stops the clock; resuming starts it again.
+    await page.getByRole('button', { name: 'Pause orbit simulation' }).click();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().motionOn))
+      .toBe(false);
+    const pausedDistance = await page.locator('#orbit-live-distance').textContent();
+    await page.waitForTimeout(500);
+    expect(await page.locator('#orbit-live-distance').textContent()).toBe(pausedDistance);
+    await page.getByRole('button', { name: 'Resume orbit simulation' }).click();
+    expect(await page.evaluate(() => window.__astrolab?.getState().motionOn)).toBe(true);
+
+    // Switching back keeps the planetarium available.
+    await page.getByRole('button', { name: 'Planetarium', exact: true }).click();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'The Solar System' }),
+    ).toBeVisible();
+    await expect(page.locator('canvas.planetarium-canvas')).toBeVisible();
+    expect(await page.evaluate(() => window.__astrolab?.getState().mode)).toBe(
+      'planetarium',
+    );
+    expect(errors).toEqual([]);
+  });
+
+  test('explores Moon phases and the view from Earth', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#moon-phases');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(
+      page.getByRole('button', { name: 'Moon phases', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Phases of the Moon' }),
+    ).toBeVisible();
+    await expect(page.locator('canvas.moon-lab-canvas')).toBeVisible();
+    expect(await page.evaluate(() => window.__astrolab?.getState())).toMatchObject({
+      mode: 'moon-phases',
+      moonReady: true,
+    });
+
+    // The cycle auto-advances when motion is enabled.
+    const startDay = await page.evaluate(
+      () => window.__astrolab?.getState().moonDay ?? 0,
+    );
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().moonDay ?? 0), {
+        timeout: 6_000,
+      })
+      .not.toBe(startDay);
+
+    // Jumping to a principal phase pauses the cycle for inspection.
+    await page.getByRole('button', { name: 'Full', exact: true }).click();
+    await expect(page.locator('#moon-phase-name')).toHaveText('Full Moon');
+    await expect(page.locator('#moon-illumination')).toHaveText('100% illuminated');
+    await expect(page.locator('#moon-day')).toHaveValue('14.77');
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().motionOn))
+      .toBe(false);
+    await expect(
+      page.getByRole('button', { name: 'Resume lunar cycle' }),
+    ).toBeVisible();
+
+    await page.getByRole('button', { name: 'First quarter', exact: true }).click();
+    await expect(page.locator('#moon-phase-name')).toHaveText('First Quarter');
+    await expect(page.locator('#moon-illumination')).toHaveText('50% illuminated');
+
+    // The slider supports manual exploration of the month.
+    await page.locator('#moon-day').evaluate((element) => {
+      const input = element as HTMLInputElement;
+      input.value = '22.15';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(page.locator('#moon-phase-name')).toHaveText('Last Quarter');
+    await expect(page.locator('#moon-illumination')).toHaveText('50% illuminated');
+
+    // Resume the lunar cycle and confirm the day advances again.
+    await page.getByRole('button', { name: 'Resume lunar cycle' }).click();
+    await expect(page.getByRole('button', { name: 'Pause lunar cycle' })).toBeVisible();
+    expect(await page.evaluate(() => window.__astrolab?.getState().motionOn)).toBe(true);
+    const resumedDay = await page.evaluate(() => window.__astrolab?.getState().moonDay ?? 0);
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().moonDay ?? 0), {
+        timeout: 6_000,
+      })
+      .not.toBe(resumedDay);
+
+    // The 3D planetarium is still one click away.
+    await page.getByRole('button', { name: 'Planetarium', exact: true }).click();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'The Solar System' }),
+    ).toBeVisible();
+    await expect(page.locator('canvas.planetarium-canvas')).toBeVisible();
     expect(errors).toEqual([]);
   });
 });

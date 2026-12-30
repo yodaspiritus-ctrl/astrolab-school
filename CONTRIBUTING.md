@@ -34,8 +34,9 @@ Contributions should respect the project's core commitments:
 
 ## Before you start
 
-The v0.1 3D planetarium is implemented on `main`. Read the setup and project
-layout in [README.md](README.md), then review
+The v0.2 Solar System labs (3D planetarium, Orbit lab, and Moon phases) are
+implemented on `main`. Read the setup and project layout in
+[README.md](README.md), then review
 [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) and
 [docs/ROADMAP.md](docs/ROADMAP.md) before opening an issue or a pull request.
 
