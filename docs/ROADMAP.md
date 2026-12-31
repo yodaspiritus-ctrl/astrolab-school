@@ -9,10 +9,12 @@ and rare distant meteors. Release 0.5.0 adds full English, Spanish, Russian, and
 Turkish versions of the interface and learning content. Release 0.6.0 starts
 the v1.0 work with a unified progress dashboard, daily practice streaks, and a
 confirmed local reset; release 0.7.0 adds ten achievement badges derived from
-that progress. The application has not yet been publicly deployed. Timelines
-are planning estimates, not commitments. Progress is tracked through issues
-and milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md) for
-what is currently implemented.
+that progress; release 0.8.0 gives the lesson and quiz screens a glass shell
+with an animated asteroid sky behind it and fixes header
+overlaps at medium widths. The application has not yet been publicly deployed.
+Timelines are planning estimates, not commitments. Progress is tracked through
+issues and milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md)
+for what is currently implemented.
 
 ## Release milestones
 
@@ -23,6 +25,7 @@ what is currently implemented.
 | **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | Implemented on `main` (release 0.4.0) |
 | **v0.6** | Progress dashboard, daily streaks, confirmed reset | 1 week | Implemented on `main` (release 0.6.0) |
 | **v0.7** | Achievement badges and unlock notices | 1 week | Implemented on `main` (release 0.7.0) |
+| **v0.8** | Glass lesson windows, animated sky, responsive header fixes | 1 week | Implemented on `main` (release 0.8.0) |
 | **v1.0** | Further gamification, mobile and accessibility polish | 4 weeks | Planned |
 
 ## Short-term goals (6–12 months)
@@ -147,6 +150,21 @@ Ten badges extend the progress foundation:
 Achievements are calculated from existing local records rather than stored
 separately. The hub shows their state and target progress, and finishing a
 lesson or quiz that unlocks a badge shows an unlock notice.
+
+## Glass lesson windows and motion (release 0.8.0)
+
+- **One glass stage for Lessons** — a shared `.lesson-frame` hosts the hub,
+  lesson player, and quiz screens, with a light DOM scene behind the scrollable
+  panel. Cards and text panels are translucent over the moving scene but remain
+  denser where text sits.
+- **Asteroids** — three small rocks with soft trails cross the window over a
+  star field. CSS transforms move them without a JavaScript draw loop.
+  Animation runs only while Lessons is active, pauses in a hidden tab, and
+  holds a still frame under `prefers-reduced-motion`.
+- **Header breathing room** — the version pill is hidden below 1401 px, the
+  header compacts between 1081 and 1400 px, and the mode navigation moves to
+  its own row below 1060 px. The lesson window sits below it with a gap at
+  every supported width.
 
 The next milestone, v1.0, adds further gamification, expands the progress
 features, and brings mobile and accessibility polish.

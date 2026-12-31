@@ -6,6 +6,34 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-31
+
+### Added
+
+- **Animated sky behind the Lessons window.** The hub, lesson player, and
+  quiz screens share a scene of three drifting asteroids with soft trails over
+  a star field. The objects are small DOM elements moved by CSS transforms, so
+  they are composited without a JavaScript draw loop. The animation pauses
+  when the Lessons tab is inactive, another browser tab hides the page, or
+  `prefers-reduced-motion` is set; under reduced motion the objects stay
+  visible as a still scene.
+- A scene layer behind the scrollable lesson panel, so the stars and asteroids
+  stay put while lesson and quiz content scrolls.
+
+### Changed
+
+- **Glass lesson windows.** The Lessons hub, lesson steps, quiz questions,
+  review rows, achievement cards, and option lists now use translucent
+  surfaces over the animated sky. Text-bearing panels stay denser than the
+  window behind them to keep contrast.
+- **Fixes for the header toolbar.** The version pill is hidden below 1401 px
+  and the header controls are compact between 1081 and 1400 px, preventing
+  the Russian and Turkish pill labels from overlapping the mode navigation.
+  Below 1060 px the mode navigation moves to its own row above the lesson
+  window, so it no longer collides with the brand or the action buttons.
+- The Lessons frame receives a single outer glass shell; the mode navigation
+  and lesson window keep a visible gap at every supported width.
+
 ## [0.7.0] — 2026-12-31
 
 ### Added

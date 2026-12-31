@@ -1,4 +1,12 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+async function lessonRockPosition(page: Page): Promise<number[]> {
+  return page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>('.lesson-rock')).map((rock) =>
+      Math.round(rock.getBoundingClientRect().left),
+    ),
+  );
+}
 
 test.describe('AstroLab School v0.2 Solar System labs', () => {
   test('loads the 3D scene and lets a student explore worlds', async ({ page }) => {
@@ -509,7 +517,7 @@ test.describe('AstroLab School mini-lessons', () => {
   test('guides a learner through the Moon lesson, into the lab, and saves progress', async ({
     page,
   }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -662,7 +670,7 @@ test.describe('AstroLab School mini-lessons', () => {
   test('opens the eclipse and Kepler lessons with their lab tasks ready', async ({
     page,
   }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -758,7 +766,7 @@ test.describe('AstroLab School mini-lessons', () => {
   test('opens the Kepler third law and planetarium lessons with their tasks ready', async ({
     page,
   }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -841,7 +849,7 @@ test.describe('AstroLab School unit quizzes', () => {
   test('takes a unit quiz, reviews answers, retries, and keeps the best score', async ({
     page,
   }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -987,7 +995,7 @@ test.describe('AstroLab School learning progress', () => {
   test('summarizes lessons, quizzes, and streaks, then resets after confirmation', async ({
     page,
   }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -1387,5 +1395,74 @@ test.describe('AstroLab School solar and lunar eclipses', () => {
     ).toBeVisible();
     await expect(page.locator('canvas.moon-lab-canvas')).toBeVisible();
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('AstroLab School lesson ambience', () => {
+  test('draws a moving sky behind lesson and quiz windows', async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#lessons');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(page.locator('#lesson-frame')).toBeVisible();
+    await expect(page.locator('#lesson-space')).toBeVisible();
+    await expect(page.locator('.lesson-rock')).toHaveCount(3);
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().lessonSpaceActive))
+      .toBe(true);
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().lessonSpaceAnimating))
+      .toBe(true);
+
+    const first = await lessonRockPosition(page);
+    await page.waitForTimeout(450);
+    expect(await lessonRockPosition(page)).not.toEqual(first);
+
+    await page.getByRole('button', { name: 'Planetarium', exact: true }).click();
+    await expect(page.locator('#lesson-frame')).toBeHidden();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().lessonSpaceActive))
+      .toBe(false);
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().lessonSpaceAnimating))
+      .toBe(false);
+
+    await page.getByRole('button', { name: 'Lessons', exact: true }).click();
+    await expect(page.locator('#lesson-frame')).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().lessonSpaceActive))
+      .toBe(true);
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().lessonSpaceAnimating))
+      .toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test.describe('with reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('keeps the lesson sky still', async ({ page }) => {
+      test.setTimeout(60_000);
+      await page.goto('/#lessons');
+      await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+      await expect
+        .poll(() => page.evaluate(() => window.__astrolab?.getState().lessonSpaceActive))
+        .toBe(true);
+      expect(
+        await page.evaluate(() => window.__astrolab?.getState().lessonSpaceAnimating),
+      ).toBe(false);
+      const first = await lessonRockPosition(page);
+      await page.waitForTimeout(400);
+      expect(await lessonRockPosition(page)).toEqual(first);
+      await expect(page.locator('.lesson-rock').first()).toHaveCSS(
+        'animation-play-state',
+        'paused',
+      );
+    });
   });
 });

@@ -126,6 +126,7 @@ We believe that:
 | **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks |
 | **v0.6** | Progress dashboard, daily streaks, confirmed reset | 1 week |
 | **v0.7** | Achievement badges and unlock notices | 1 week |
+| **v0.8** | Glass lesson windows, animated sky, responsive header fixes | 1 week |
 | **v1.0** | Further gamification, mobile and accessibility polish | 4 weeks |
 
 ## For partners: why support AstroLab School

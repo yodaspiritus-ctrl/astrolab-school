@@ -25,7 +25,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <span class="version-pill">v0.7.0 · Achievements</span>
+          <span class="version-pill">v0.8.0 · Glass</span>
           <select
             id="language-select"
             class="language-select"
@@ -434,12 +434,15 @@
         </div>
       </aside>
 
-      <section
-        id="lesson-panel"
-        class="lesson-panel"
-        aria-label="Mini-lessons"
-        hidden
-      ></section>
+      <div id="lesson-frame" class="lesson-frame" hidden>
+        <div id="lesson-space" class="lesson-space" aria-hidden="true"></div>
+        <section
+          id="lesson-panel"
+          class="lesson-panel"
+          aria-label="Mini-lessons"
+          hidden
+        ></section>
+      </div>
 
       <div id="interaction-hint" class="interaction-hint" aria-hidden="true">
         <span class="mouse-glyph"></span>

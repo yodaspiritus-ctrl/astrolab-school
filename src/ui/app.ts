@@ -47,6 +47,7 @@ import { OrbitLab, type OrbitReadout } from '../scene/OrbitLab';
 import { Planetarium } from '../scene/Planetarium';
 import type { StarFieldDebugState } from '../scene/starfield';
 import { LessonsView } from './LessonsView';
+import { LessonSpace } from './lessonSpace';
 
 type ModeId = 'planetarium' | 'orbit-lab' | 'moon-phases' | 'eclipses' | 'lessons';
 
@@ -99,6 +100,8 @@ interface DebugState {
   readonly lessonsCompleted: number;
   readonly quizId: string | null;
   readonly quizzesAttempted: number;
+  readonly lessonSpaceActive: boolean;
+  readonly lessonSpaceAnimating: boolean;
 }
 
 interface AstrolabDebugApi {
@@ -174,6 +177,8 @@ export function createAstroLabApp(): void {
   const fallback = requireElement<HTMLDivElement>('viewport-fallback');
   const sceneStatus = requireElement<HTMLDivElement>('scene-status');
   const lessonPanel = requireElement<HTMLElement>('lesson-panel');
+  const lessonFrame = requireElement<HTMLDivElement>('lesson-frame');
+  const lessonSpaceRoot = requireElement<HTMLDivElement>('lesson-space');
 
   const orbitPanel = requireElement<HTMLElement>('orbit-panel');
   const orbitToggle = requireElement<HTMLButtonElement>('orbit-toggle');
@@ -216,6 +221,7 @@ export function createAstroLabApp(): void {
   const eclipseDescription = requireElement<HTMLElement>('eclipse-description');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lessonSpace = new LessonSpace(lessonSpaceRoot, prefersReducedMotion);
   const mobileQuery = window.matchMedia('(max-width: 1080px)');
   const initialPreset = getOrbitPreset(DEFAULT_ORBIT_PRESET_ID);
 
@@ -861,7 +867,11 @@ export function createAstroLabApp(): void {
     orbitPanel.hidden = state.mode !== 'orbit-lab';
     moonPanel.hidden = state.mode !== 'moon-phases';
     eclipsePanel.hidden = state.mode !== 'eclipses';
+    lessonFrame.hidden = state.mode !== 'lessons';
     lessonPanel.hidden = state.mode !== 'lessons';
+    lessonSpace.setActive(
+      state.mode === 'lessons' && state.loadingDone && !loadingScreen.isConnected,
+    );
     timeNav.hidden = state.mode === 'lessons';
     for (const button of modeButtons) {
       if (button.dataset.mode === state.mode) {
@@ -1174,6 +1184,8 @@ export function createAstroLabApp(): void {
       lessonsCompleted: lessonsView.completedCount,
       quizId: lessonsView.currentQuizId,
       quizzesAttempted: lessonsView.quizzesAttempted,
+      lessonSpaceActive: lessonSpace.active,
+      lessonSpaceAnimating: lessonSpace.animating,
     }),
   };
 
@@ -1306,7 +1318,12 @@ export function createAstroLabApp(): void {
     ]);
     state.loadingDone = true;
     loadingScreen.classList.add('is-hidden');
-    window.setTimeout(() => loadingScreen.remove(), 600);
+    window.setTimeout(() => {
+      loadingScreen.remove();
+      // Start the lesson sky only after the overlay is gone, so the fade and
+      // the slow software-rendered startup are not competing with it.
+      applyMode();
+    }, 600);
     applyMode();
     if (isModeReady(state.mode)) {
       sceneStatus.textContent = modeStatusMessage();
@@ -1316,4 +1333,13 @@ export function createAstroLabApp(): void {
   }
 
   void startScenes();
+
+  document.addEventListener('visibilitychange', () => {
+    lessonSpace.setActive(
+      state.mode === 'lessons' &&
+        state.loadingDone &&
+        !loadingScreen.isConnected &&
+        !document.hidden,
+    );
+  });
 }

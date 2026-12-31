@@ -1,6 +1,6 @@
 {
   "name": "astrolab-school",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "A free, interactive astronomy learning experience for students in grades 5-11.",
   "type": "module",
