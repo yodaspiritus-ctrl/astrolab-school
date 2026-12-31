@@ -6,6 +6,24 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.1] — 2026-12-31
+
+### Added
+
+- **Quiet distant meteors.** A faint meteor crosses the far background every
+  8–20 seconds, with at most two active at once. Each streak fades in and out
+  over about a second, sits behind the planets and stars, and freezes with the
+  rest of the sky when motion is paused or `prefers-reduced-motion` is set.
+
+### Changed
+
+- **A richer night sky in the 3D planetarium.** The star field is drawn with a
+  per-star shader instead of uniform square points. Stars now vary in size,
+  brightness, and temperature from cool orange to blue-white, with a tight
+  core and a soft halo. Nearer layers lean larger and brighter while soft glow
+  patches add depth to the diagonal galactic band, and a small fraction of
+  stars breathe slowly.
+
 ## [0.4.0] — 2026-12-31
 
 ### Added

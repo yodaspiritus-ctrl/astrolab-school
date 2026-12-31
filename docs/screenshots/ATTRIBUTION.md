@@ -1,7 +1,7 @@
 # Screenshot Attribution
 
 The images in the `showcase/` subfolder are screenshots of the AstroLab School
-v0.4.0 application (the 3D planetarium, Orbit lab, Moon phases, Eclipses, and
+v0.4.1 application (the 3D planetarium, Orbit lab, Moon phases, Eclipses, and
 Lessons) with the complete ten-lesson course and three unit quizzes in desktop
 and mobile Chromium, captured on 31 December 2026. The showcase set is
 rendered at twice the CSS resolution for publication. The reference captures

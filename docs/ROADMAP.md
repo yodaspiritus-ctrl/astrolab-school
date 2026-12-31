@@ -4,10 +4,11 @@ This roadmap describes the intended direction of AstroLab School. The
 planetarium, Orbit lab, Moon phases, and Eclipses labs are on `main`; the v0.2
 visual scope is complete (release 0.3.0). The v0.3 learning scope is also
 complete (release 0.4.0): all ten mini-lessons and three unit quizzes are on
-`main`. The application has not yet been publicly deployed. Timelines are
-planning estimates, not commitments. Progress is tracked through issues and
-milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md) for what is
-currently implemented.
+`main`; release 0.4.1 adds a richer procedural sky with varied stellar glows
+and rare distant meteors. The application has not yet been publicly deployed.
+Timelines are planning estimates, not commitments. Progress is tracked through
+issues and milestones in this repository. See
+[CHANGELOG.md](../CHANGELOG.md) for what is currently implemented.
 
 ## Release milestones
 

@@ -448,6 +448,62 @@ test.describe('AstroLab School v0.2 Solar System labs', () => {
       .not.toBe(realDayEnd);
     expect(errors).toEqual([]);
   });
+
+  test('keeps the star field alive with a quiet distant meteor', async ({ page }) => {
+    test.setTimeout(60_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().sceneReady))
+      .toBe(true);
+    const initial = await page.evaluate(() => window.__astrolab?.getStarFieldState());
+    expect(initial).not.toBeNull();
+    expect(initial?.activeMeteors ?? 0).toBeLessThanOrEqual(2);
+    await expect
+      .poll(
+        async () =>
+          (await page.evaluate(() => window.__astrolab?.getStarFieldState()?.timeSeconds)) ??
+          0,
+        { timeout: 8_000 },
+      )
+      .toBeGreaterThan(initial?.timeSeconds ?? 0);
+
+    // Meteors are sparse by design; the debug hook releases one for the check.
+    expect(await page.evaluate(() => window.__astrolab?.spawnMeteor())).toBe(true);
+    const spawned = await page.evaluate(() => window.__astrolab?.getStarFieldState());
+    expect(spawned?.activeMeteors ?? 0).toBeGreaterThanOrEqual(1);
+    expect(spawned?.activeMeteors ?? 0).toBeLessThanOrEqual(2);
+    expect(spawned?.meteorsSpawned ?? 0).toBeGreaterThanOrEqual(1);
+
+    // Pausing the orbital clock also freezes the star field and its meteors.
+    await page.getByRole('button', { name: 'Pause orbital motion' }).click();
+    await page.waitForTimeout(250);
+    const pausedStart = await page.evaluate(() =>
+      window.__astrolab?.getStarFieldState(),
+    );
+    await page.waitForTimeout(500);
+    const pausedEnd = await page.evaluate(() =>
+      window.__astrolab?.getStarFieldState(),
+    );
+    expect(pausedEnd?.timeSeconds).toBe(pausedStart?.timeSeconds);
+
+    await page.getByRole('button', { name: 'Resume orbital motion' }).click();
+    await expect
+      .poll(
+        async () =>
+          (await page.evaluate(() => window.__astrolab?.getStarFieldState()?.timeSeconds)) ??
+          0,
+        { timeout: 6_000 },
+      )
+      .toBeGreaterThan(pausedEnd?.timeSeconds ?? 0);
+    expect(errors).toEqual([]);
+  });
 });
 test.describe('AstroLab School mini-lessons', () => {
   test('guides a learner through the Moon lesson, into the lab, and saves progress', async ({

@@ -1,8 +1,9 @@
 # Publication images
 
 High-resolution captures of the AstroLab School interface for the README,
-presentations, and social posts: the v0.4.0 Solar System labs plus the complete
-Lessons section with all ten mini-lessons and three unit quizzes. Most desktop
+presentations, and social posts: the v0.4.1 Solar System labs with the layered
+starry sky plus the complete Lessons section with all ten mini-lessons and
+three unit quizzes. Most desktop
 images are 2880×1800 (2× of a 1440×900 viewport); the lesson Idea and Check
 images and the quiz questions use a 1440×1000 viewport (2880×2000), the quiz
 results use a 1440×1200 viewport (2880×2400), and the full lesson-and-quiz hub

@@ -31,6 +31,7 @@ import { EclipseLab, type EclipseReadout, type EclipsesKind } from '../scene/Ecl
 import { MoonPhases } from '../scene/MoonPhases';
 import { OrbitLab, type OrbitReadout } from '../scene/OrbitLab';
 import { Planetarium } from '../scene/Planetarium';
+import type { StarFieldDebugState } from '../scene/starfield';
 import { LessonsView } from './LessonsView';
 
 type ModeId = 'planetarium' | 'orbit-lab' | 'moon-phases' | 'eclipses' | 'lessons';
@@ -115,6 +116,8 @@ interface AstrolabDebugApi {
   openLesson: (lessonId: string) => void;
   openLessonHub: () => void;
   openQuiz: (quizId: string) => void;
+  spawnMeteor: () => boolean;
+  getStarFieldState: () => StarFieldDebugState | null;
   getState: () => DebugState;
 }
 
@@ -1083,6 +1086,8 @@ export function createAstroLabApp(): void {
     openLesson: (lessonId) => openLessonView(lessonId),
     openLessonHub: () => openLessonHubView(),
     openQuiz: (quizId) => openQuizView(quizId),
+    spawnMeteor: () => planetarium?.debugSpawnMeteor() ?? false,
+    getStarFieldState: () => planetarium?.debugStarFieldState() ?? null,
     getState: () => ({
       selected: state.selected,
       mode: state.mode,

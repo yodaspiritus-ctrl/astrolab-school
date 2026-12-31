@@ -13,7 +13,7 @@ import {
   realSpinAngularSpeed,
   type TimeMode,
 } from '../domain/time';
-import { createStarField } from './starfield';
+import { createStarField, type StarField } from './starfield';
 import { createSunGlow } from './sunGlow';
 
 interface PlanetariumOptions {
@@ -81,7 +81,7 @@ export class Planetarium {
   private renderer!: THREE.WebGLRenderer;
   private labelRenderer!: CSS2DRenderer;
   private controls!: OrbitControls;
-  private starField!: THREE.Group;
+  private starField!: StarField;
   private readonly loader = new THREE.TextureLoader();
   private readonly bodyViews = new Map<BodyId, BodyView>();
   private readonly worldPositions = new Map<BodyId, THREE.Vector3>();
@@ -238,7 +238,7 @@ export class Planetarium {
     this.scene.add(this.camera);
 
     this.starField = createStarField(Math.min(window.devicePixelRatio || 1, 2));
-    this.scene.add(this.starField);
+    this.scene.add(this.starField.group);
 
     // A gentle ambient fill keeps the night sides readable in a classroom,
     // while the Sun remains the dominant light source.
@@ -603,9 +603,8 @@ export class Planetarium {
     this.lastFrameTime = now;
     if (this.running) {
       this.elapsedSeconds += delta;
-      this.starField.rotation.y += delta * 0.002;
-      this.starField.rotation.x += delta * 0.0004;
     }
+    this.starField.update(this.running ? delta : 0, this.camera);
     this.updateBodies(this.running ? delta : 0);
     this.updateCamera(now);
     this.renderFrame();
@@ -946,5 +945,14 @@ export class Planetarium {
       x: (projected.x * 0.5 + 0.5) * this.width,
       y: (-projected.y * 0.5 + 0.5) * this.height,
     };
+  }
+
+  /** Test hooks for the distant star field and its rare meteor streaks. */
+  debugSpawnMeteor(): boolean {
+    return this.starField.debugSpawnMeteor(this.camera);
+  }
+
+  debugStarFieldState() {
+    return this.starField.debugState();
   }
 }

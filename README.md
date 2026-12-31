@@ -6,13 +6,13 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.4.0 Lessons and quizzes** is implemented on
+> **Project status:** **v0.4.1 Starry skies** is implemented on
 > `main`. All four labs are playable locally, and the **Lessons** tab includes
 > the full ten-lesson course and three unit quizzes. The project is not yet
 > publicly deployed. The **v0.3** roadmap scope is complete; gamification,
 > expanded progress features, and mobile polish are planned for v1.0.
 
-![AstroLab School v0.4: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
+![AstroLab School v0.4.1: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
 
 *The 3D planetarium. Sizes, distances, positions, and motion are schematic; the
 open fact card uses NASA reference data.*
@@ -63,7 +63,7 @@ Astronomy is one of the most visual subjects in school, yet it is often taught t
 
 As a result, topics from Moon phases to Kepler's laws can become a list of facts to memorize instead of a living picture of the world. AstroLab School aims to make that picture interactive and accessible.
 
-## What you can do in v0.4
+## What you can do in v0.4.1
 
 Use the tabs under the header to move between the four labs and the guided **Lessons** section.
 
@@ -83,6 +83,10 @@ Use the tabs under the header to move between the four labs and the guided **Les
   room between neighboring planets, and the overview frames all eight orbits.
   Labels that would collide are hidden in favor of the selected world, Earth,
   and the Sun, so the sky stays readable on a phone.
+- **Watch a living sky** — a layered procedural star field mixes tiny far dust,
+  soft galactic glow patches, and brighter nearby stars in cool blue-white to
+  warm orange tones. Some stars twinkle slowly, and a faint distant meteor
+  crosses the background every 8–20 seconds. The sky pauses with the scene.
 
 ### Orbit lab
 
@@ -297,13 +301,14 @@ pnpm exec playwright install chromium   # first browser-test run only
 pnpm test:e2e
 ```
 
-The unit suite currently includes **75 checks**: the reference dataset, fact
+The unit suite currently includes **79 checks**: the reference dataset, fact
 formatting, illustrative motion, the seeded generator, ambient harmony, a
 Kepler-equation solver, Kepler's third law, the vis-viva speed law, equal-area
 sector comparison, the Moon phase model, the real-time pace helpers, and the
 eclipse angular geometry (umbra, overlap area, solar/lunar classification,
-eclipse season), plus mini-lesson and quiz content, answer validation, quiz
-scoring, and browser-local progress for both. The Playwright suite runs **22
+eclipse season), plus the procedural star layers and meteor schedule,
+mini-lesson and quiz content, answer validation, quiz scoring, and
+browser-local progress for both. The Playwright suite runs **24
 scenarios** in desktop and mobile Chromium: the 3D scene and direct picking,
 deep links, the music toggle and audio state, Orbit lab presets/sliders/live
 readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, the
@@ -313,7 +318,8 @@ also walks through the first mini-lesson: hub → lesson steps → Moon lab task
 checks → saved progress after a reload, and verifies that the eclipse, Kepler,
 and planetarium lessons open their labs with the expected setup. It also takes
 a unit quiz through changing an answer, a nearly perfect attempt, retrying for
-a perfect score, persisting the best score, and reopening quizzes by deep link.
+a perfect score, persisting the best score, and reopening quizzes by deep link,
+and checks the star-field clock, its pause behaviour, and a distant meteor.
 
 ## Under the hood
 
@@ -330,13 +336,13 @@ The main modules are:
 | [`src/data/orbitPresets.ts`](src/data/orbitPresets.ts) | Orbit lab presets and their comparison data |
 | [`src/data/lessons.ts`](src/data/lessons.ts) | Authored mini-lesson content and the curriculum target |
 | [`src/data/quizzes.ts`](src/data/quizzes.ts) | Three unit quizzes with questions, options, and explanations |
-| [`src/domain/`](src/domain) | Fact formatting, illustrative motion, Kepler solver, Moon-phase model, eclipse geometry, real-time pace helpers, lesson and quiz progress, seeded PRNG |
+| [`src/domain/`](src/domain) | Fact formatting, illustrative motion, Kepler solver, Moon-phase model, eclipse geometry, real-time pace helpers, star-layer generation, lesson and quiz progress, seeded PRNG |
 | [`src/scene/Planetarium.ts`](src/scene/Planetarium.ts) | Three.js scene, labels, camera choreography, picking, animation |
 | [`src/scene/OrbitLab.ts`](src/scene/OrbitLab.ts) | Canvas 2D orbit diagram, Kepler motion, velocity arrow, equal-area wedges |
 | [`src/scene/MoonPhases.ts`](src/scene/MoonPhases.ts) | Canvas 2D Earth–Moon geometry and Earth-view phase inset |
 | [`src/scene/EclipseLab.ts`](src/scene/EclipseLab.ts) | Canvas 2D eclipse diagram: node line, inclined orbit, shadow cones |
 | [`src/scene/canvasSupport.ts`](src/scene/canvasSupport.ts) | Shared canvas backdrop, labels, layout safety area, sphere drawing |
-| [`src/scene/starfield.ts`](src/scene/starfield.ts) | Seeded procedural 3D star field |
+| [`src/scene/starfield.ts`](src/scene/starfield.ts) | Layered star shader, soft galactic glows, slow twinkle, and quiet distant meteors |
 | [`src/scene/sunGlow.ts`](src/scene/sunGlow.ts) | Procedural solar halo |
 | [`src/audio/ambientMusic.ts`](src/audio/ambientMusic.ts) | Generative Web Audio space-ambient soundtrack |
 | [`src/ui/app.ts`](src/ui/app.ts) | Lab modes, controls, readouts, URL state, loading/fallback states |
