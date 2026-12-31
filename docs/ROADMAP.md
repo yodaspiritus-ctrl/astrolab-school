@@ -6,11 +6,12 @@ visual scope is complete (release 0.3.0). The v0.3 learning scope is also
 complete (release 0.4.0): all ten mini-lessons and three unit quizzes are on
 `main`; release 0.4.1 adds a richer procedural sky with varied stellar glows
 and rare distant meteors. Release 0.5.0 adds full English, Spanish, Russian, and
-Turkish versions of the interface and learning content. The application has
-not yet been publicly deployed. Timelines are planning estimates, not
-commitments. Progress is tracked through issues and milestones in this
-repository. See [CHANGELOG.md](../CHANGELOG.md) for what is currently
-implemented.
+Turkish versions of the interface and learning content. Release 0.6.0 starts
+the v1.0 work with a unified progress dashboard, daily practice streaks, and a
+confirmed local reset. The application has not yet been publicly deployed.
+Timelines are planning estimates, not commitments. Progress is tracked through
+issues and milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md)
+for what is currently implemented.
 
 ## Release milestones
 
@@ -19,7 +20,8 @@ implemented.
 | **v0.1** | 3D planetarium, OrbitControls, star field | 3 weeks | Implemented on `main` |
 | **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks | Implemented on `main` (release 0.3.0) |
 | **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | Implemented on `main` (release 0.4.0) |
-| **v1.0** | Gamification, progress, mobile layout | 4 weeks | Planned |
+| **v0.6** | Progress dashboard, daily streaks, confirmed reset | 1 week | Implemented on `main` (release 0.6.0) |
+| **v1.0** | Badges, further gamification, mobile and accessibility polish | 4 weeks | Planned |
 
 ## Short-term goals (6–12 months)
 
@@ -113,5 +115,20 @@ The v0.3 learning scope is implemented on `main` as release 0.4.0:
   are stored under separate `localStorage` keys with validation and graceful
   fallback. No account, network request, or personal data is involved.
 
-The next milestone, v1.0, adds gamification, expanded progress features, and
-further mobile and accessibility polish.
+## Progress foundation (release 0.6.0)
+
+The first v1.0 step is implemented on `main`:
+
+- **Progress dashboard** — the Lessons hub combines completed lessons and
+  passed quizzes into one overall percentage, with separate counts for
+  lessons, passed quizzes, attempted quizzes, current streak, and best streak.
+- **Daily practice record** — answering a lesson check or submitting a quiz
+  marks the local calendar day once under
+  `astrolab-school.activity-progress.v1`; malformed or future days are ignored
+  when a streak is calculated.
+- **Confirmed reset** — a two-step control clears lesson checks, quiz scores
+  and attempts, and streak history together. Existing lesson and quiz records
+  keep their original storage keys and formats.
+
+The next milestone, v1.0, adds badges and further gamification, expands the
+progress features, and brings mobile and accessibility polish.

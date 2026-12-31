@@ -28,10 +28,19 @@ import {
   scoreQuiz,
   serializeQuizProgress,
 } from '../domain/quizzes';
+import {
+  type ActivityProgressState,
+  emptyActivityProgress,
+  parseActivityProgress,
+  recordActiveDay,
+  serializeActivityProgress,
+  summarizeLearningProgress,
+} from '../domain/progress';
 import { t } from '../i18n/translate';
 
 export const LESSON_STORAGE_KEY = 'astrolab-school.lesson-progress.v1';
 export const QUIZ_STORAGE_KEY = 'astrolab-school.quiz-progress.v1';
+export const ACTIVITY_STORAGE_KEY = 'astrolab-school.activity-progress.v1';
 
 const LESSON_STEPS: readonly { readonly id: LessonStepId }[] = [
   { id: 'goal' },
@@ -88,6 +97,8 @@ export class LessonsView {
   private quizPhase: 'questions' | 'results' = 'questions';
   private quizAnswers: Array<number | null> = [];
   private quizProgress: QuizProgressState;
+  private activityProgress: ActivityProgressState;
+  private confirmReset = false;
 
   constructor(
     private readonly root: HTMLElement,
@@ -97,6 +108,7 @@ export class LessonsView {
   ) {
     this.progress = this.loadProgress();
     this.quizProgress = this.loadQuizProgress();
+    this.activityProgress = this.loadActivityProgress();
     this.root.addEventListener('click', this.handleClick);
   }
 
@@ -140,6 +152,7 @@ export class LessonsView {
     this.reviewMode = false;
     this.wrongOption = null;
     this.labOpened = false;
+    this.confirmReset = false;
     this.root.scrollTop = 0;
     this.render('#lesson-hub-title');
     if (!options.silent) this.options.onStateChange();
@@ -162,6 +175,7 @@ export class LessonsView {
     this.reviewMode = false;
     this.wrongOption = null;
     this.labOpened = false;
+    this.confirmReset = false;
     this.root.scrollTop = 0;
     this.render('#lesson-title');
     if (!options.silent) this.options.onStateChange();
@@ -177,6 +191,7 @@ export class LessonsView {
     this.reviewMode = false;
     this.wrongOption = null;
     this.labOpened = false;
+    this.confirmReset = false;
     this.quizId = quiz.id;
     const lastAnswers = quizLastAnswers(quiz, this.quizProgress);
     if (lastAnswers) {
@@ -231,6 +246,46 @@ export class LessonsView {
     }
   }
 
+  private loadActivityProgress(): ActivityProgressState {
+    try {
+      return parseActivityProgress(window.localStorage.getItem(ACTIVITY_STORAGE_KEY));
+    } catch {
+      return emptyActivityProgress();
+    }
+  }
+
+  private persistActivityProgress(): void {
+    try {
+      window.localStorage.setItem(
+        ACTIVITY_STORAGE_KEY,
+        serializeActivityProgress(this.activityProgress),
+      );
+    } catch {
+      // Private browsing or blocked storage: the streak stays in memory.
+    }
+  }
+
+  /** Remember that the learner practised today; one entry per local day. */
+  private recordActivity(): void {
+    const next = recordActiveDay(this.activityProgress);
+    if (next === this.activityProgress) return;
+    this.activityProgress = next;
+    this.persistActivityProgress();
+  }
+
+  private clearStoredProgress(): void {
+    this.progress = emptyLessonProgress();
+    this.quizProgress = emptyQuizProgress();
+    this.activityProgress = emptyActivityProgress();
+    try {
+      window.localStorage.removeItem(LESSON_STORAGE_KEY);
+      window.localStorage.removeItem(QUIZ_STORAGE_KEY);
+      window.localStorage.removeItem(ACTIVITY_STORAGE_KEY);
+    } catch {
+      // Storage may be unavailable; the in-memory state is still cleared.
+    }
+  }
+
   /* ------------------------------------------------------------- rendering */
 
   private currentLesson(): MiniLesson | undefined {
@@ -257,9 +312,14 @@ export class LessonsView {
   }
 
   private hubMarkup(): string {
-    const completed = completedLessonCount(this.lessons, this.progress);
     const total = this.lessons.length;
-    const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+    const summary = summarizeLearningProgress(
+      this.lessons,
+      this.progress,
+      this.quizzes,
+      this.quizProgress,
+      this.activityProgress,
+    );
     const sortedLessons = [...this.lessons].sort((a, b) => a.number - b.number);
     const moreLessons =
       total < PLANNED_LESSON_COUNT
@@ -360,12 +420,51 @@ export class LessonsView {
             <h2 id="lesson-hub-title" class="lesson-heading" tabindex="-1">${t('lesson.hub.title')}</h2>
             <p class="lesson-lede">${t('lesson.hub.lede')}</p>
           </div>
-          <div class="lesson-progress-card" role="group" aria-label="${escapeHtml(t('lesson.hub.progressAria'))}">
-            <span class="lesson-progress-label">${t('lesson.hub.progressLabel')}</span>
-            <div class="lesson-progress-value"><strong>${completed}</strong> <span>${escapeHtml(t('lesson.hub.progressOfTotal', { total }))}</span></div>
-            <div class="lesson-progress-track" aria-hidden="true"><span style="width: ${percent}%"></span></div>
-          </div>
         </header>
+        <section class="lesson-progress-summary" aria-labelledby="lesson-progress-title">
+          <div class="lesson-progress-summary-head">
+            <div>
+              <p class="lesson-progress-kicker">${t('progress.kicker')}</p>
+              <h3 id="lesson-progress-title" class="lesson-progress-title" tabindex="-1">${t('progress.title')}</h3>
+            </div>
+            <div class="lesson-progress-overall">
+              <strong>${summary.overallPercent}%</strong>
+              <span>${escapeHtml(t('progress.overallLabel'))}</span>
+            </div>
+          </div>
+          <div class="lesson-progress-track lesson-progress-track--overall" role="progressbar" aria-label="${escapeHtml(t('progress.overallAria'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${summary.overallPercent}">
+            <span style="width: ${summary.overallPercent}%"></span>
+          </div>
+          <div class="lesson-progress-stats">
+            <div class="lesson-progress-stat lesson-progress-stat--lessons">
+              <span class="lesson-progress-label">${t('progress.lessonsLabel')}</span>
+              <div class="lesson-progress-value"><strong>${summary.completedLessons}</strong> <span>${escapeHtml(t('lesson.hub.progressOfTotal', { total: summary.totalLessons }))}</span></div>
+              <span class="lesson-progress-detail">${escapeHtml(t('progress.percentDone', { percent: summary.lessonPercent }))}</span>
+            </div>
+            <div class="lesson-progress-stat lesson-progress-stat--quizzes">
+              <span class="lesson-progress-label">${t('progress.quizzesLabel')}</span>
+              <div class="lesson-progress-value"><strong>${summary.passedQuizzes}</strong> <span>${escapeHtml(t('progress.quizzesOfTotal', { total: summary.totalQuizzes }))}</span></div>
+              <span class="lesson-progress-detail">${escapeHtml(t('progress.quizzesAttempted', { attempted: summary.attemptedQuizzes, total: summary.totalQuizzes }))}</span>
+            </div>
+            <div class="lesson-progress-stat lesson-progress-stat--streak">
+              <span class="lesson-progress-label">${t('progress.streakLabel')}</span>
+              <div class="lesson-progress-value"><strong>${summary.currentStreak}</strong> <span>${escapeHtml(t(summary.currentStreak === 1 ? 'progress.streakDay' : 'progress.streakDays'))}</span></div>
+              <span class="lesson-progress-detail">${escapeHtml(t('progress.longestStreak', { days: summary.longestStreak }))}</span>
+            </div>
+          </div>
+          <div class="lesson-progress-footer">
+            <p class="lesson-progress-note">${escapeHtml(t('progress.note'))}</p>
+            ${
+              this.confirmReset
+                ? `<div class="lesson-progress-confirm" role="group" aria-label="${escapeHtml(t('progress.resetConfirmAria'))}">
+                    <span>${escapeHtml(t('progress.resetConfirm'))}</span>
+                    <button class="lesson-progress-reset is-danger" type="button" data-action="confirm-reset-progress">${escapeHtml(t('progress.resetYes'))}</button>
+                    <button class="lesson-progress-reset" type="button" data-action="cancel-reset-progress">${escapeHtml(t('progress.resetCancel'))}</button>
+                  </div>`
+                : `<button class="lesson-progress-reset" type="button" data-action="request-reset-progress">${escapeHtml(t('progress.reset'))}</button>`
+            }
+          </div>
+        </section>
         <ol class="lesson-flow" aria-label="${escapeHtml(t('lesson.hub.flowAria'))}">${flow}</ol>
         <div class="lesson-section-head">
           <h3 class="lesson-section-title">${t('lesson.hub.miniTitle')}</h3>
@@ -749,6 +848,25 @@ export class LessonsView {
       this.openHub();
       return;
     }
+    if (action === 'request-reset-progress') {
+      this.confirmReset = true;
+      this.render('[data-action="confirm-reset-progress"]');
+      this.options.onAnnounce(t('progress.announce.confirm'));
+      return;
+    }
+    if (action === 'cancel-reset-progress') {
+      this.confirmReset = false;
+      this.render('[data-action="request-reset-progress"]');
+      return;
+    }
+    if (action === 'confirm-reset-progress') {
+      this.clearStoredProgress();
+      this.confirmReset = false;
+      this.root.scrollTop = 0;
+      this.render('#lesson-progress-title');
+      this.options.onAnnounce(t('progress.announce.reset'));
+      return;
+    }
     if (action === 'open-lesson') {
       const lessonId = target.dataset.lessonId;
       if (lessonId) this.openLesson(lessonId);
@@ -867,6 +985,7 @@ export class LessonsView {
     ) {
       return;
     }
+    this.recordActivity();
     if (optionIndex === question.correctIndex) {
       const nextProgress = recordCorrectAnswer(
         this.progress,
@@ -966,6 +1085,7 @@ export class LessonsView {
     if (!quiz || this.quizPhase !== 'questions') return;
     const answers = this.quizAnswers.map((answer) => answer ?? -1);
     if (!answersAreComplete(quiz, answers)) return;
+    this.recordActivity();
     const nextProgress = recordQuizAttempt(this.quizProgress, quiz, answers);
     if (nextProgress !== this.quizProgress) {
       this.quizProgress = nextProgress;

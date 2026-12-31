@@ -77,8 +77,8 @@ We believe that:
 
 1. Expand the library to 30+ lessons and 10+ quizzes.
 2. Add lesson plans: ready-to-teach 45-minute sessions.
-3. Introduce gamification and progress stored locally in the browser, with no
-   collection of personal data.
+3. Build gamification and badges on top of the locally stored progress, with
+   no collection of personal data.
 4. Expand the current English, Spanish, Russian, and Turkish versions with
    more languages and community translation workflows.
 5. Establish a sustainable support model based on grants, partnerships, and
@@ -124,7 +124,8 @@ We believe that:
 | **v0.1** | 3D planetarium, OrbitControls, star field | 3 weeks |
 | **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks |
 | **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks |
-| **v1.0** | Gamification, progress, mobile layout | 4 weeks |
+| **v0.6** | Progress dashboard, daily streaks, confirmed reset | 1 week |
+| **v1.0** | Badges, further gamification, mobile and accessibility polish | 4 weeks |
 
 ## For partners: why support AstroLab School
 

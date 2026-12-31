@@ -524,7 +524,7 @@ test.describe('AstroLab School mini-lessons', () => {
     await expect(
       page.getByRole('heading', { level: 2, name: 'Astronomy, one idea at a time' }),
     ).toBeVisible();
-    await expect(page.locator('.lesson-progress-value')).toContainText(
+    await expect(page.locator('.lesson-progress-stat--lessons .lesson-progress-value')).toContainText(
       /0\s+of\s+\d+\s+lessons?\s+complete/,
     );
     await expect(page.locator('.lesson-card')).toHaveCount(10);
@@ -614,9 +614,16 @@ test.describe('AstroLab School mini-lessons', () => {
     ).toBe(1);
 
     await page.getByRole('button', { name: 'Back to lessons' }).click();
-    await expect(page.locator('.lesson-progress-value')).toContainText(
+    await expect(page.locator('.lesson-progress-stat--lessons .lesson-progress-value')).toContainText(
       /1\s+of\s+\d+\s+lessons?\s+complete/,
     );
+    await expect(page.locator('.lesson-progress-overall strong')).toHaveText('8%');
+    await expect(
+      page.locator('.lesson-progress-stat--quizzes .lesson-progress-value'),
+    ).toContainText('0 of 3 passed');
+    await expect(
+      page.locator('.lesson-progress-stat--streak .lesson-progress-value'),
+    ).toContainText(/^1\s+day$/);
     await expect(page.locator('.lesson-card.is-complete .lesson-status')).toHaveText(
       'Completed',
     );
@@ -624,9 +631,13 @@ test.describe('AstroLab School mini-lessons', () => {
     // Progress lives in this browser and survives a reload.
     await page.reload();
     await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
-    await expect(page.locator('.lesson-progress-value')).toContainText(
+    await expect(page.locator('.lesson-progress-stat--lessons .lesson-progress-value')).toContainText(
       /1\s+of\s+\d+\s+lessons?\s+complete/,
     );
+    await expect(page.locator('.lesson-progress-overall strong')).toHaveText('8%');
+    await expect(
+      page.locator('.lesson-progress-stat--streak .lesson-progress-value'),
+    ).toContainText(/^1\s+day$/);
     await expect(page.locator('.lesson-card.is-complete .lesson-status')).toHaveText(
       'Completed',
     );
@@ -903,6 +914,13 @@ test.describe('AstroLab School unit quizzes', () => {
       .click();
     await expect(page).toHaveURL(/#lessons$/);
     await expect(page.locator('.quiz-section')).toContainText('1 of 3 tried');
+    await expect(page.locator('.lesson-progress-overall strong')).toHaveText('8%');
+    await expect(
+      page.locator('.lesson-progress-stat--quizzes .lesson-progress-value'),
+    ).toContainText('1 of 3 passed');
+    await expect(
+      page.locator('.lesson-progress-stat--streak .lesson-progress-value'),
+    ).toContainText(/^1\s+day$/);
     const quizCard = page.locator('[data-quiz-id="moon-and-eclipses"]');
     await expect(quizCard).toHaveAttribute(
       'aria-label',
@@ -936,10 +954,157 @@ test.describe('AstroLab School unit quizzes', () => {
 
     // Taking quizzes does not change lesson completion.
     await page.locator('.lesson-back').click();
-    await expect(page.locator('.lesson-progress-value')).toContainText(
+    await expect(page.locator('.lesson-progress-stat--lessons .lesson-progress-value')).toContainText(
       /0\s+of\s+10\s+lessons?\s+complete/,
     );
 
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('AstroLab School learning progress', () => {
+  test('summarizes lessons, quizzes, and streaks, then resets after confirmation', async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#lessons');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await page.evaluate(() => {
+      const dayKey = (offset: number) => {
+        const date = new Date();
+        const shifted = new Date(
+          date.getFullYear(),
+          date.getMonth(),
+          date.getDate() + offset,
+        );
+        const pad = (value: number) => String(value).padStart(2, '0');
+        return `${shifted.getFullYear()}-${pad(shifted.getMonth() + 1)}-${pad(shifted.getDate())}`;
+      };
+      localStorage.setItem(
+        'astrolab-school.lesson-progress.v1',
+        JSON.stringify({
+          version: 1,
+          lessons: {
+            'moon-phases': {
+              solved: {
+                'moon-phases-q1': 1,
+                'moon-phases-q2': 0,
+                'moon-phases-q3': 2,
+              },
+            },
+          },
+        }),
+      );
+      localStorage.setItem(
+        'astrolab-school.quiz-progress.v1',
+        JSON.stringify({
+          version: 1,
+          quizzes: {
+            'moon-and-eclipses': {
+              bestScore: 5,
+              attempts: 2,
+              lastAnswers: [1, 0, 2, 1, 1],
+            },
+            'orbits-and-kepler': {
+              bestScore: 4,
+              attempts: 1,
+              lastAnswers: [1, 1, 1, 1, 0],
+            },
+          },
+        }),
+      );
+      localStorage.setItem(
+        'astrolab-school.activity-progress.v1',
+        JSON.stringify({
+          version: 1,
+          activeDays: [dayKey(-2), dayKey(-1), dayKey(0)],
+        }),
+      );
+    });
+    await page.reload();
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+
+    await expect(page.locator('.lesson-progress-overall strong')).toHaveText('15%');
+    await expect(
+      page.locator('.lesson-progress-track--overall'),
+    ).toHaveAttribute('aria-valuenow', '15');
+    await expect(
+      page.locator('.lesson-progress-stat--lessons .lesson-progress-value'),
+    ).toContainText('1 of 10 lessons complete');
+    await expect(
+      page.locator('.lesson-progress-stat--quizzes .lesson-progress-value'),
+    ).toContainText('1 of 3 passed');
+    await expect(page.locator('.lesson-progress-stat--quizzes .lesson-progress-detail')).toHaveText(
+      '2 of 3 tried',
+    );
+    await expect(
+      page.locator('.lesson-progress-stat--streak .lesson-progress-value'),
+    ).toContainText(/^3\s+days$/);
+    await expect(page.locator('.lesson-progress-stat--streak .lesson-progress-detail')).toHaveText(
+      'Best streak: 3 days',
+    );
+    await expect(page.locator('.lesson-progress-summary')).toContainText(
+      'Saved only in this browser. No account or tracking.',
+    );
+
+    // Resetting needs an explicit second click, and Cancel keeps everything.
+    const reset = page.getByRole('button', { name: 'Reset progress', exact: true });
+    await reset.click();
+    await expect(page.locator('.lesson-progress-confirm')).toContainText(
+      'Reset all lessons, quizzes, and streak data?',
+    );
+    expect(
+      await page.evaluate(() => localStorage.getItem('astrolab-school.lesson-progress.v1')),
+    ).not.toBeNull();
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(page.locator('.lesson-progress-confirm')).toHaveCount(0);
+    expect(
+      await page.evaluate(() => localStorage.getItem('astrolab-school.quiz-progress.v1')),
+    ).not.toBeNull();
+
+    await reset.click();
+    await page.getByRole('button', { name: 'Reset everything', exact: true }).click();
+    await expect(page.locator('.lesson-progress-overall strong')).toHaveText('0%');
+    await expect(
+      page.locator('.lesson-progress-stat--lessons .lesson-progress-value'),
+    ).toContainText('0 of 10 lessons complete');
+    await expect(
+      page.locator('.lesson-progress-stat--quizzes .lesson-progress-value'),
+    ).toContainText('0 of 3 passed');
+    await expect(
+      page.locator('.lesson-progress-stat--streak .lesson-progress-value'),
+    ).toContainText(/^0\s+days$/);
+    expect(
+      await page.evaluate(() =>
+        [
+          'astrolab-school.lesson-progress.v1',
+          'astrolab-school.quiz-progress.v1',
+          'astrolab-school.activity-progress.v1',
+        ].map((key) => localStorage.getItem(key)),
+      ),
+    ).toEqual([null, null, null]);
+    expect(
+      await page.evaluate(() => {
+        const state = window.__astrolab?.getState();
+        return {
+          lessonsCompleted: state?.lessonsCompleted,
+          quizzesAttempted: state?.quizzesAttempted,
+        };
+      }),
+    ).toEqual({ lessonsCompleted: 0, quizzesAttempted: 0 });
+
+    // The cleared state also survives a reload.
+    await page.reload();
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(page.locator('.lesson-progress-overall strong')).toHaveText('0%');
+    await expect(page.locator('.quiz-section')).toContainText('0 of 3 tried');
+    await expect(page.locator('.lesson-card.is-complete')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 });

@@ -1834,16 +1834,66 @@ a:focus-visible {
   line-height: 1.65;
 }
 
-.lesson-progress-card {
+.lesson-progress-summary {
   display: flex;
-  flex: 0 0 208px;
   flex-direction: column;
-  gap: 7px;
-  padding: 14px 16px 15px;
+  gap: 14px;
+  padding: 18px 20px 17px;
   border: 1px solid rgba(255, 214, 142, 0.2);
-  border-radius: 18px;
+  border-radius: 20px;
   background: linear-gradient(155deg, rgba(255, 197, 107, 0.1), rgba(255, 255, 255, 0.02));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.lesson-progress-summary-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.lesson-progress-kicker {
+  margin: 0;
+  color: #ffcf8a;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.lesson-progress-title {
+  margin: 5px 0 0;
+  color: #fbfcff;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.lesson-progress-overall {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+  text-align: right;
+}
+
+.lesson-progress-overall strong {
+  color: #fff4dc;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.lesson-progress-overall span {
+  max-width: 15ch;
+  color: #b7c4de;
+  font-size: 0.66rem;
+  line-height: 1.35;
 }
 
 .lesson-progress-label {
@@ -1882,12 +1932,98 @@ a:focus-visible {
   background: rgba(255, 255, 255, 0.08);
 }
 
+.lesson-progress-track--overall {
+  height: 7px;
+  margin-top: 0;
+}
+
 .lesson-progress-track span {
   display: block;
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, #ffcf8a, #ffb24a);
   box-shadow: 0 0 12px rgba(255, 177, 77, 0.34);
+}
+
+.lesson-progress-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lesson-progress-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 11px 13px 12px;
+  border: 1px solid rgba(173, 199, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.lesson-progress-detail {
+  color: #91a4c5;
+  font-size: 0.64rem;
+  line-height: 1.4;
+}
+
+.lesson-progress-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lesson-progress-note {
+  margin: 0;
+  color: #8fa2c4;
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
+.lesson-progress-reset {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 214, 142, 0.24);
+  border-radius: 999px;
+  color: #ffd7a0;
+  background: rgba(255, 197, 107, 0.07);
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lesson-progress-reset:hover {
+  border-color: rgba(255, 214, 142, 0.42);
+  background: rgba(255, 197, 107, 0.14);
+}
+
+.lesson-progress-reset:focus-visible {
+  outline: 2px solid #8fdfff;
+  outline-offset: 2px;
+}
+
+.lesson-progress-reset.is-danger {
+  border-color: rgba(255, 126, 126, 0.38);
+  color: #ffe1e1;
+  background: rgba(255, 109, 109, 0.14);
+}
+
+.lesson-progress-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lesson-progress-confirm > span {
+  color: #ffd7a0;
+  font-size: 0.68rem;
+  line-height: 1.45;
 }
 
 .lesson-flow {
@@ -2698,9 +2834,8 @@ a:focus-visible {
     gap: 18px;
   }
 
-  .lesson-progress-card {
-    flex-basis: 184px;
-    padding: 12px 14px 13px;
+  .lesson-progress-summary {
+    padding: 16px 18px 15px;
   }
 
   .lesson-heading {
@@ -2717,9 +2852,18 @@ a:focus-visible {
     flex-direction: column;
   }
 
-  .lesson-progress-card {
-    flex-basis: auto;
-    width: 100%;
+  .lesson-progress-summary-head {
+    align-items: flex-start;
+  }
+
+  .lesson-progress-overall {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .lesson-progress-stats {
+    grid-template-columns: 1fr;
   }
 
   .lesson-flow {

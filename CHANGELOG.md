@@ -6,6 +6,29 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-31
+
+### Added
+
+- **Unified progress dashboard** on the Lessons hub: an overall course
+  percentage for finished items (completed lessons plus passed quizzes),
+  completed lessons out of ten, passed quizzes out of three with the number
+  tried, and the current and best daily streaks.
+- A browser-local **activity record** under
+  `astrolab-school.activity-progress.v1`. Answering a lesson check (right or
+  wrong) or submitting a unit quiz marks that local calendar day once.
+- **Reset progress**, available from the dashboard with an inline
+  confirmation step. It clears lesson checks, quiz scores and attempts, and
+  streak history together; Cancel leaves everything untouched.
+
+### Changed
+
+- The hub’s single lesson counter became a summary card that combines lessons,
+  quizzes, and practice days. Existing lesson and quiz storage keys and
+  records are unchanged.
+- Progress labels and reset controls are translated into English, Spanish,
+  Russian, and Turkish alongside the rest of the interface.
+
 ## [0.5.0] — 2026-12-31
 
 ### Added
