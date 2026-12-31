@@ -45,12 +45,27 @@
       </header>
 
       <nav id="mode-nav" class="mode-nav" aria-label="Explore modes">
-        <button class="mode-button" type="button" data-mode="planetarium" aria-current="page">
-          Planetarium
+        <button
+          class="mode-button"
+          type="button"
+          data-mode="planetarium"
+          aria-label="Planetarium"
+          aria-current="page"
+        >
+          <span class="mode-label-full">Planetarium</span><span class="mode-label-short" aria-hidden="true">3D</span>
         </button>
-        <button class="mode-button" type="button" data-mode="orbit-lab">Orbit lab</button>
-        <button class="mode-button" type="button" data-mode="moon-phases">Moon phases</button>
-        <button class="mode-button" type="button" data-mode="eclipses">Eclipses</button>
+        <button class="mode-button" type="button" data-mode="orbit-lab" aria-label="Orbit lab">
+          <span class="mode-label-full">Orbit lab</span><span class="mode-label-short" aria-hidden="true">Orbit</span>
+        </button>
+        <button class="mode-button" type="button" data-mode="moon-phases" aria-label="Moon phases">
+          <span class="mode-label-full">Moon phases</span><span class="mode-label-short" aria-hidden="true">Moon</span>
+        </button>
+        <button class="mode-button" type="button" data-mode="eclipses" aria-label="Eclipses">
+          <span class="mode-label-full">Eclipses</span><span class="mode-label-short" aria-hidden="true">Eclipses</span>
+        </button>
+        <button class="mode-button mode-button--lessons" type="button" data-mode="lessons" aria-label="Lessons">
+          <span class="mode-label-full">Lessons</span><span class="mode-label-short" aria-hidden="true">Lessons</span>
+        </button>
       </nav>
 
       <div id="time-nav" class="time-nav" role="group" aria-label="Time scale">
@@ -408,6 +423,13 @@
         </div>
       </aside>
 
+      <section
+        id="lesson-panel"
+        class="lesson-panel"
+        aria-label="Mini-lessons"
+        hidden
+      ></section>
+
       <div id="interaction-hint" class="interaction-hint" aria-hidden="true">
         <span class="mouse-glyph"></span>
         <span>Drag to orbit · Scroll or pinch to zoom · Select a world</span>
@@ -422,8 +444,8 @@
         <span class="fallback-orbit" aria-hidden="true"></span>
         <h2>The 3D view could not start</h2>
         <p>
-          Your browser may not support WebGL 2. You can still use Orbit lab and Moon
-          phases, which draw with the standard 2D canvas.
+          Your browser may not support WebGL 2. You can still use Lessons, Orbit lab,
+          Moon phases, and Eclipses without the 3D view.
         </p>
       </div>
 

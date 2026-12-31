@@ -6,7 +6,28 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Planning for the next milestone: the first 10 mini-lessons and 3 quizzes.
+### Added
+
+- **Lessons** tab, a fifth top-level mode with its own hub and lesson player.
+  - The hub shows progress across available lessons, and each card opens a
+    four-step path: **Goal → Idea → Try it → Check**.
+  - The first mini-lesson, **Why does the Moon change shape?**, uses a pause
+    in the Moon lab at First Quarter so learners can compare the top view with
+    the view from Earth before returning to the lesson.
+  - Three low-stakes checks per lesson give immediate feedback and explanations.
+    Wrong answers can be tried again; a lesson is complete once all three
+    checks are solved.
+  - Progress is saved in the browser under `astrolab-school.lesson-progress.v1`
+    with validation and graceful fallback when storage is unavailable. No
+    account, network request, or personal data is involved.
+  - Deep links: `#lessons` opens the hub and `#lesson-moon-phases` opens the
+    first lesson directly.
+- Five-tab mode navigation now uses short visible labels (`3D`, `Orbit`,
+  `Moon`, `Eclipses`, `Lessons`) on narrow phones while keeping full
+  accessible names and desktop labels.
+
+The remaining nine mini-lessons and three quizzes are still in progress for the
+next milestone.
 
 ## [0.3.1] — 2026-12-31
 

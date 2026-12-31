@@ -2,10 +2,12 @@
 
 This roadmap describes the intended direction of AstroLab School. The
 planetarium, Orbit lab, Moon phases, and Eclipses labs are on `main`; the v0.2
-visual scope is complete (release 0.3.0). Later items are planned work and the
-application has not yet been publicly deployed. Timelines are planning
-estimates, not commitments. Progress is tracked through issues and milestones
-in this repository. See [CHANGELOG.md](../CHANGELOG.md) for what is currently
+visual scope is complete (release 0.3.0). Work on v0.3 has started: the
+Lessons framework and the first mini-lesson, “Why does the Moon change shape?”,
+are on `main`, while the rest of the curriculum is in progress. The application
+has not yet been publicly deployed. Timelines are planning estimates, not
+commitments. Progress is tracked through issues and milestones in this
+repository. See [CHANGELOG.md](../CHANGELOG.md) for what is currently
 implemented.
 
 ## Release milestones
@@ -14,7 +16,7 @@ implemented.
 |---|---|---|---|
 | **v0.1** | 3D planetarium, OrbitControls, star field | 3 weeks | Implemented on `main` |
 | **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks | Implemented on `main` (release 0.3.0) |
-| **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | Planned |
+| **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | In progress: Lessons framework and first mini-lesson on `main` |
 | **v1.0** | Gamification, progress, mobile layout | 4 weeks | Planned |
 
 ## Short-term goals (6–12 months)
@@ -92,4 +94,6 @@ The Orbit lab and Moon phases labs are implemented on `main`:
   uses one physical second per elapsed second and continues from the current
   illustrative state rather than performing a live ephemeris lookup.
 
-The next milestone, v0.3, adds the first ten mini-lessons and three quizzes.
+The next milestone, v0.3, adds the first ten mini-lessons and three quizzes. The
+Lessons framework and the first lesson, “Why does the Moon change shape?”, are
+on `main`; the remaining nine lessons and three quizzes are still in progress.

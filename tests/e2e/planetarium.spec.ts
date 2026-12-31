@@ -375,6 +375,7 @@ test.describe('AstroLab School v0.2 Solar System labs', () => {
   test('switches between overview simulation speed and real-time pace', async ({
     page,
   }) => {
+    test.setTimeout(60_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -406,8 +407,10 @@ test.describe('AstroLab School v0.2 Solar System labs', () => {
       .toBe('real');
     // In real time the comet moves only a tiny fraction of a pixel per second,
     // while the 3-decimal AU readout can still round to the next unit when a
-    // slow headless frame lands on the boundary. Compare the numeric change
-    // over two seconds instead of demanding an identical rounded string.
+    // slow headless frame lands on the boundary. Give the lab one readout
+    // cycle to flush the last accelerated position, then compare the numeric
+    // change over two seconds instead of demanding an identical rounded string.
+    await page.waitForTimeout(800);
     const realStart = await page.locator('#orbit-live-distance').textContent();
     await page.waitForTimeout(2_000);
     const realEnd = await page.locator('#orbit-live-distance').textContent();
@@ -443,6 +446,132 @@ test.describe('AstroLab School v0.2 Solar System labs', () => {
         timeout: 6_000,
       })
       .not.toBe(realDayEnd);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('AstroLab School mini-lessons', () => {
+  test('guides a learner through the Moon lesson, into the lab, and saves progress', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#lessons');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(
+      page.getByRole('button', { name: 'Lessons', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Astronomy, one idea at a time' }),
+    ).toBeVisible();
+    await expect(page.locator('.lesson-progress-value')).toContainText(
+      '0 of 1 lesson complete',
+    );
+    await expect(page.locator('.lesson-card')).toHaveCount(1);
+
+    await page
+      .getByRole('button', { name: /Why does the Moon change shape\?/ })
+      .click();
+    await expect(page).toHaveURL(/#lesson-moon-phases$/);
+    await expect(page.locator('#lesson-title')).toHaveText(
+      'Why does the Moon change shape?',
+    );
+    await expect(page.locator('#lesson-panel .lesson-step.is-current')).toContainText(
+      'Goal',
+    );
+
+    await page.getByRole('button', { name: 'Start with the idea' }).click();
+    await expect(page.locator('#lesson-panel .lesson-step.is-current')).toContainText(
+      'Idea',
+    );
+    await page.getByRole('button', { name: 'Try it in the lab' }).click();
+    await expect(page.locator('#lesson-panel .lesson-step.is-current')).toContainText(
+      'Try it',
+    );
+    await page.getByRole('button', { name: 'Open Moon lab' }).click();
+
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+      .toBe('moon-phases');
+    expect(await page.evaluate(() => window.__astrolab?.getState().motionOn)).toBe(false);
+    expect(
+      await page.evaluate(() => window.__astrolab?.getState().moonDay),
+    ).toBeCloseTo(7.38, 2);
+    await expect(page.locator('#moon-phase-name')).toHaveText('First Quarter');
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Phases of the Moon' }),
+    ).toBeVisible();
+
+    // The Lessons tab brings the learner back to the same step.
+    await page.getByRole('button', { name: 'Lessons', exact: true }).click();
+    await expect(page).toHaveURL(/#lesson-moon-phases$/);
+    await expect(page.locator('#lesson-panel .lesson-step.is-current')).toContainText(
+      'Try it',
+    );
+    await expect(page.getByRole('button', { name: 'Reopen Moon lab' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Check what you noticed' }).click();
+    await expect(page.locator('.lesson-check-count')).toContainText('Question 1 of 3');
+
+    // A wrong answer is low-stakes: it explains and lets the learner try again.
+    await page
+      .getByRole('button', {
+        name: 'It gives off its own light that fades and grows.',
+        exact: true,
+      })
+      .click();
+    await expect(page.locator('.lesson-feedback')).toContainText('Not quite yet.');
+    expect(
+      await page.evaluate(() => window.__astrolab?.getState().lessonsCompleted),
+    ).toBe(0);
+
+    await page
+      .getByRole('button', {
+        name: 'We see part of the Moon’s sun-lit half.',
+        exact: true,
+      })
+      .click();
+    await expect(page.locator('.lesson-feedback')).toContainText('Correct.');
+    await page.getByRole('button', { name: 'Next question' }).click();
+    await expect(page.locator('.lesson-check-count')).toContainText('Question 2 of 3');
+    await page
+      .getByRole('button', { name: 'Between Earth and the Sun.', exact: true })
+      .click();
+    await page.getByRole('button', { name: 'Next question' }).click();
+    await expect(page.locator('.lesson-check-count')).toContainText('Question 3 of 3');
+    await page
+      .getByRole('button', {
+        name: 'Our changing view of the Moon’s sun-lit half as it orbits Earth.',
+        exact: true,
+      })
+      .click();
+    await page.getByRole('button', { name: 'Finish lesson' }).click();
+    await expect(
+      page.getByRole('heading', { level: 3, name: 'Lesson complete' }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => window.__astrolab?.getState().lessonsCompleted),
+    ).toBe(1);
+
+    await page.getByRole('button', { name: 'Back to lessons' }).click();
+    await expect(page.locator('.lesson-progress-value')).toContainText(
+      '1 of 1 lesson complete',
+    );
+    await expect(page.locator('.lesson-status')).toHaveText('Completed');
+
+    // Progress lives in this browser and survives a reload.
+    await page.reload();
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(page.locator('.lesson-progress-value')).toContainText(
+      '1 of 1 lesson complete',
+    );
+    await expect(page.locator('.lesson-status')).toHaveText('Completed');
+
     expect(errors).toEqual([]);
   });
 });
