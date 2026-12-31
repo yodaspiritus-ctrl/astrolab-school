@@ -2,10 +2,10 @@
 
 High-resolution captures of the AstroLab School interface for the README,
 presentations, and social posts: the v0.3.1 Solar System labs plus the first
-v0.3 mini-lesson preview. Most desktop images are 2880×1800 (2× of a 1440×900
-viewport); the lesson Idea and Check images use a 1440×1000 viewport and are
-2880×2000. Mobile images are 780×1688 (2× of 390×844). Every screenshot shows
-the real application.
+v0.3 mini-lesson preview (five lessons). Most desktop images are 2880×1800
+(2× of a 1440×900 viewport); the lesson Idea and Check images use a 1440×1000
+viewport and are 2880×2000. Mobile images are 780×1688 (2× of 390×844). Every
+screenshot shows the real application.
 
 ![AstroLab School social preview](social-preview.jpg)
 
@@ -18,7 +18,7 @@ the real application.
 | [`experiment-orbit.jpg`](experiment-orbit.jpg) | 2880×1800 | Orbit lab with the comet preset and equal-area wedges enabled |
 | [`observe-moon.jpg`](observe-moon.jpg) | 2880×1800 | Moon phases at First Quarter, including the view from Earth |
 | [`explain-eclipses.jpg`](explain-eclipses.jpg) | 2880×1800 | The solar eclipse view with the node line, tilted orbit, and shadow cones |
-| [`lesson-hub.jpg`](lesson-hub.jpg) | 2880×1800 | The Lessons hub with course progress, the four-step flow, and the first lesson card |
+| [`lesson-hub.jpg`](lesson-hub.jpg) | 2880×1800 | The Lessons hub with course progress, the four-step flow, and five lesson cards |
 | [`lesson-idea.jpg`](lesson-idea.jpg) | 2880×2000 | The Moon lesson at its Idea step, with three short explanations and the key idea |
 | [`lesson-try.jpg`](lesson-try.jpg) | 2880×1800 | The Try it step, with the task instructions and the button that opens the Moon lab |
 | [`lesson-check.jpg`](lesson-check.jpg) | 2880×2000 | A check question after a wrong answer, showing the low-stakes feedback and retry |

@@ -22,6 +22,10 @@ export interface LessonLabSetup {
   readonly eclipseNodeDeg?: number;
   readonly eclipseInclinationDeg?: number;
   readonly viewId?: string;
+  /**
+   * `true` pauses motion for inspection. `false` starts it for the task unless
+   * the learner has requested reduced motion.
+   */
   readonly pauseMotion?: boolean;
 }
 
@@ -30,6 +34,8 @@ export interface LessonTask {
   readonly intro: string;
   readonly instructions: readonly string[];
   readonly setup: LessonLabSetup;
+  /** Plain-language description of how the lab opens for this task. */
+  readonly setupNote?: string;
 }
 
 export interface LessonQuestion {

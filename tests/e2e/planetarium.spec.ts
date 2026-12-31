@@ -448,6 +448,7 @@ test.describe('AstroLab School v0.2 Solar System labs', () => {
       .not.toBe(realDayEnd);
     expect(errors).toEqual([]);
   });
+
 });
 
 test.describe('AstroLab School mini-lessons', () => {
@@ -470,9 +471,9 @@ test.describe('AstroLab School mini-lessons', () => {
       page.getByRole('heading', { level: 2, name: 'Astronomy, one idea at a time' }),
     ).toBeVisible();
     await expect(page.locator('.lesson-progress-value')).toContainText(
-      '0 of 1 lesson complete',
+      /0\s+of\s+\d+\s+lessons?\s+complete/,
     );
-    await expect(page.locator('.lesson-card')).toHaveCount(1);
+    await expect(page.locator('.lesson-card')).toHaveCount(5);
 
     await page
       .getByRole('button', { name: /Why does the Moon change shape\?/ })
@@ -560,20 +561,121 @@ test.describe('AstroLab School mini-lessons', () => {
 
     await page.getByRole('button', { name: 'Back to lessons' }).click();
     await expect(page.locator('.lesson-progress-value')).toContainText(
-      '1 of 1 lesson complete',
+      /1\s+of\s+\d+\s+lessons?\s+complete/,
     );
-    await expect(page.locator('.lesson-status')).toHaveText('Completed');
+    await expect(page.locator('.lesson-card.is-complete .lesson-status')).toHaveText(
+      'Completed',
+    );
 
     // Progress lives in this browser and survives a reload.
     await page.reload();
     await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
     await expect(page.locator('.lesson-progress-value')).toContainText(
-      '1 of 1 lesson complete',
+      /1\s+of\s+\d+\s+lessons?\s+complete/,
     );
-    await expect(page.locator('.lesson-status')).toHaveText('Completed');
+    await expect(page.locator('.lesson-card.is-complete .lesson-status')).toHaveText(
+      'Completed',
+    );
 
     expect(errors).toEqual([]);
   });
+
+  test('opens the eclipse and Kepler lessons with their lab tasks ready', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#lessons');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(page.locator('.lesson-card')).toHaveCount(5);
+
+    // Solar eclipse lesson from the hub.
+    await page
+      .getByRole('button', { name: /When the Moon covers the Sun/ })
+      .click();
+    await expect(page).toHaveURL(/#lesson-solar-eclipses$/);
+    await page.getByRole('button', { name: 'Start with the idea' }).click();
+    await page.getByRole('button', { name: 'Try it in the lab' }).click();
+    await expect(page.locator('.lesson-lab-note')).toContainText('Solar mode');
+    await page.getByRole('button', { name: 'Open Eclipse lab' }).click();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+      .toBe('eclipses');
+    expect(
+      await page.evaluate(() => {
+        const state = window.__astrolab?.getState();
+        return {
+          kind: state?.eclipseKind,
+          node: state?.eclipseNodeDeg,
+          inclination: state?.eclipseInclinationDeg,
+        };
+      }),
+    ).toEqual({ kind: 'solar', node: 0, inclination: 5.1 });
+    await expect(page.locator('#eclipse-result')).toHaveText('Annular solar eclipse');
+
+    // Lunar eclipse lesson opens the same lab in Lunar mode.
+    await page.evaluate(() => window.__astrolab?.openLesson('lunar-eclipses'));
+    await expect(page.locator('#lesson-title')).toHaveText('Why not every full moon?');
+    await page.getByRole('button', { name: 'Start with the idea' }).click();
+    await page.getByRole('button', { name: 'Try it in the lab' }).click();
+    await expect(page.locator('.lesson-lab-note')).toContainText('Lunar mode');
+    await page.getByRole('button', { name: 'Open Eclipse lab' }).click();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().eclipseKind))
+      .toBe('lunar');
+    await expect(page.locator('#eclipse-result')).toHaveText('Total lunar eclipse');
+
+    // Kepler's second law: Comet preset, wedges on, simulation running.
+    await page.evaluate(() => window.__astrolab?.openLesson('kepler-second-law'));
+    await page.getByRole('button', { name: 'Start with the idea' }).click();
+    await page.getByRole('button', { name: 'Try it in the lab' }).click();
+    await expect(page.locator('.lesson-lab-note')).toContainText('equal-area wedges');
+    await page.getByRole('button', { name: 'Open Orbit lab' }).click();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+      .toBe('orbit-lab');
+    expect(
+      await page.evaluate(() => {
+        const state = window.__astrolab?.getState();
+        return {
+          preset: state?.orbitPresetId,
+          sectors: state?.orbitShowSectors,
+          motion: state?.motionOn,
+        };
+      }),
+    ).toEqual({ preset: 'comet', sectors: true, motion: true });
+    await expect(page.locator('#orbit-sectors')).toBeChecked();
+    const distanceAtStart = await page.locator('#orbit-live-distance').textContent();
+    await expect
+      .poll(() => page.locator('#orbit-live-distance').textContent(), { timeout: 6_000 })
+      .not.toBe(distanceAtStart);
+
+    // Kepler's first law reuses Orbit lab but pauses the comet and hides wedges.
+    await page.evaluate(() => window.__astrolab?.openLesson('kepler-first-law'));
+    await page.getByRole('button', { name: 'Start with the idea' }).click();
+    await page.getByRole('button', { name: 'Try it in the lab' }).click();
+    await page.getByRole('button', { name: 'Open Orbit lab' }).click();
+    expect(
+      await page.evaluate(() => {
+        const state = window.__astrolab?.getState();
+        return {
+          preset: state?.orbitPresetId,
+          sectors: state?.orbitShowSectors,
+          motion: state?.motionOn,
+        };
+      }),
+    ).toEqual({ preset: 'comet', sectors: false, motion: false });
+    await expect(page.locator('#orbit-sectors')).not.toBeChecked();
+    await expect(page.getByRole('button', { name: 'Resume orbit simulation' })).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
 });
 
 test.describe('AstroLab School solar and lunar eclipses', () => {

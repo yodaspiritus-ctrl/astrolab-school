@@ -60,6 +60,21 @@ describe('mini-lesson content', () => {
     }
   });
 
+  it('numbers lessons uniquely in order and gives every task a setup note', () => {
+    const numbers = MINI_LESSONS.map((lesson) => lesson.number);
+    expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
+    expect(new Set(numbers).size).toBe(numbers.length);
+    for (const lesson of MINI_LESSONS) {
+      expect(lesson.task.setupNote?.length ?? 0).toBeGreaterThan(10);
+      expect(['planetarium', 'orbit-lab', 'moon-phases', 'eclipses']).toContain(
+        lesson.lab,
+      );
+      expect(lesson.subtitle.length).toBeGreaterThan(20);
+      expect(lesson.summary.length).toBeGreaterThan(20);
+      expect(lesson.takeaway.length).toBeGreaterThan(20);
+    }
+  });
+
   it('returns nothing for an unknown lesson id', () => {
     expect(findMiniLesson('not-a-lesson')).toBeUndefined();
   });

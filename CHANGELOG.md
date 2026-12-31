@@ -22,11 +22,21 @@ and versions follow [Semantic Versioning](https://semver.org/).
     account, network request, or personal data is involved.
   - Deep links: `#lessons` opens the hub and `#lesson-moon-phases` opens the
     first lesson directly.
+- Four more mini-lessons join the first lesson, each opening its lab with a
+  ready task:
+  - **When the Moon covers the Sun** — solar eclipses: Sun → Moon → Earth, the
+    lunar shadow, and total, partial, and annular views in the Solar lab.
+  - **Why not every full moon?** — lunar eclipses and eclipse seasons, using
+    Lunar mode, the node line, and the 5.1° orbital tilt.
+  - **Orbits are ellipses** — Kepler's first law with the paused Comet preset,
+    perihelion and aphelion labels, and eccentricity.
+  - **Equal areas, unequal speeds** — Kepler's second law with the Comet preset
+    and equal-area wedges switched on; the lab runs so speed can be observed.
 - Five-tab mode navigation now uses short visible labels (`3D`, `Orbit`,
   `Moon`, `Eclipses`, `Lessons`) on narrow phones while keeping full
   accessible names and desktop labels.
 
-The remaining nine mini-lessons and three quizzes are still in progress for the
+The remaining five mini-lessons and three quizzes are still in progress for the
 next milestone.
 
 ## [0.3.1] — 2026-12-31

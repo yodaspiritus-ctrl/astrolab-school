@@ -867,7 +867,10 @@ export function createAstroLabApp(): void {
   function applyLessonSetup(lesson: MiniLesson): void {
     const { lab, task } = lesson;
     const { setup } = task;
-    if (setup.pauseMotion) applyMotion(false, false);
+    if (setup.pauseMotion === true) applyMotion(false, false);
+    else if (setup.pauseMotion === false && !prefersReducedMotion) {
+      applyMotion(true, false);
+    }
     if (lab === 'moon-phases') {
       if (setup.moonDay !== undefined) commitMoonDay(setup.moonDay);
       state.moonExpanded = true;

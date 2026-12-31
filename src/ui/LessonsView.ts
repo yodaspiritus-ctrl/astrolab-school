@@ -229,10 +229,7 @@ export class LessonsView {
           </div>
           <div class="lesson-progress-card" role="group" aria-label="Lesson progress">
             <span class="lesson-progress-label">Your progress</span>
-            <div class="lesson-progress-value">
-              <strong>${completed}</strong>
-              <span>of ${total} ${total === 1 ? 'lesson' : 'lessons'} complete</span>
-            </div>
+            <div class="lesson-progress-value"><strong>${completed}</strong> <span>of ${total} ${total === 1 ? 'lesson' : 'lessons'} complete</span></div>
             <div class="lesson-progress-track" aria-hidden="true"><span style="width: ${percent}%"></span></div>
           </div>
         </header>
@@ -354,7 +351,7 @@ export class LessonsView {
         <div class="lesson-lab-copy">
           <span class="lesson-lab-badge">${escapeHtml(lesson.labLabel)}</span>
           <strong>${this.labOpened ? 'Lab opened — come back when you are ready.' : 'Set up for you.'}</strong>
-          <span class="lesson-lab-note">The lab opens paused with the task ready to explore.</span>
+          <span class="lesson-lab-note">${escapeHtml(task.setupNote ?? 'The lab opens with the task ready to explore.')}</span>
         </div>
         <button class="lesson-primary" type="button" data-action="open-lab">
           ${this.labOpened ? 'Reopen' : 'Open'} ${escapeHtml(lesson.labLabel)} <span aria-hidden="true">→</span>
