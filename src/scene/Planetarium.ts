@@ -101,6 +101,7 @@ export class Planetarium {
   private timeMode: TimeMode = 'simulation';
   private readonly orbitAngles = new Map<BodyId, number>();
   private readonly spinAngles = new Map<BodyId, number>();
+  private readonly labelLayout = new Map<BodyId, { x: number; y: number; w: number; h: number }>();
   private width = 1;
   private height = 1;
   private readonly projection = new THREE.Vector3();
@@ -676,17 +677,76 @@ export class Planetarium {
   }
 
   private updateLabelVisibility(): void {
-    const moon = this.bodyViews.get('moon');
-    if (moon) {
-      const moonPosition = this.worldPositions.get('moon');
-      const closeToMoon =
-        moonPosition !== undefined &&
-        this.camera.position.distanceTo(moonPosition) < 13;
-      const showMoon = closeToMoon || this.selectedId === 'moon' || this.selectedId === 'earth';
-      moon.label.element.style.display = showMoon ? '' : 'none';
-    }
     for (const [id, view] of this.bodyViews) {
       view.label.element.classList.toggle('world-label--selected', id === this.selectedId);
+    }
+  }
+
+  private moonLabelShouldShow(): boolean {
+    if (this.selectedId === 'moon' || this.selectedId === 'earth') return true;
+    const moonPosition = this.worldPositions.get('moon');
+    return (
+      moonPosition !== undefined &&
+      this.camera.position.distanceTo(moonPosition) < 13
+    );
+  }
+
+  /**
+   * CSS2D labels can crowd each other in the overview, especially on narrow
+   * screens. CSS2DRenderer overwrites label visibility on every render, so
+   * this pass runs right after it: it measures real screen-space rectangles
+   * and hides any label that would collide with a higher-priority one
+   * (selected body, Earth, Sun, then the remaining planets).
+   */
+  private resolveLabelLayout(): void {
+    const candidates: Array<{
+      id: BodyId;
+      element: HTMLElement;
+      priority: number;
+    }> = [];
+    for (const [id, view] of this.bodyViews) {
+      const element = view.label.element;
+      // The renderer has already hidden labels outside the camera frustum.
+      if (element.style.display === 'none') {
+        this.labelLayout.delete(id);
+        continue;
+      }
+      if (id === 'moon' && !this.moonLabelShouldShow()) {
+        element.style.display = 'none';
+        this.labelLayout.delete(id);
+        continue;
+      }
+      // Earth outranks the Sun: the Sun is unmistakable by its glow, while
+      // the Earth label carries the story in the overview.
+      const priority = id === this.selectedId ? 4 : id === 'earth' ? 3 : id === 'sun' ? 2 : 1;
+      candidates.push({ id, element, priority });
+    }
+    candidates.sort((a, b) => b.priority - a.priority);
+
+    const paddingX = 6;
+    const paddingY = 3;
+    const placed: DOMRect[] = [];
+    for (const candidate of candidates) {
+      const rect = candidate.element.getBoundingClientRect();
+      const overlaps = placed.some(
+        (other) =>
+          rect.left < other.right + paddingX &&
+          rect.right + paddingX > other.left &&
+          rect.top < other.bottom + paddingY &&
+          rect.bottom + paddingY > other.top,
+      );
+      if (overlaps) {
+        candidate.element.style.display = 'none';
+        this.labelLayout.delete(candidate.id);
+      } else {
+        placed.push(rect);
+        this.labelLayout.set(candidate.id, {
+          x: rect.left,
+          y: rect.top,
+          w: rect.width,
+          h: rect.height,
+        });
+      }
     }
   }
 
@@ -868,7 +928,13 @@ export class Planetarium {
 
   private renderFrame(): void {
     this.renderer.render(this.scene, this.camera);
+    // Clear the previous frame's overlap hiding before CSS2DRenderer decides
+    // which labels face the camera, then declutter the fresh layout.
+    for (const view of this.bodyViews.values()) {
+      view.label.element.style.display = '';
+    }
     this.labelRenderer.render(this.scene, this.camera);
+    this.resolveLabelLayout();
   }
 
   /** Exposed for end-to-end checks without coupling the UI to Three.js. */

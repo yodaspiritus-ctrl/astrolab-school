@@ -6,7 +6,31 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Planning for v0.3.1: the first 10 mini-lessons and 3 quizzes.
+Planning for the next milestone: the first 10 mini-lessons and 3 quizzes.
+
+## [0.3.1] — 2026-12-31
+
+### Changed
+
+- **Breathing room in the 3D overview.** The scene's compressed orbit scale now
+  uses a larger base and logarithmic spread (base 4.4, log scale 7 instead of
+  4; Neptune's orbit moves from 17.96 to 28.48 scene units). Every planet keeps
+  a wider gap from its neighbors, so the inner system no longer crowds the Sun.
+  The overview camera still fits all eight orbits inside the unobstructed part
+  of the canvas on desktop and mobile.
+- **Labels no longer collide.** After CSS2D projection, a lightweight layout
+  pass measures real screen-space label rectangles and hides lower-priority
+  labels that would overlap a higher-priority one. The selected world wins,
+  followed by Earth, the Sun, and the remaining planets. The Moon label appears
+  only when Earth or the Moon is selected or the camera is close to it.
+- **Speed is highlighted.** The global Speed pill now has an icy blue border
+  and glass sheen, the "Speed" label is bright cyan with a glowing dot, and the
+  active Simulation / Real time button keeps a warm amber glow inside it.
+- **Light glassmorphism across the interface.** The header controls, world
+  list, mode and time navigation, information card, and lab panels use
+  layered translucent gradients, top-edge highlights, and saturating blur so
+  controls stay legible over the star field. All layouts still fit from 320 px
+  phones to desktop widths without horizontal overflow.
 
 ## [0.3.0] — 2026-12-31
 

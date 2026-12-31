@@ -196,12 +196,15 @@ a:focus-visible {
   border: 1px solid var(--stroke);
   border-radius: 999px;
   color: #cbd6ed;
-  background: rgba(8, 13, 28, 0.42);
+  background: linear-gradient(160deg, rgba(30, 46, 86, 0.42), rgba(8, 13, 28, 0.3));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 8px 20px rgba(0, 0, 0, 0.18);
   font-size: 0.62rem;
   font-weight: 650;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(18px) saturate(140%);
 }
 
 .ghost-button {
@@ -213,13 +216,15 @@ a:focus-visible {
   border: 1px solid rgba(255, 205, 128, 0.26);
   border-radius: 999px;
   color: #f6f8ff;
-  background: rgba(14, 20, 38, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: linear-gradient(160deg, rgba(34, 50, 92, 0.58), rgba(10, 16, 34, 0.46));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 10px 24px rgba(0, 0, 0, 0.2);
   font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 0.015em;
   cursor: pointer;
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(18px) saturate(150%);
   transition:
     border-color 0.2s ease,
     background 0.2s ease,
@@ -228,7 +233,8 @@ a:focus-visible {
 
 .ghost-button:hover:not(:disabled) {
   border-color: rgba(255, 205, 128, 0.55);
-  background: rgba(36, 30, 19, 0.7);
+  background: linear-gradient(160deg, rgba(72, 52, 22, 0.72), rgba(22, 16, 8, 0.5));
+  backdrop-filter: blur(18px) saturate(150%);
 }
 
 .ghost-button:active:not(:disabled) {
@@ -292,12 +298,13 @@ a:focus-visible {
   overflow-y: auto;
   border: 1px solid var(--stroke);
   border-radius: 20px;
-  background: linear-gradient(180deg, rgba(8, 13, 29, 0.63), rgba(7, 11, 24, 0.33));
+  background: linear-gradient(170deg, rgba(22, 34, 66, 0.62), rgba(6, 10, 24, 0.42));
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    0 24px 60px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
   scrollbar-width: none;
-  backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(24px) saturate(160%);
 }
 
 .world-nav::-webkit-scrollbar {
@@ -380,17 +387,18 @@ a:focus-visible {
   max-height: calc(100dvh - 138px);
   padding: 21px 22px 17px;
   overflow-y: auto;
-  border: 1px solid rgba(173, 199, 255, 0.16);
+  border: 1px solid rgba(173, 199, 255, 0.18);
   border-radius: var(--round);
   background:
-    linear-gradient(155deg, rgba(17, 26, 51, 0.86), rgba(5, 9, 21, 0.76)),
+    radial-gradient(120% 60% at 20% 0%, rgba(102, 137, 240, 0.16), transparent 70%),
+    linear-gradient(155deg, rgba(22, 34, 66, 0.82), rgba(5, 9, 21, 0.7)),
     var(--panel);
   box-shadow:
     0 30px 90px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
   scrollbar-color: rgba(165, 190, 240, 0.28) transparent;
   scrollbar-width: thin;
-  backdrop-filter: blur(25px) saturate(145%);
+  backdrop-filter: blur(25px) saturate(155%);
   animation: panel-arrive 0.55s cubic-bezier(0.22, 0.8, 0.26, 1) both;
 }
 
@@ -438,7 +446,8 @@ a:focus-visible {
   border: 1px solid rgba(170, 197, 255, 0.17);
   border-radius: 999px;
   color: #abb7d2;
-  background: rgba(255, 255, 255, 0.025);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   font-size: 0.6rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -1115,12 +1124,12 @@ a:focus-visible {
   padding: 4px;
   border: 1px solid var(--stroke);
   border-radius: 999px;
-  background: rgba(8, 13, 29, 0.6);
+  background: linear-gradient(170deg, rgba(24, 36, 70, 0.6), rgba(7, 11, 25, 0.42));
   box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    0 14px 34px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transform: translateX(-50%);
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(22px) saturate(160%);
 }
 
 .mode-button {
@@ -1178,18 +1187,19 @@ a:focus-visible {
   max-height: calc(100dvh - 138px);
   padding: 21px 22px 17px;
   overflow-y: auto;
-  border: 1px solid rgba(173, 199, 255, 0.16);
+  border: 1px solid rgba(173, 199, 255, 0.18);
   border-radius: var(--round);
   background:
-    linear-gradient(155deg, rgba(17, 26, 51, 0.86), rgba(5, 9, 21, 0.76)),
+    radial-gradient(120% 60% at 20% 0%, rgba(102, 137, 240, 0.16), transparent 70%),
+    linear-gradient(155deg, rgba(22, 34, 66, 0.82), rgba(5, 9, 21, 0.7)),
     var(--panel);
   box-shadow:
     0 30px 90px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
   overscroll-behavior: contain;
   scrollbar-color: rgba(165, 190, 240, 0.28) transparent;
   scrollbar-width: thin;
-  backdrop-filter: blur(25px) saturate(145%);
+  backdrop-filter: blur(25px) saturate(155%);
 }
 
 #moon-panel {
@@ -1275,7 +1285,8 @@ a:focus-visible {
   border: 1px solid rgba(170, 197, 255, 0.16);
   border-radius: 999px;
   color: #cbd6eb;
-  background: rgba(255, 255, 255, 0.025);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
   font-size: 0.68rem;
   font-weight: 600;
   line-height: 1.2;
@@ -1574,24 +1585,38 @@ a:focus-visible {
   align-items: center;
   gap: 2px;
   padding: 3px 3px 3px 10px;
-  border: 1px solid var(--stroke);
+  border: 1px solid rgba(142, 213, 255, 0.34);
   border-radius: 999px;
-  background: rgba(8, 13, 29, 0.56);
+  background: linear-gradient(165deg, rgba(20, 46, 74, 0.66), rgba(7, 11, 26, 0.46));
   box-shadow:
-    0 10px 28px rgba(0, 0, 0, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+    0 12px 32px rgba(0, 0, 0, 0.26),
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
   transform: translateX(-50%);
   white-space: nowrap;
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px) saturate(155%);
 }
 
 .time-nav-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
   margin-right: 4px;
-  color: #7f8cab;
+  color: #8fdfff;
   font-size: 0.56rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-weight: 800;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  text-shadow: 0 0 12px rgba(143, 227, 255, 0.45);
+}
+
+.time-nav-label::before {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #a9edff;
+  box-shadow: 0 0 10px rgba(143, 227, 255, 0.9);
+  content: '';
 }
 
 .time-button {
@@ -1616,14 +1641,16 @@ a:focus-visible {
 }
 
 .time-button[aria-pressed='true'] {
-  border-color: rgba(255, 204, 127, 0.3);
-  color: #fff6e2;
+  border-color: rgba(255, 214, 142, 0.52);
+  color: #fff9ea;
   background: linear-gradient(
     180deg,
-    rgba(255, 197, 107, 0.18),
-    rgba(255, 197, 107, 0.08)
+    rgba(255, 197, 107, 0.26),
+    rgba(255, 197, 107, 0.1)
   );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 4px 14px rgba(255, 177, 77, 0.16);
 }
 
 .time-button:focus-visible {

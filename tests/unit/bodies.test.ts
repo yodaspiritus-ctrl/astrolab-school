@@ -39,7 +39,12 @@ describe('Solar System dataset', () => {
       expect(current.orbitalPeriodDays!).toBeGreaterThan(previous.orbitalPeriodDays!);
     }
     const neptune = BODY_BY_ID.neptune;
-    expect(neptune.visual.orbitRadius).toBeLessThan(20);
+    expect(neptune.visual.orbitRadius).toBeGreaterThan(24);
+    expect(neptune.visual.orbitRadius).toBeLessThan(30);
+    expect(BODY_BY_ID.mercury.visual.orbitRadius).toBeGreaterThan(6);
+    expect(BODY_BY_ID.earth.visual.orbitRadius! - BODY_BY_ID.venus.visual.orbitRadius!).toBeGreaterThan(
+      0.8,
+    );
   });
 
   it('places the Moon in orbit around Earth', () => {

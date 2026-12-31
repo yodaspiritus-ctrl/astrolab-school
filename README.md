@@ -6,7 +6,7 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.3.0 Solar System labs** is implemented on `main`. The
+> **Project status:** **v0.3.1 Solar System labs** is implemented on `main`. The
 > planetarium, Orbit lab, Moon phases, and Eclipses labs are playable locally;
 > the project is not yet publicly deployed. The **v0.2** roadmap scope is now
 > complete. Mini-lessons, quizzes, and progress are planned for v0.3 and v1.0.
@@ -24,7 +24,7 @@ As a result, topics from Moon phases to Kepler's laws can become a list of facts
 
 ## What you can do in v0.3
 
-Use the three tabs under the header to move between the labs.
+Use the four tabs under the header to move between the labs.
 
 ### Planetarium
 
@@ -38,6 +38,10 @@ Use the three tabs under the header to move between the labs.
 - **Read a short fact card** — each world includes a plain-language
   description, NASA reference values (diameter, distance, periods, tilt), and a
   "Did you know?" highlight.
+- **See the whole system** — the schematic orbit scale keeps extra breathing
+  room between neighboring planets, and the overview frames all eight orbits.
+  Labels that would collide are hidden in favor of the selected world, Earth,
+  and the Sun, so the sky stays readable on a phone.
 
 ### Orbit lab
 
@@ -103,13 +107,16 @@ Deep link: add `#eclipses` to the local preview URL.
 
 ### Across all labs
 
-- **Choose the time scale** — the **Speed** switch offers **Simulation** for an
-  accelerated, quick overview and **Real time** for a 1:1 pace: one elapsed
-  second advances the model by one real second. Switching changes only the
-  rate; orbits, spins, and the Moon phase continue from their current state
-  without jumping. Real orbital motion is extremely slow, so use Simulation
-  for a tour. Real time is a pace mode, not an ephemeris lookup for today's
-  sky positions.
+- **Choose the time scale** — the highlighted **Speed** pill offers
+  **Simulation** for an accelerated, quick overview and **Real time** for a
+  1:1 pace: one elapsed second advances the model by one real second.
+  Switching changes only the rate; orbits, spins, and the Moon phase continue
+  from their current state without jumping. Real orbital motion is extremely
+  slow, so use Simulation for a tour. Real time is a pace mode, not an
+  ephemeris lookup for today's sky positions.
+- **A calm glass interface** — frosted translucent panels, soft edge
+  highlights, and the blue-accented Speed control keep the layout legible
+  without competing with the sky.
 - **Pause and resume motion** — the header button is context-aware: orbital
   motion in the planetarium, the orbit simulation in Orbit lab, or the lunar
   cycle in Moon phases. Other controls remain usable while paused.
@@ -129,12 +136,13 @@ More interface screenshots are in [docs/screenshots](docs/screenshots).
 
 ## How the labs model the science
 
-All three views are **schematic learning models, not scale replicas or live
+All four views are **schematic learning models, not scale replicas or live
 ephemerides**. Their simplifications are deliberate and stated here so teachers
 can plan around them.
 
 - **Planetarium:** scene radii, distances, initial positions, and motion rates
-  are compressed for clarity. One Earth year is shown in about 36 seconds and
+  are compressed for clarity; even the widened orbit scale is schematic, not a
+  physical distance ratio. One Earth year is shown in about 36 seconds and
   one Earth day in about 48 seconds on screen. Fact cards keep NASA NSSDCA
   reference values separate from these visual choices.
 - **Orbit lab:** the planet follows an exact Keplerian ellipse with the Sun at

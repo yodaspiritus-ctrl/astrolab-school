@@ -49,13 +49,21 @@ export function visualSpinRadiansPerSecond(rotationPeriodHours: number): number 
 
 /**
  * Compress the enormous range of Solar System distances so every planet can
- * be seen in one view. The resulting value is a scene unit, not a distance.
+ * be seen in one view while keeping more breathing room between the orbits
+ * than the earlier compact layout. The resulting value is a scene unit, not
+ * a physical distance.
  */
+export const VISUAL_ORBIT_RADIUS_BASE = 4.4;
+export const VISUAL_ORBIT_RADIUS_LOG_SCALE = 7;
+
 export function compressOrbitRadius(distanceAu: number): number {
   if (!Number.isFinite(distanceAu) || distanceAu <= 0) {
     throw new RangeError('Orbital distance must be a positive number of AU');
   }
-  return 4.2 + 4 * Math.log(1 + distanceAu);
+  return (
+    VISUAL_ORBIT_RADIUS_BASE +
+    VISUAL_ORBIT_RADIUS_LOG_SCALE * Math.log(1 + distanceAu)
+  );
 }
 
 export function degToRad(degrees: number): number {

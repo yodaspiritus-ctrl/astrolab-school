@@ -69,8 +69,12 @@ describe('illustrative motion helpers', () => {
     for (let index = 1; index < radii.length; index += 1) {
       expect(radii[index]).toBeGreaterThan(radii[index - 1] ?? 0);
     }
-    expect(radii[0]).toBeGreaterThan(4);
-    expect(radii[radii.length - 1]).toBeLessThan(20);
+    expect(radii[0]).toBeGreaterThan(6);
+    expect(radii[radii.length - 1]).toBeLessThan(30);
+    expect(radii[radii.length - 1]).toBeGreaterThan(24);
+    // The breathing room between the inner planets' orbits is larger than
+    // the old 4× log compression, so labels have more canvas space.
+    expect(radii[1]! - radii[0]!).toBeGreaterThan(1);
     expect(() => compressOrbitRadius(0)).toThrow(RangeError);
   });
 });
