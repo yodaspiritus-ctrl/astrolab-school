@@ -1,9 +1,9 @@
 # Publication images
 
 High-resolution captures of the AstroLab School interface for the README,
-presentations, and social posts: the v0.4.1 Solar System labs with the layered
-starry sky plus the complete Lessons section with all ten mini-lessons and
-three unit quizzes. Most desktop
+presentations, and social posts: the v0.5.0 Solar System labs with the layered
+starry sky, the four-language interface, and the complete Lessons section with
+all ten mini-lessons and three unit quizzes. Most desktop
 images are 2880×1800 (2× of a 1440×900 viewport); the lesson Idea and Check
 images and the quiz questions use a 1440×1000 viewport (2880×2000), the quiz
 results use a 1440×1200 viewport (2880×2400), and the full lesson-and-quiz hub
@@ -31,6 +31,9 @@ uses a 1440×1500 viewport (2880×3000). Mobile images are 780×1688 (2× of
 | [`mobile-orbit.jpg`](mobile-orbit.jpg) | 780×1688 | Orbit lab on a phone |
 | [`mobile-moon.jpg`](mobile-moon.jpg) | 780×1688 | Moon phases on a phone |
 | [`mobile-eclipses.jpg`](mobile-eclipses.jpg) | 780×1688 | Eclipses on a phone |
+| [`language-spanish.jpg`](language-spanish.jpg) | 2880×1800 | The planetarium interface in Spanish, with the language selector and fact card visible |
+| [`language-russian.jpg`](language-russian.jpg) | 2880×1800 | The planetarium interface in Russian |
+| [`language-turkish.jpg`](language-turkish.jpg) | 2880×1800 | The planetarium interface in Turkish |
 | [`social-preview.jpg`](social-preview.jpg) | 1280×640 | Publication cover for the repository social preview and social posts |
 
 ## Using the social card on GitHub

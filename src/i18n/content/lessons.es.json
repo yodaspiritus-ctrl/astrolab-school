@@ -1,0 +1,710 @@
+[
+  {
+    "id": "moon-phases",
+    "title": "¿Por qué la Luna cambia de forma?",
+    "subtitle": "La Luna nunca cambia de forma; simplemente vemos su mitad iluminada por el Sol desde diferentes ángulos.",
+    "summary": "Conoce la mitad iluminada, sigue la órbita y descubre por qué la sombra de la Tierra no es la respuesta.",
+    "gradeBand": "Grados 5–8",
+    "labLabel": "Laboratorio lunar",
+    "goal": "Explique por qué la Luna se ve diferente cada noche y por qué la Luna misma nunca cambia de forma.",
+    "objectives": [
+      "Describe por qué exactamente la mitad de la Luna está iluminada en cualquier momento.",
+      "Vincula la órbita de la Luna con las fases que vemos desde la Tierra.",
+      "Explica por qué las fases de la Luna no son causadas por la sombra de la Tierra."
+    ],
+    "theory": [
+      {
+        "heading": "La mitad siempre está iluminada",
+        "body": "La Luna es una bola de roca sin luz propia. El Sol ilumina la mitad; la otra mitad está oscura. Eso no cambia, ni siquiera cuando la Luna nos parece completamente oscura."
+      },
+      {
+        "heading": "La órbita cambia la vista.",
+        "body": "La Luna gira alrededor de la Tierra una vez al mes. A medida que avanza, vemos la mitad iluminada desde un ángulo diferente. A veces el lado iluminado está de espaldas a nosotros; a veces vemos una rebanada fina; a veces todo el rostro iluminado por el Sol."
+      },
+      {
+        "heading": "Las fases no son la sombra de la Tierra",
+        "body": "El borde curvo de la parte brillante es nuestra vista de la mitad iluminada por el Sol, no la sombra de la Tierra. La sombra de la Tierra llega a la Luna sólo durante un eclipse lunar, en Luna llena."
+      }
+    ],
+    "keyIdea": "La Luna nunca pierde su mitad iluminada. Desde la Tierra, vemos más o menos mientras la Luna nos orbita.",
+    "task": {
+      "title": "Sigue la luz del Sol",
+      "intro": "El laboratorio lunar se abre en pausa en cuarto creciente. Usa la vista superior y el recuadro «Vista desde la Tierra» para ver de dónde viene la parte brillante.",
+      "instructions": [
+        "Encuentra la Luna en la vista superior. ¿Qué mitad está iluminada: la mitad que mira hacia el Sol o la mitad que mira hacia afuera?",
+        "Mira el recuadro redondo. Desde la Tierra, ¿qué parte de la Luna es brillante?",
+        "Mueva el control deslizante del día a Luna Nueva, Luna Llena y luego regrese al Cuarto creciente. ¿Notas qué cambia: la mitad iluminada de la Luna o nuestra visión de ella?"
+      ],
+      "setupNote": "El laboratorio lunar se abre en pausa en cuarto creciente."
+    },
+    "questions": [
+      {
+        "prompt": "¿Por qué la Luna se ve parcialmente brillante en el cuarto creciente?",
+        "options": [
+          "Emite luz propia que se apaga y crece.",
+          "Vemos parte de la mitad de la Luna iluminada por el Sol.",
+          "La sombra de la Tierra cubre la parte oscura."
+        ],
+        "explanation": "El Sol ilumina la mitad de la Luna en cada momento. En el cuarto creciente, vemos la mitad iluminada por el Sol desde un lado, por lo que la mitad del disco visible es brillante."
+      },
+      {
+        "prompt": "En Luna nueva, ¿dónde está la Luna?",
+        "options": [
+          "Entre la Tierra y el Sol.",
+          "En el lado de la Tierra opuesto al Sol.",
+          "Directamente sobre el polo norte de la Tierra."
+        ],
+        "explanation": "En Luna nueva, la Luna se encuentra entre la Tierra y el Sol. Su mitad iluminada está alejada de nosotros, por lo que el lado que vemos es oscuro."
+      },
+      {
+        "prompt": "¿Qué causa las fases cotidianas de la Luna?",
+        "options": [
+          "La sombra de la Tierra cayendo sobre la Luna.",
+          "Nubes oscureciendo diferentes partes de la Luna.",
+          "Nuestra visión cambiante de la mitad iluminada por el Sol de la Luna mientras orbita la Tierra."
+        ],
+        "explanation": "Las fases surgen de nuestro punto de vista, no de una sombra. La sombra de la Tierra cae sobre la Luna sólo durante la Luna llena, durante un eclipse lunar."
+      }
+    ],
+    "takeaway": "La Luna no se encoge ni crece. A medida que orbita la Tierra, nuestra visión de su mitad iluminada por el Sol cambia."
+  },
+  {
+    "id": "solar-eclipses",
+    "title": "Cuando la Luna cubre el Sol",
+    "subtitle": "Un eclipse solar es la sombra de la Luna que llega a la Tierra, algo posible sólo en Luna nueva.",
+    "summary": "Siga la sombra de la Luna hasta el suelo y descubra por qué los eclipses solares son raros.",
+    "gradeBand": "Grados 5–8",
+    "labLabel": "Laboratorio de eclipses",
+    "goal": "Explique por qué un eclipse solar ocurre sólo durante la Luna nueva y por qué la Luna a veces cubre al Sol por completo y otras veces deja un anillo brillante.",
+    "objectives": [
+      "Identificar el orden Sol → Luna → Tierra durante un eclipse solar.",
+      "Conecte la sombra de la Luna con el eclipse que la gente ve en la Tierra.",
+      "Distingue un eclipse solar anular de uno total o parcial."
+    ],
+    "theory": [
+      {
+        "heading": "Una sombra en el lugar correcto",
+        "body": "En Luna nueva, la Luna pasa entre la Tierra y el Sol. Si la sombra de la Luna llega a la Tierra, las personas que se encuentran dentro de esa sombra ven un eclipse solar."
+      },
+      {
+        "heading": "¿Por qué no cada Luna nueva?",
+        "body": "La órbita de la Luna está inclinada unos 5° con respecto al plano orbital de la Tierra. La mayoría de las lunas nuevas pasan un poco por encima o por debajo del Sol en nuestro cielo, por lo que la sombra no pasa por la Tierra."
+      },
+      {
+        "heading": "Total, parcial o anular",
+        "body": "Dependiendo de la distancia a la Luna y de su alineación exacta, la Luna puede cubrir al Sol por completo (total), dejar un anillo brillante a su alrededor (anular) o cubrir solo una parte (parcial)."
+      }
+    ],
+    "keyIdea": "Un eclipse solar es la sombra de la Luna que cae sobre la Tierra. La órbita lunar inclinada hace que esa alineación sea poco común.",
+    "task": {
+      "title": "Encuentra la sombra de la Luna",
+      "intro": "El laboratorio de eclipses se abre en modo solar con los nodos alineados. Sigue la línea Sol → Luna → Tierra, luego aleja la línea de nodos y observa cómo desaparece el eclipse.",
+      "instructions": [
+        "Encuentra la Luna entre la Tierra y el Sol. ¿Hacia dónde apunta su sombra?",
+        "Lea el resultado: ¿está el Sol completamente cubierto o queda un anillo brillante?",
+        "Mueva el ángulo de la línea del nodo a 20°. ¿Adónde va ahora la sombra de la Luna? Devuelva el nodo a 0° cuando haya terminado."
+      ],
+      "setupNote": "El laboratorio de eclipses se abre en modo solar con los nodos alineados."
+    },
+    "questions": [
+      {
+        "prompt": "¿Dónde está la Luna durante un eclipse solar?",
+        "options": [
+          "Entre la Tierra y el Sol.",
+          "Detrás de la Tierra, dentro de su sombra.",
+          "Entre Marte y Júpiter."
+        ],
+        "explanation": "Un eclipse solar ocurre en Luna nueva, cuando la Luna pasa entre la Tierra y el Sol y su sombra llega a la Tierra."
+      },
+      {
+        "prompt": "¿Por qué no ocurre un eclipse solar en cada Luna nueva?",
+        "options": [
+          "La órbita de la Luna está inclinada, por lo que su sombra normalmente no pasa por la Tierra.",
+          "El Sol brilla sólo durante algunas lunas nuevas.",
+          "La Luna siempre está demasiado lejos en Luna nueva."
+        ],
+        "explanation": "La órbita lunar se inclina unos 5° con respecto al plano orbital de la Tierra. Por lo general, la Luna nueva pasa por encima o por debajo del Sol, y sólo una alineación cerca de un nodo permite que la sombra toque la Tierra."
+      },
+      {
+        "prompt": "¿Qué es un eclipse solar anular?",
+        "options": [
+          "La Luna cubre al Sol por completo.",
+          "La Luna cubre sólo el borde exterior del Sol.",
+          "La Luna deja un brillante anillo de luz solar a su alrededor.",
+          "La sombra de la Tierra cubre la Luna."
+        ],
+        "explanation": "Anular significa en forma de anillo. Cuando el disco de la Luna es demasiado pequeño para cubrir el Sol por completo, queda un brillante anillo de luz solar alrededor de la Luna oscura."
+      }
+    ],
+    "takeaway": "Un eclipse solar es la sombra de la Luna sobre la Tierra, visible sólo cuando el Sol, la Luna y la Tierra se alinean cerca de un nodo."
+  },
+  {
+    "id": "lunar-eclipses",
+    "title": "¿Por qué no hay Luna llena cada mes?",
+    "subtitle": "Los eclipses lunares son la sombra de la Tierra sobre la Luna, algo poco común porque la órbita lunar está inclinada.",
+    "summary": "La sombra de la Tierra es enorme, entonces ¿por qué la Luna no la ve casi todos los meses?",
+    "gradeBand": "Grados 5–8",
+    "labLabel": "Laboratorio de eclipses",
+    "goal": "Explique por qué ocurre un eclipse lunar durante la Luna llena y por qué las temporadas de eclipses son más raras que las lunas llenas.",
+    "objectives": [
+      "Describe la sombra de la Tierra que cae sobre la Luna durante un eclipse lunar.",
+      "Utilice la línea de nodos y la inclinación de la órbita lunar para explicar por qué la mayoría de las lunas llenas no ven la sombra.",
+      "Explique por qué los eclipses ocurren en estaciones en lugar de cada mes."
+    ],
+    "theory": [
+      {
+        "heading": "La Tierra proyecta una larga sombra.",
+        "body": "En Luna llena, la Tierra se encuentra entre el Sol y la Luna. Cuando la Luna pasa a través de la sombra de la Tierra, la luz del Sol se bloquea y la Luna se vuelve más oscura: un eclipse lunar."
+      },
+      {
+        "heading": "La órbita inclinada hace que la mayoría de las lunas llenas se pierdan",
+        "body": "La órbita de la Luna está inclinada unos 5° con respecto al plano orbital de la Tierra. La mayoría de los meses, la Luna llena pasa justo por encima o por debajo de la sombra de la Tierra en lugar de atravesarla."
+      },
+      {
+        "heading": "Temporadas de eclipses",
+        "body": "La órbita lunar cruza el plano orbital de la Tierra a lo largo de una línea llamada línea de nodos. Dos veces al año esa línea apunta cerca del Sol, abriendo una temporada de eclipses: algunas semanas en las que es posible un eclipse."
+      }
+    ],
+    "keyIdea": "Un eclipse lunar necesita que la Luna atraviese la sombra de la Tierra. La órbita lunar inclinada y la línea de nodo cambiante limitan la posibilidad de eclipsar las estaciones.",
+    "task": {
+      "title": "Apunta a la sombra de la Tierra",
+      "intro": "El laboratorio de eclipses se abre en modo lunar con los nodos alineados. Encuentra la sombra de la Tierra, luego mueve la línea de nodos y observa cómo la Luna sale de la sombra.",
+      "instructions": [
+        "Encuentra la sombra de la Tierra alejándose del Sol y la Luna en su interior.",
+        "Lea el resultado. ¿Está la Luna completamente dentro de la umbra oscura o sólo parcialmente en la sombra?",
+        "Mueva el ángulo de la línea del nodo a 20°. ¿La Luna todavía pasa por la sombra de la Tierra? Devuelva el nodo a 0° cuando haya terminado."
+      ],
+      "setupNote": "El laboratorio de eclipses se abre en modo lunar con los nodos alineados y una inclinación lunar de 5,1°."
+    },
+    "questions": [
+      {
+        "prompt": "¿En qué fase lunar puede ocurrir un eclipse lunar?",
+        "options": [
+          "Luna nueva.",
+          "Luna llena.",
+          "Cuarto creciente.",
+          "Último trimestre."
+        ],
+        "explanation": "Un eclipse lunar ocurre en Luna llena, cuando la Tierra está entre el Sol y la Luna y la Luna puede entrar en la sombra de la Tierra."
+      },
+      {
+        "prompt": "¿Por qué cada Luna llena no produce un eclipse lunar?",
+        "options": [
+          "La sombra de la Tierra es demasiado pequeña para llegar a la Luna.",
+          "La órbita de la Luna está inclinada, por lo que suele pasar por encima o por debajo de la sombra de la Tierra.",
+          "La Luna deja de orbitar la Tierra en Luna llena."
+        ],
+        "explanation": "La órbita lunar se inclina unos 5°. La mayoría de las lunas llenas pasan por encima o por debajo de la sombra de la Tierra. Sólo una Luna llena cerca de una temporada de eclipses puede atravesarlo."
+      },
+      {
+        "prompt": "¿Qué es una temporada de eclipses?",
+        "options": [
+          "La parte del año en la que el Sol está más cerca de la Tierra.",
+          "Las semanas en las que la Luna está más cerca de la Tierra.",
+          "Un momento en el que la línea de nodos apunta cerca del Sol, por lo que los eclipses son posibles."
+        ],
+        "explanation": "Dos veces al año la línea de nodos se alinea con la dirección Sol-Tierra. Durante esas ventanas, una Luna nueva o llena puede caer cerca de la alineación necesaria para un eclipse."
+      }
+    ],
+    "takeaway": "Los eclipses lunares son la sombra de la Tierra sobre la Luna. La órbita lunar inclinada y la línea de nodos cambiante los limitan a las temporadas de eclipses."
+  },
+  {
+    "id": "kepler-first-law",
+    "title": "Las órbitas son elipses",
+    "subtitle": "Los planetas y los cometas siguen elipses, con el Sol descentrado en uno de sus focos.",
+    "summary": "Estire un camino circular hacia la elipse de un cometa y encuentre el Sol escondido en un foco.",
+    "gradeBand": "Grados 7–10",
+    "labLabel": "Laboratorio de órbitas",
+    "goal": "Explica qué es una elipse y por qué el Sol se encuentra en un foco, no en el centro, de cada órbita planetaria.",
+    "objectives": [
+      "Describe una órbita como una elipse con dos focos.",
+      "Ubique el Sol en un foco del dibujo de laboratorio de Orbita.",
+      "Utilice la excentricidad para predecir qué tan estirada está una órbita."
+    ],
+    "theory": [
+      {
+        "heading": "Un círculo extendido",
+        "body": "Una elipse es un círculo extendido en una dirección. Tiene dos puntos especiales llamados focos. El Sol se encuentra en un foco, no a mitad de camino entre los extremos."
+      },
+      {
+        "heading": "La excentricidad mide el estiramiento.",
+        "body": "La excentricidad va desde 0 para un círculo perfecto hasta valores cercanos a 1 para una elipse larga y estrecha. La órbita de la Tierra es sólo ligeramente excéntrica (0,017); nuestro ejemplo de cometa usa 0,8."
+      },
+      {
+        "heading": "Perihelio y afelio",
+        "body": "El punto más cercano al Sol es el perihelio; el más lejano es el afelio. En el laboratorio de órbita, el Sol está visiblemente más cerca del extremo del perihelio de la elipse que del extremo del afelio."
+      }
+    ],
+    "keyIdea": "Los planetas no viajan en círculos perfectos y el Sol no está en el centro de sus trayectorias. Se encuentra en un foco de una elipse.",
+    "task": {
+      "title": "Encuentra el foco",
+      "intro": "El laboratorio de órbitas se abre en pausa con el preajuste Cometa. Usa la elipse, el Sol y las etiquetas de perihelio y afelio para descubrir dónde está realmente el Sol.",
+      "instructions": [
+        "Encuentra el Sol dentro de la órbita del cometa. ¿Está en el centro de la elipse o más cerca de un extremo?",
+        "Compara la distancia del Sol a la etiqueta del perihelio y a la etiqueta del afelio.",
+        "Cambia a la Tierra y luego regresa al cometa. ¿Qué órbita está más estirada y dónde se ubica el Sol en cada una?"
+      ],
+      "setupNote": "El laboratorio de órbitas se abre en pausa con el preajuste Cometa."
+    },
+    "questions": [
+      {
+        "prompt": "¿Qué forma siguen los planetas y los cometas alrededor del Sol?",
+        "options": [
+          "Círculos perfectos.",
+          "Elipses.",
+          "Cuadrados.",
+          "Espirales."
+        ],
+        "explanation": "Los planetas y los cometas siguen órbitas elípticas. La elipse de la Tierra está sólo ligeramente estirada; el de un cometa puede ser mucho más alargado."
+      },
+      {
+        "prompt": "¿Dónde está el Sol en la órbita elíptica de un planeta?",
+        "options": [
+          "En el centro de la elipse.",
+          "En un foco de la elipse.",
+          "En ambos focos.",
+          "Fuera de la elipse."
+        ],
+        "explanation": "El Sol se encuentra en un foco, no en el centro. Por eso un planeta a veces está mucho más cerca del Sol (perihelio) y otras veces mucho más lejos (afelio)."
+      },
+      {
+        "prompt": "¿Qué afirmación sobre la excentricidad es correcta?",
+        "options": [
+          "Una mayor excentricidad significa una órbita más estirada.",
+          "La excentricidad es el tiempo que tarda un planeta en orbitar alrededor del Sol.",
+          "Un círculo tiene la mayor excentricidad posible."
+        ],
+        "explanation": "La excentricidad mide qué tan estirada está una elipse: 0 es un círculo y los valores cercanos a 1 son elipses largas y estrechas. El valor de la Tierra es sólo 0,017."
+      }
+    ],
+    "takeaway": "Una órbita es una elipse con el Sol en uno de sus focos. La excentricidad describe cuán estirada está esa elipse."
+  },
+  {
+    "id": "kepler-second-law",
+    "title": "Áreas iguales, velocidades desiguales",
+    "subtitle": "Un planeta barre áreas iguales en tiempos iguales, por lo que se mueve más rápido cuando está más cerca del Sol.",
+    "summary": "Observe cómo un cometa pasa velozmente cerca del Sol y disminuye su velocidad en el extremo más alejado de su órbita.",
+    "gradeBand": "Grados 7–10",
+    "labLabel": "Laboratorio de órbitas",
+    "goal": "Utilice cuñas de áreas iguales para explicar por qué un cuerpo en órbita se mueve más rápido en el perihelio y más lento en el afelio.",
+    "objectives": [
+      "Identifique el perihelio como el punto más rápido y el afelio como el punto más lento de una órbita.",
+      "Compara las formas de las cuñas de áreas iguales cerca del perihelio y el afelio.",
+      "Utilice las lecturas de velocidad y distancia en vivo como evidencia."
+    ],
+    "theory": [
+      {
+        "heading": "Tiempos iguales, áreas iguales",
+        "body": "Imagínese trazar una línea desde el Sol hasta el cometa. En un período de tiempo fijo, esa línea recorre la misma área dondequiera que se encuentre el cometa en su órbita. Ésta es la segunda ley de Kepler."
+      },
+      {
+        "heading": "Rápido cerca del Sol, lento lejos",
+        "body": "Cerca del perihelio, el cometa está cerca del Sol, por lo que debe recorrer un ángulo más amplio para cubrir la misma área en el mismo tiempo. Cerca del afelio está lejos y recorre un ángulo estrecho. Las cuñas hacen visible la diferencia: cortas y anchas cerca del Sol, largas y estrechas lejos."
+      },
+      {
+        "heading": "La gravedad establece el equilibrio",
+        "body": "Ningún motor impulsa el cometa. La gravedad del Sol desvía su trayectoria y el equilibrio entre la distancia al Sol y la velocidad mantiene constante el área barrida."
+      }
+    ],
+    "keyIdea": "Un cometa se mueve más rápido en el perihelio y más lento en el afelio. Más cerca del Sol, recorre un ángulo más amplio al mismo tiempo para cubrir la misma área.",
+    "task": {
+      "title": "Compara las cuñas",
+      "intro": "El laboratorio de órbitas se abre con el preajuste Cometa y las cuñas de áreas iguales activadas. Si el cometa está en pausa, pulsa Reanudar en la cabecera, observa una órbita completa y compara las cuñas en ambos extremos.",
+      "instructions": [
+        "Encuentra las dos cuñas sombreadas: una de color ámbar cerca del perihelio (la más cercana al Sol) y una azul cerca del afelio (la más lejana).",
+        "Compara sus formas. ¿Cuál es corto y ancho? ¿Cuál es largo y estrecho?",
+        "Mire la lectura de velocidad en vivo mientras viaja el cometa. ¿Dónde alcanza su valor más alto: cerca del perihelio o del afelio?"
+      ],
+      "setupNote": "El laboratorio de órbitas se abre con el preajuste Cometa y las cuñas de áreas iguales activadas."
+    },
+    "questions": [
+      {
+        "prompt": "¿En qué punto de su órbita se mueve más rápido un cometa?",
+        "options": [
+          "En el afelio, lo más alejado del Sol.",
+          "En el perihelio, más cercano al Sol.",
+          "En el centro exacto de la elipse.",
+          "Se mueve a la misma velocidad en todas partes."
+        ],
+        "explanation": "El cometa se mueve más rápido en el perihelio. Cerca del Sol, recorre un gran ángulo en poco tiempo para cubrir la misma área que a lo lejos."
+      },
+      {
+        "prompt": "¿Qué dice la segunda ley de Kepler?",
+        "options": [
+          "La velocidad de un planeta es constante a lo largo de su órbita.",
+          "Una línea que une el Sol con un planeta recorre áreas iguales en tiempos iguales.",
+          "Todos los planetas orbitan a la misma distancia del Sol.",
+          "El Sol se encuentra en el centro de cada órbita."
+        ],
+        "explanation": "La segunda ley de Kepler dice que una línea que une el Sol con un planeta barre áreas iguales en intervalos de tiempo iguales. Por eso la velocidad del planeta cambia a lo largo de la órbita."
+      },
+      {
+        "prompt": "Cerca del perihelio, la cuña barrida en un tiempo fijo es...",
+        "options": [
+          "corto y ancho.",
+          "largo y estrecho.",
+          "la misma forma que en el afelio.",
+          "siempre un círculo completo."
+        ],
+        "explanation": "Cerca del perihelio, el cometa está cerca del Sol, por lo que recorre un ángulo grande para cubrir la misma área. La cuña es corta y ancha, y allí se mueve más rápido."
+      }
+    ],
+    "takeaway": "Más cerca del Sol, un cuerpo en órbita se mueve más rápido. Las cuñas de áreas iguales convierten esa regla en algo que se puede ver."
+  },
+  {
+    "id": "kepler-third-law",
+    "title": "Más lejos, un año más largo",
+    "subtitle": "La tercera ley de Kepler vincula el período orbital de un planeta con su distancia: T² = a³.",
+    "summary": "Compara los años de los planetas con sus distancias y prueba la elegante regla de Kepler.",
+    "gradeBand": "Grados 7–10",
+    "labLabel": "Laboratorio de órbitas",
+    "goal": "Utilice la tercera ley de Kepler, T² = a³, para comparar períodos orbitales a diferentes distancias del Sol.",
+    "objectives": [
+      "Enuncie la tercera ley de Kepler con palabras y símbolos.",
+      "Lea T² = a³ para la Tierra, Marte y una órbita de 2 AU.",
+      "Predice cómo cambia el período orbital a medida que aumenta la distancia."
+    ],
+    "theory": [
+      {
+        "heading": "Dos formas de medir una órbita",
+        "body": "El semieje mayor (a) describe el tamaño de una órbita en unidades astronómicas (AU). El período orbital (T) es el tiempo que tarda una órbita completa, medido en años terrestres. La Tierra tiene a = 1 AU y T = 1 año."
+      },
+      {
+        "heading": "La tercera ley de Kepler",
+        "body": "Para los planetas que orbitan alrededor del Sol, T² = a³ cuando T está en años terrestres y a está en AU. Conocer el tamaño de una órbita permite predecir su período; conocer el período te permite encontrar la distancia."
+      },
+      {
+        "heading": "Más lejos significa un año más largo",
+        "body": "Marte orbita a aproximadamente 1,5 AU y tarda aproximadamente 1,88 años. Una órbita a 2 AU tarda unos 2,83 años. Duplicar la distancia hace que el año sea aproximadamente 2,8 veces más largo, no 2 veces más."
+      }
+    ],
+    "keyIdea": "En años terrestres y unidades astronómicas, T² = a³. Más lejos del Sol significa un año más largo.",
+    "task": {
+      "title": "Comprueba T² = a³",
+      "intro": "El laboratorio de órbitas se abre en pausa con el preajuste Tierra para que los números no cambien mientras los lees. Usa la lista de datos y el deslizador del semieje mayor para comprobar la regla de Kepler.",
+      "instructions": [
+        "Lea los valores de la Tierra: a = 1,000 AU, T = 1,00 años y compruebe 1,000 = 1,000. ¿Por qué el gobierno de la Tierra es tan simple?",
+        "Haga clic en Marte. Lee a y T, luego compara T² con a³. ¿Están de acuerdo?",
+        "Establezca el semieje mayor en 2.000 AU. ¿Qué período muestra el panel? ¿2,83² ≈ 2³?"
+      ],
+      "setupNote": "El laboratorio de órbitas se abre en pausa con el preajuste Tierra y la comprobación de T² = a³ lista."
+    },
+    "questions": [
+      {
+        "prompt": "¿A qué propiedad vincula la tercera ley de Kepler el período orbital de un planeta?",
+        "options": [
+          "El diámetro del planeta.",
+          "El tamaño de su órbita (semieje mayor).",
+          "La duración de su día.",
+          "El color de su superficie."
+        ],
+        "explanation": "La tercera ley de Kepler conecta el período orbital T con el semieje mayor a: T² = a³. La masa, el color y el giro de un planeta no aparecen en esta regla."
+      },
+      {
+        "prompt": "Un planeta orbita a = 2 AU. ¿Cuál es su período en años terrestres?",
+        "options": [
+          "1 año.",
+          "2 años.",
+          "Aproximadamente 2,83 años.",
+          "Unos 8 años."
+        ],
+        "explanation": "T² = a³ = 2³ = 8, entonces T = √8 ≈ 2,83 años. Duplicar la distancia hace que el año sea aproximadamente 2,8 veces más largo."
+      },
+      {
+        "prompt": "Un cometa tiene un semieje mayor de 4 AU. ¿Cuánto tiempo dura una órbita?",
+        "options": [
+          "2 años.",
+          "4 años.",
+          "8 años.",
+          "16 años."
+        ],
+        "explanation": "T² = a³ = 4³ = 64, entonces T = √64 = 8 años. La regla funciona tanto para los cometas que orbitan alrededor del Sol como para los planetas."
+      }
+    ],
+    "takeaway": "T² = a³: más lejos del Sol significa un año más largo. En años terrestres y AU, la regla funciona tanto para planetas como para cometas."
+  },
+  {
+    "id": "solar-system-tour",
+    "title": "Un recorrido por el Sistema Solar",
+    "subtitle": "Una estrella, ocho planetas y un orden claro con respecto al Sol.",
+    "summary": "Camina de Mercurio a Neptuno y nombra los mundos que conforman nuestro vecindario.",
+    "gradeBand": "Grados 5–8",
+    "labLabel": "Planetario",
+    "goal": "Nombra los ocho planetas en orden desde el Sol y clasifícalos en mundos rocosos y gigantes.",
+    "objectives": [
+      "Enumera los ocho planetas en orden desde el Sol.",
+      "Clasifica los planetas en mundos interiores rocosos y mundos exteriores gigantes.",
+      "Explique por qué el modelo 3D comprime tamaños y distancias."
+    ],
+    "theory": [
+      {
+        "heading": "El Sol es lo primero",
+        "body": "El Sol posee casi toda la masa del Sistema Solar. Ocho planetas lo orbitan: Mercurio, Venus, la Tierra, Marte, Júpiter, Saturno, Urano y Neptuno."
+      },
+      {
+        "heading": "Dos grupos de planetas",
+        "body": "Los primeros cuatro son pequeños mundos rocosos. Los últimos cuatro son gigantes: Júpiter y Saturno son gigantes gaseosos, mientras que Urano y Neptuno son gigantes de hielo."
+      },
+      {
+        "heading": "Un barrio esquemático",
+        "body": "El modelo 3D comprime tamaños y distancias para que cada órbita quepa en una pantalla. El pedido y los datos de la ficha son reales; la escala en pantalla no lo es."
+      }
+    ],
+    "keyIdea": "Mercurio, Venus, Tierra, Marte, Júpiter, Saturno, Urano, Neptuno. Una estrella, ocho planetas, en ese orden.",
+    "task": {
+      "title": "Recorre del Sol a Neptuno",
+      "intro": "El planetario se abre en pausa en la vista general del Sistema Solar. Usa la lista de mundos para avanzar desde el Sol hacia fuera.",
+      "instructions": [
+        "Comience con el Sol. Elija Mercurio, luego Venus, la Tierra y Marte de la lista de mundos. Observe cuán cerca están los cuatro mundos internos.",
+        "Continúa hacia afuera: Júpiter, Saturno, Urano y Neptuno. ¿Cuál está más alejado del Sol?",
+        "Volver a la descripción general. Intente decir los ocho planetas en orden de memoria, luego use la lista de mundos para comprobarlo usted mismo."
+      ],
+      "setupNote": "El planetario se abre en pausa en la vista general del Sistema Solar."
+    },
+    "questions": [
+      {
+        "prompt": "¿Qué lista coloca a los ocho planetas en el orden correcto desde el Sol?",
+        "options": [
+          "Mercurio, Venus, Tierra, Marte, Júpiter, Saturno, Urano, Neptuno.",
+          "Mercurio, Tierra, Venus, Marte, Saturno, Júpiter, Urano, Neptuno.",
+          "Venus, Mercurio, Tierra, Marte, Júpiter, Saturno, Neptuno, Urano."
+        ],
+        "explanation": "El orden del Sol es Mercurio, Venus, Tierra, Marte, Júpiter, Saturno, Urano, Neptuno. Los cuatro interiores son rocosos; los cuatro exteriores son gigantes."
+      },
+      {
+        "prompt": "¿Qué planetas son los cuatro gigantes exteriores?",
+        "options": [
+          "Mercurio, Venus, Tierra, Marte.",
+          "Júpiter, Saturno, Urano, Neptuno.",
+          "Tierra, Marte, Júpiter, Saturno."
+        ],
+        "explanation": "Los cuatro planetas exteriores son gigantes: Júpiter y Saturno son gigantes gaseosos, y Urano y Neptuno son gigantes de hielo."
+      },
+      {
+        "prompt": "¿Por qué el modelo 3D muestra los ocho planetas en una sola vista?",
+        "options": [
+          "Los planetas realmente están así de juntos.",
+          "Los tamaños y distancias se comprimen para que todo el sistema encaje en la pantalla.",
+          "Neptuno orbita más cerca del Sol que la Tierra."
+        ],
+        "explanation": "El modelo mantiene el orden real y los hechos reales, pero comprime tamaños y distancias para mayor claridad. En realidad, Neptuno está unas 30 veces más lejos del Sol que la Tierra."
+      }
+    ],
+    "takeaway": "Mercurio, Venus, Tierra, Marte, Júpiter, Saturno, Urano, Neptuno: ocho planetas, una estrella, en ese orden."
+  },
+  {
+    "id": "earth-day-year-tilt",
+    "title": "Un día, un año y una inclinación",
+    "subtitle": "El giro de la Tierra da el día y la noche, su órbita da el año y su inclinación da las estaciones.",
+    "summary": "Lea la tarjeta informativa de la Tierra y observe su movimiento para ver qué constituye un día, un año y una estación.",
+    "gradeBand": "Grados 5–8",
+    "labLabel": "Planetario",
+    "goal": "Explique la rotación desde la órbita y explique cómo la inclinación axial de 23,4° de la Tierra da forma a las estaciones.",
+    "objectives": [
+      "Explica por qué suceden el día y la noche.",
+      "Distinguir la rotación de la Tierra de su órbita alrededor del Sol.",
+      "Utilice la inclinación axial para explicar por qué los hemisferios tienen estaciones opuestas."
+    ],
+    "theory": [
+      {
+        "heading": "Un giro, un día",
+        "body": "La Tierra gira sobre su eje una vez cada 24 horas. El lado que mira al Sol está a la luz del día; el lado opuesto es de noche."
+      },
+      {
+        "heading": "Una órbita, un año",
+        "body": "La Tierra gira alrededor del Sol una vez cada aproximadamente 365,2 días, es decir, un año. La Tierra sigue girando mientras orbita, por lo que el día y el año ocurren al mismo tiempo."
+      },
+      {
+        "heading": "Una inclinación hace estaciones",
+        "body": "El eje de la Tierra está inclinado 23,4° con respecto a la vertical. A medida que la Tierra orbita, primero un hemisferio y luego el otro se inclina hacia el Sol. El hemisferio inclinado hacia el Sol recibe más luz solar directa y tiene días más largos: allí es verano."
+      }
+    ],
+    "keyIdea": "La rotación forma un día, la órbita forma un año y una inclinación de 23,4° forma las estaciones.",
+    "task": {
+      "title": "Observa la Tierra en movimiento",
+      "intro": "El planetario se abre centrado en la Tierra con el movimiento activado. Si está en pausa, pulsa Reanudar en la cabecera. Usa la Tierra en movimiento y su tarjeta de datos para relacionar giro, órbita e inclinación.",
+      "instructions": [
+        "Mira cómo gira la Tierra. Busque el período de rotación y el período orbital en la tarjeta informativa. ¿Cuál equivale a un día y cuál equivale a un año?",
+        "Busque Inclinación axial en la tarjeta informativa. ¿La Tierra está erguida o inclinada?",
+        "Imagine la Tierra en el lado opuesto de su órbita. ¿Qué hemisferio se inclinaría entonces hacia el Sol? ¿Cómo cambiaría la luz del día?"
+      ],
+      "setupNote": "El planetario se abre centrado en la Tierra con el movimiento activado."
+    },
+    "questions": [
+      {
+        "prompt": "¿Qué causa el día y la noche en la Tierra?",
+        "options": [
+          "La rotación de la Tierra sobre su eje.",
+          "La órbita de la Tierra alrededor del Sol.",
+          "La Luna pasando por delante del Sol.",
+          "Inclinación del eje de la Tierra."
+        ],
+        "explanation": "La Tierra gira aproximadamente cada 24 horas. El lado que mira al Sol está a la luz del día; el lado opuesto está en la noche."
+      },
+      {
+        "prompt": "¿Aproximadamente cuánto tiempo le toma a la Tierra completar una órbita alrededor del Sol?",
+        "options": [
+          "24 horas.",
+          "7 días.",
+          "365,2 días.",
+          "29,53 días."
+        ],
+        "explanation": "El período orbital de la Tierra es de unos 365,2 días, es decir, un año. 24 horas son una rotación, 7 días son aproximadamente una fase lunar y 29,53 días son un mes lunar."
+      },
+      {
+        "prompt": "¿Cómo afecta la inclinación axial de 23,4° de la Tierra a las estaciones?",
+        "options": [
+          "Hace que la Tierra deje de girar dos veces al año.",
+          "Hace que un hemisferio se incline hacia el Sol, dándole más luz solar directa durante parte del año.",
+          "Cambia la órbita de la Tierra en un círculo perfecto.",
+          "No tiene ningún efecto sobre la luz solar."
+        ],
+        "explanation": "Debido a que el eje de la Tierra está inclinado, los hemisferios norte y sur se turnan para inclinarse hacia el Sol. El hemisferio que se inclina hacia el Sol recibe más luz solar directa y días más largos."
+      }
+    ],
+    "takeaway": "El giro de la Tierra nos da el día y la noche, su órbita nos da el año y su inclinación de 23,4° nos da las estaciones."
+  },
+  {
+    "id": "rocky-and-giant-planets",
+    "title": "Mundos rocosos y gigantes gaseosos",
+    "subtitle": "Los cuatro planetas interiores son pequeños y rocosos; Los cuatro planetas exteriores son gigantes.",
+    "summary": "Compara diámetros de planetas y descubre dos familias de mundos muy diferentes.",
+    "gradeBand": "Grados 6–9",
+    "labLabel": "Planetario",
+    "goal": "Clasifica los ocho planetas en mundos rocosos, gigantes gaseosos y gigantes de hielo, utilizando los tamaños y la composición como evidencia.",
+    "objectives": [
+      "Nombra los cuatro planetas interiores rocosos.",
+      "Describe a Júpiter y Saturno como gigantes gaseosos.",
+      "Explica por qué a Urano y Neptuno se les llama gigantes de hielo."
+    ],
+    "theory": [
+      {
+        "heading": "Cuatro vecinos rocosos",
+        "body": "Mercurio, Venus, la Tierra y Marte son mundos pequeños y densos con superficies sólidas compuestas principalmente de roca y metal. Orbitan más cerca del Sol."
+      },
+      {
+        "heading": "Los gigantes gaseosos",
+        "body": "Júpiter y Saturno son los dos planetas más grandes. Están compuestos principalmente de hidrógeno y helio, con atmósferas profundas y sin una superficie sólida sobre la que pararse. Júpiter es aproximadamente 11 veces más ancho que la Tierra."
+      },
+      {
+        "heading": "los gigantes de hielo",
+        "body": "Urano y Neptuno son más pequeños que Júpiter y Saturno, pero aún mucho más grandes que la Tierra. Sus interiores contienen mucha agua, amoníaco y metano en formas que los astrónomos llaman “hielos”, de ahí que se les llame gigantes de hielo."
+      }
+    ],
+    "keyIdea": "Sistema Solar Interior: cuatro pequeños mundos rocosos. Sistema Solar Exterior: dos gigantes gaseosos y dos gigantes de hielo.",
+    "task": {
+      "title": "Compara los planetas",
+      "intro": "El planetario se abre en pausa en Júpiter. Usa la lista de mundos y la línea de Diámetro de cada tarjeta para comparar los planetas.",
+      "instructions": [
+        "Lea el diámetro de Júpiter. Ahora visita la Tierra y lee su diámetro. ¿Aproximadamente cuántos diámetros de la Tierra podrían caber a lo largo de Júpiter?",
+        "Visita Saturno, Urano y Neptuno. Compara los cuatro planetas gigantes: ¿cuáles dos son los más grandes y cuáles los más pequeños?",
+        "Visita Mercurio, Venus y Marte. Junto con la Tierra, ¿qué tienen en común estos cuatro mundos interiores?"
+      ],
+      "setupNote": "El planetario se abre en pausa en Júpiter."
+    },
+    "questions": [
+      {
+        "prompt": "¿Cuáles son los cuatro planetas interiores rocosos?",
+        "options": [
+          "Mercurio, Venus, Tierra, Marte.",
+          "Júpiter, Saturno, Urano, Neptuno.",
+          "Mercurio, Tierra, Júpiter, Saturno."
+        ],
+        "explanation": "Mercurio, Venus, la Tierra y Marte son los planetas interiores rocosos. Júpiter, Saturno, Urano y Neptuno son los cuatro planetas exteriores gigantes."
+      },
+      {
+        "prompt": "¿Qué afirmación describe mejor a Júpiter y Saturno?",
+        "options": [
+          "Son planetas pequeños y rocosos como la Tierra.",
+          "Son planetas gigantes compuestos principalmente de hidrógeno y helio.",
+          "Son lunas de Neptuno.",
+          "Están compuestos principalmente de agua líquida."
+        ],
+        "explanation": "Júpiter y Saturno son gigantes gaseosos. Están compuestos principalmente de hidrógeno y helio y son mucho más grandes que los planetas rocosos del interior."
+      },
+      {
+        "prompt": "¿Por qué a Urano y Neptuno se les llama gigantes de hielo?",
+        "options": [
+          "Porque sus superficies están congeladas.",
+          "Porque sus interiores contienen grandes cantidades de agua, amoníaco y metano en forma helada.",
+          "Porque orbitan más allá del cinturón de Kuiper.",
+          "Porque están compuestos principalmente de hidrógeno y helio como Júpiter."
+        ],
+        "explanation": "Urano y Neptuno contienen mucha agua, amoníaco y metano en su interior. Los astrónomos llaman a esos materiales \"hielos\", por lo que estos mundos son gigantes de hielo."
+      }
+    ],
+    "takeaway": "Los planetas interiores son pequeños mundos rocosos; Los planetas exteriores son gigantes: los gigantes gaseosos Júpiter y Saturno, y los gigantes helados Urano y Neptuno."
+  },
+  {
+    "id": "solar-system-scale",
+    "title": "¿Qué tamaño tiene el Sistema Solar?",
+    "subtitle": "Las distancias entre los planetas son enormes, mucho mayores de lo que puede mostrar cualquier modelo de aula.",
+    "summary": "Lea distancias reales en unidades astronómicas y vea por qué los modelos comprimen el espacio.",
+    "gradeBand": "Grados 6–9",
+    "labLabel": "Planetario",
+    "goal": "Utilice unidades astronómicas para comparar distancias al Sol y explique por qué el modelo 3D las comprime.",
+    "objectives": [
+      "Defina la unidad astronómica (UA) como la distancia promedio entre la Tierra y el Sol.",
+      "Compara las distancias de la Tierra, Júpiter y Neptuno al Sol.",
+      "Explique por qué el modelo esquemático comprime distancias."
+    ],
+    "theory": [
+      {
+        "heading": "Medir con la regla de la Tierra",
+        "body": "Una unidad astronómica (UA) es la distancia media entre la Tierra y el Sol: unos 149,6 millones de kilómetros. La Tierra orbita a 1 AU, Marte a aproximadamente 1,5 AU y Júpiter a aproximadamente 5,2 AU."
+      },
+      {
+        "heading": "El espacio está mayoritariamente vacío.",
+        "body": "Neptuno orbita a unas 30 UA del Sol, treinta veces más lejos que la Tierra. Los planetas gigantes se extienden a lo largo de un vasto océano de espacio y la estrella más cercana se encuentra mucho más allá de ellos."
+      },
+      {
+        "heading": "Por qué el modelo comprime el espacio",
+        "body": "La escena 3D utiliza una escala logarítmica comprimida para que Mercurio y Neptuno puedan caber en una sola vista. Mantiene el orden real y los hechos reales, pero no puede mostrar distancias reales."
+      }
+    ],
+    "keyIdea": "La Tierra está a 1 AU del Sol, Júpiter está a aproximadamente 5,2 AU y Neptuno está a aproximadamente 30 AU. El espacio real es mucho mayor que el modelo comprimido.",
+    "task": {
+      "title": "Mide el vecindario",
+      "intro": "El planetario se abre en pausa en la vista general del Sistema Solar. Visita tres mundos y lee su Distancia al Sol en la tarjeta de datos.",
+      "instructions": [
+        "Elige la Tierra. Lea su distancia al Sol. ¿A cuántas AU está la Tierra del Sol?",
+        "Elige Júpiter y lee su distancia. Entonces elige Neptuno. ¿Cuál está más lejos y aproximadamente cuántas veces?",
+        "Volver a la descripción general. ¿La escena muestra el mismo espaciamiento que las distancias reales? ¿Por qué o por qué no?"
+      ],
+      "setupNote": "El planetario se abre en pausa en la vista general del Sistema Solar."
+    },
+    "questions": [
+      {
+        "prompt": "¿Qué es una unidad astronómica (AU)?",
+        "options": [
+          "La distancia de la Tierra a la Luna.",
+          "La distancia promedio de la Tierra al Sol.",
+          "El tiempo que tarda la Tierra en orbitar alrededor del Sol.",
+          "El diámetro del Sol."
+        ],
+        "explanation": "Una unidad astronómica es la distancia promedio entre la Tierra y el Sol, aproximadamente 149,6 millones de kilómetros. Es una distancia, no un tiempo."
+      },
+      {
+        "prompt": "Neptuno orbita a unas 30 UA del Sol. ¿Cuántas veces está eso más lejos que la Tierra?",
+        "options": [
+          "3 veces.",
+          "6 veces.",
+          "30 veces.",
+          "300 veces."
+        ],
+        "explanation": "La Tierra está a 1 AU y Neptuno a aproximadamente 30 AU, por lo que Neptuno está aproximadamente 30 veces más lejos del Sol."
+      },
+      {
+        "prompt": "¿Por qué el modelo 3D coloca la órbita de Neptuno en la misma vista que la de Mercurio?",
+        "options": [
+          "Porque Neptuno está muy cerca de la Tierra.",
+          "Porque el modelo comprime distancias para que cada órbita quepa en la pantalla.",
+          "Porque el Sol no atrae a Neptuno.",
+          "Porque Neptuno no orbita alrededor del Sol."
+        ],
+        "explanation": "El modelo utiliza una escala visual comprimida para que todo el Sistema Solar quepa en una sola vista. Las tarjetas informativas mantienen las distancias reales."
+      }
+    ],
+    "takeaway": "La Tierra está a 1 UA del Sol, Júpiter a unas 5,2 AU y Neptuno a unas 30 AU. El espacio es enorme y los modelos lo comprimen para que podamos ver el sistema completo."
+  }
+]

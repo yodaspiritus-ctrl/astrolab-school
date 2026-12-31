@@ -1,0 +1,188 @@
+[
+  {
+    "id": "moon-and-eclipses",
+    "title": "Luna y eclipses",
+    "subtitle": "Fases, sombras y por qué los eclipses son raros.",
+    "lessonRange": "Lecciones 1–3",
+    "questions": [
+      {
+        "id": "moon-and-eclipses-q1",
+        "prompt": "¿Por qué la Luna muestra diferentes fases durante el mes?",
+        "options": [
+          "La sombra de la Tierra cubre una parte diferente de la Luna cada semana.",
+          "Vemos diferentes cantidades de la mitad iluminada por el Sol de la Luna mientras orbita la Tierra.",
+          "La Luna produce su propia luz, que lentamente se apaga y regresa.",
+          "Las nubes en la atmósfera terrestre bloquean parte de la Luna."
+        ],
+        "explanation": "El Sol siempre ilumina la mitad de la Luna. A medida que la Luna orbita la Tierra, vemos esa mitad iluminada por el Sol desde diferentes ángulos; la visión cambiante es lo que llamamos una fase."
+      },
+      {
+        "id": "moon-and-eclipses-q2",
+        "prompt": "En Luna nueva, ¿dónde está la Luna?",
+        "options": [
+          "Entre la Tierra y el Sol.",
+          "En el lado más alejado de la Tierra del Sol.",
+          "En ángulo recto con la línea Sol-Tierra."
+        ],
+        "explanation": "En Luna nueva la Luna se encuentra entre la Tierra y el Sol. Su mitad iluminada está alejada de nosotros, por lo que el lado que vemos es oscuro."
+      },
+      {
+        "id": "moon-and-eclipses-q3",
+        "prompt": "¿Qué es un eclipse solar anular?",
+        "options": [
+          "La sombra de la Tierra cubre la Luna.",
+          "La Luna cubre al Sol por completo.",
+          "La Luna deja un brillante anillo de luz solar a su alrededor."
+        ],
+        "explanation": "Anular significa en forma de anillo. El disco de la Luna es demasiado pequeño para cubrir completamente al Sol, por lo que queda un fino anillo de luz solar."
+      },
+      {
+        "id": "moon-and-eclipses-q4",
+        "prompt": "¿En qué fase lunar puede ocurrir un eclipse lunar?",
+        "options": [
+          "Luna nueva.",
+          "Luna llena.",
+          "Cuarto creciente.",
+          "Último trimestre."
+        ],
+        "explanation": "Un eclipse lunar ocurre en Luna llena, cuando la Tierra está entre el Sol y la Luna y la Luna puede atravesar la sombra de la Tierra."
+      },
+      {
+        "id": "moon-and-eclipses-q5",
+        "prompt": "¿Por qué no ocurre un eclipse todos los meses?",
+        "options": [
+          "El Sol orbita la Tierra una vez al mes.",
+          "La órbita de la Luna está inclinada, por lo que las lunas nueva y llena suelen pasar por encima o por debajo de la alineación exacta.",
+          "La sombra de la Tierra desaparece durante la Luna nueva.",
+          "La Luna deja de orbitar la Tierra en Luna llena."
+        ],
+        "explanation": "La órbita lunar se inclina unos 5° con respecto al plano orbital de la Tierra. Los eclipses sólo son posibles cerca de una temporada de eclipses, cuando la línea del nodo apunta cerca del Sol."
+      }
+    ]
+  },
+  {
+    "id": "orbits-and-kepler",
+    "title": "Órbitas y Kepler",
+    "subtitle": "Elipses, áreas iguales y T² = a³: comprueba cómo encajan las tres leyes.",
+    "lessonRange": "Lecciones 4–6",
+    "questions": [
+      {
+        "id": "orbits-and-kepler-q1",
+        "prompt": "¿Cuál es la forma de la órbita de un planeta alrededor del Sol?",
+        "options": [
+          "Un círculo perfecto.",
+          "Una elipse.",
+          "Un cuadrado.",
+          "Una línea recta."
+        ],
+        "explanation": "Los planetas siguen órbitas elípticas. La elipse de la Tierra está sólo ligeramente estirada; La órbita de un cometa puede ser mucho más excéntrica."
+      },
+      {
+        "id": "orbits-and-kepler-q2",
+        "prompt": "¿Dónde está el Sol en la órbita de un planeta?",
+        "options": [
+          "En el centro de la elipse.",
+          "En un foco de la elipse.",
+          "En ambos focos.",
+          "Fuera de la órbita."
+        ],
+        "explanation": "El Sol se encuentra en un foco, no en el centro. Por eso un planeta puede estar mucho más cerca en el perihelio y mucho más lejos en el afelio."
+      },
+      {
+        "id": "orbits-and-kepler-q3",
+        "prompt": "¿En qué punto se mueve más rápido un cometa?",
+        "options": [
+          "En el afelio, lo más alejado del Sol.",
+          "En el perihelio, más cercano al Sol.",
+          "Se mueve a la misma velocidad en todas partes.",
+          "En el centro de su órbita."
+        ],
+        "explanation": "El cometa se mueve más rápido en el perihelio. Cerca del Sol, barre un gran ángulo en poco tiempo para cubrir la misma área que lejos."
+      },
+      {
+        "id": "orbits-and-kepler-q4",
+        "prompt": "¿Qué dice la segunda ley de Kepler?",
+        "options": [
+          "La velocidad de un planeta es constante a lo largo de su órbita.",
+          "Una línea que une el Sol con un planeta recorre áreas iguales en tiempos iguales.",
+          "Todos los planetas orbitan a la misma distancia del Sol.",
+          "El Sol se sitúa en el centro de cada órbita."
+        ],
+        "explanation": "La segunda ley de Kepler dice que la línea que une el Sol con un planeta barre áreas iguales en intervalos de tiempo iguales. Por eso la velocidad del planeta cambia a lo largo de la órbita."
+      },
+      {
+        "id": "orbits-and-kepler-q5",
+        "prompt": "Un planeta orbita a = 2 AU. ¿Cuál es su período en años terrestres?",
+        "options": [
+          "2 años.",
+          "Aproximadamente 2,83 años.",
+          "4 años.",
+          "8 años."
+        ],
+        "explanation": "T² = a³ = 2³ = 8, entonces T = √8 ≈ 2,83 años terrestres. Ésta es la tercera ley de Kepler."
+      }
+    ]
+  },
+  {
+    "id": "solar-system",
+    "title": "El Sistema Solar",
+    "subtitle": "El orden de los planetas, el movimiento de la Tierra, los planetas gigantes y la gran escala del espacio.",
+    "lessonRange": "Lecciones 7–10",
+    "questions": [
+      {
+        "id": "solar-system-q1",
+        "prompt": "¿Qué lista da los planetas en orden desde el Sol?",
+        "options": [
+          "Mercurio, Venus, Tierra, Marte, Júpiter, Saturno, Urano, Neptuno.",
+          "Mercurio, Tierra, Venus, Marte, Saturno, Júpiter, Urano, Neptuno.",
+          "Venus, Mercurio, Tierra, Marte, Júpiter, Saturno, Neptuno, Urano."
+        ],
+        "explanation": "El orden del Sol es Mercurio, Venus, Tierra, Marte, Júpiter, Saturno, Urano y Neptuno. Los cuatro interiores son rocosos; los cuatro exteriores son gigantes."
+      },
+      {
+        "id": "solar-system-q2",
+        "prompt": "¿Qué causa el día y la noche en la Tierra?",
+        "options": [
+          "La rotación de la Tierra sobre su eje.",
+          "La órbita de la Tierra alrededor del Sol.",
+          "La Luna pasando por delante del Sol.",
+          "Inclinación del eje de la Tierra."
+        ],
+        "explanation": "La Tierra gira aproximadamente cada 24 horas. El lado que mira hacia el Sol pasa a la luz del día, mientras que el lado que mira hacia afuera se convierte en la noche."
+      },
+      {
+        "id": "solar-system-q3",
+        "prompt": "¿Qué causa las estaciones de la Tierra?",
+        "options": [
+          "Sólo la distancia cambiante de la Tierra al Sol.",
+          "La inclinación axial de la Tierra de 23,4° mientras orbita alrededor del Sol.",
+          "La sombra de la Luna cayendo sobre la Tierra.",
+          "La rotación de la Tierra una vez al día."
+        ],
+        "explanation": "El eje de la Tierra está inclinado, por lo que los hemisferios norte y sur se turnan para inclinarse hacia el Sol. El hemisferio inclinado hacia el Sol recibe luz solar más directa y días más largos."
+      },
+      {
+        "id": "solar-system-q4",
+        "prompt": "¿Cuáles dos planetas son los gigantes gaseosos?",
+        "options": [
+          "Mercurio y Venus.",
+          "Júpiter y Saturno.",
+          "Urano y Neptuno.",
+          "Tierra y Marte."
+        ],
+        "explanation": "Júpiter y Saturno son gigantes gaseosos compuestos principalmente de hidrógeno y helio. Urano y Neptuno son gigantes de hielo, con interiores ricos en agua, amoníaco y metano."
+      },
+      {
+        "id": "solar-system-q5",
+        "prompt": "Neptuno orbita a unas 30 UA del Sol. ¿Cuántas veces está eso más lejos que la Tierra?",
+        "options": [
+          "3 veces.",
+          "6 veces.",
+          "30 veces.",
+          "300 veces."
+        ],
+        "explanation": "La Tierra está a 1 AU y Neptuno a aproximadamente 30 AU, por lo que Neptuno está aproximadamente 30 veces más lejos del Sol."
+      }
+    ]
+  }
+]

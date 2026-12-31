@@ -1,0 +1,72 @@
+{
+  "sun": {
+    "name": "Güneş",
+    "eyebrow": "Yıldız · G tipi ana dizi",
+    "tagline": "Güneş Sistemini sabitleyen yıldız.",
+    "description": "Güneş, Güneş Sistemi'nin merkezinde yer alan orta yaşlı, G tipi bir anakol yıldızıdır. Yerçekimi gezegenleri yörüngede tutar ve ışığı ve ısısı, Dünya'da gördüğümüz hemen hemen her süreci yönlendirir.",
+    "highlight": "Güneş Sistemi'nin kütlesinin %99,8'inden fazlası Güneş'tedir."
+  },
+  "mercury": {
+    "name": "Merkür",
+    "eyebrow": "Gezegen · Güneş'ten İlk",
+    "tagline": "Güneş'in etrafında yarışan küçük, güneşten kavrulmuş bir dünya.",
+    "description": "Merkür en küçük gezegendir ve Güneş'e en yakın olanıdır. Kraterli yüzeyi Ay'ınkine benzer ve ısıyı tutacak neredeyse hiçbir atmosferi yoktur.",
+    "highlight": "Merkür'ün uydusu yoktur ve neredeyse hiç atmosferi yoktur."
+  },
+  "venus": {
+    "name": "Venüs",
+    "eyebrow": "Gezegen · Güneş'ten İkinci",
+    "tagline": "Dünya'nın sıcak, bulutlarla kaplı ikizi.",
+    "description": "Venüs, Dünya'ya benzer boyuttadır ancak kalın bir karbondioksit atmosferiyle sarılmıştır. Kaçak bir sera etkisi onu Güneş Sistemindeki en sıcak gezegen haline getiriyor.",
+    "highlight": "Venüs çoğu gezegenin tersi yönde döner ve günü yıldan daha uzundur."
+  },
+  "earth": {
+    "name": "Dünya",
+    "eyebrow": "Gezegen · Güneş'ten Üçüncü",
+    "tagline": "Bilinen tek yaşam evi.",
+    "description": "Dünya şu anda yaşamı desteklediği bilinen tek gezegendir. Sıvı su yüzeyinin çoğunu kaplıyor ve koruyucu atmosfer ve manyetik alan onu yaşanabilir kılmaya yardımcı oluyor.",
+    "highlight": "Dünya yüzeyinin yaklaşık %71'i sularla kaplıdır."
+  },
+  "mars": {
+    "name": "Mars",
+    "eyebrow": "Gezegen · Güneş'ten Dördüncü",
+    "tagline": "Antik su ve rüzgârın şekillendirdiği kızıl gezegen.",
+    "description": "Mars, karbondioksit açısından zengin ince bir atmosfere sahip soğuk bir çöl dünyasıdır. Yüzeyinde antik nehir vadileri, devasa volkanlar ve kutup buzulları görülüyor.",
+    "highlight": "Mars, Güneş Sistemindeki bilinen en büyük yanardağ olan Olympus Mons'a ev sahipliği yapmaktadır."
+  },
+  "jupiter": {
+    "name": "Jüpiter",
+    "eyebrow": "Gezegen · Güneş'ten Beşinci",
+    "tagline": "Güneş Sisteminin devi.",
+    "description": "Jüpiter, çoğunlukla hidrojen ve helyumdan oluşan bir gaz devi olan en büyük gezegendir. Büyük Kırmızı Nokta, Dünya'dan daha büyük dev bir fırtınadır.",
+    "highlight": "Jüpiter diğer tüm gezegenlerin toplamından daha büyüktür."
+  },
+  "saturn": {
+    "name": "Satürn",
+    "eyebrow": "Gezegen · Güneş'ten Altıncı",
+    "tagline": "Halkalı mücevher.",
+    "description": "Satürn, parlak halka sistemiyle ünlü bir gaz devidir. Halkalar çoğunlukla buz ve kayadan oluşuyor ve genişliklerine kıyasla inanılmaz derecede ince.",
+    "highlight": "Ortalama olarak Satürn sudan daha az yoğundur."
+  },
+  "uranus": {
+    "name": "Uranüs",
+    "eyebrow": "Gezegen · Güneş'ten Yedinci",
+    "tagline": "Eğik buz devi.",
+    "description": "Uranüs, ona soluk camgöbeği rengi veren metan açısından zengin bir atmosfere sahip bir buz devidir. Kendi tarafında döndüğü için mevsimleri şiddetlidir.",
+    "highlight": "Uranüs yaklaşık 98 derecelik bir eksen eğimiyle yan yatmaktadır."
+  },
+  "neptune": {
+    "name": "Neptün",
+    "eyebrow": "Gezegen · Güneş'ten sekizinci",
+    "tagline": "Uzak mavi rüzgar dünyası.",
+    "description": "Neptün, en uzak gezegen ve masmavi atmosferi olan bir buz devidir. Teleskopla görülmeden önce matematikle keşfedilen rüzgârlı bir dünyadır.",
+    "highlight": "Neptün'ün Güneş'in etrafında bir tur atması yaklaşık 164 Dünya yılını alır."
+  },
+  "moon": {
+    "name": "Ay",
+    "eyebrow": "Ay · Dünya'nın doğal uydusu",
+    "tagline": "Dünya'nın daimi yoldaşı.",
+    "description": "Ay, Dünya'nın tek büyük doğal uydusudur. Dünya tarihinin erken dönemlerinde meydana gelen devasa bir çarpışmanın ardından enkazdan oluşmuştur ve yerçekimi, Dünya'daki gelgitlerin artmasına yardımcı olur.",
+    "highlight": "Ay'ın aynı tarafı her zaman Dünya'ya dönüktür."
+  }
+}

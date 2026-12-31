@@ -6,6 +6,7 @@ import {
   type OrbitState,
 } from '../domain/orbit';
 import { realMeanAnomalyPerSecond, type TimeMode } from '../domain/time';
+import { formatCompact, formatFixed, t } from '../i18n/translate';
 import {
   CanvasBackdrop,
   drawCaption,
@@ -75,7 +76,7 @@ export class OrbitLab {
     canvas.setAttribute('role', 'img');
     canvas.setAttribute(
       'aria-label',
-      'Orbit lab diagram: a planet orbits an ellipse with the Sun at one focus. Radius and speed change around the orbit.',
+      t('orbit.aria'),
     );
     canvas.hidden = true;
     this.container.appendChild(canvas);
@@ -263,7 +264,7 @@ export class OrbitLab {
       this.drawSector(ctx, Math.PI, 'rgba(143, 227, 255, 0.11)', 'rgba(143, 227, 255, 0.3)', sunX, sunY, scale);
       drawCaption(
         ctx,
-        'Equal time sweeps equal areas (Kepler’s 2nd law)',
+        t('orbit.equalArea'),
         safe.left + 4,
         safe.top + 14,
         { fontSize: 10.5 },
@@ -418,14 +419,14 @@ export class OrbitLab {
     ctx.restore();
     drawLabelPill(
       ctx,
-      `Perihelion ${state.perihelionAu.toFixed(2)} AU`,
+      t('orbit.perihelionLabel', { value: formatFixed(state.perihelionAu, 2) }),
       perihelionX,
       sunY - 30,
       { clampLeft, clampRight, accent: '#ffc56b', fontSize: 10.5 },
     );
     drawLabelPill(
       ctx,
-      `Aphelion ${state.aphelionAu.toFixed(2)} AU`,
+      t('orbit.aphelionLabel', { value: formatFixed(state.aphelionAu, 2) }),
       aphelionX,
       sunY - 30,
       { clampLeft, clampRight, accent: '#8fe3ff', fontSize: 10.5 },
@@ -482,7 +483,7 @@ export class OrbitLab {
     ctx.lineTo(x + length, y + 4);
     ctx.stroke();
     ctx.restore();
-    drawCaption(ctx, `${chosen} AU`, x + length + 7, y, {
+    drawCaption(ctx, `${formatCompact(chosen, 2)} ${t('unit.au')}`, x + length + 7, y, {
       color: 'rgba(199, 216, 246, 0.8)',
       fontSize: 10.5,
     });

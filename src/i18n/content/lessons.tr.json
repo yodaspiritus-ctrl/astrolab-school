@@ -1,0 +1,710 @@
+[
+  {
+    "id": "moon-phases",
+    "title": "Ay neden şekil değiştiriyor?",
+    "subtitle": "Ay asla şeklini değiştirmez; biz sadece onun Güneş tarafından aydınlatılan yarısını farklı açılardan görürüz.",
+    "summary": "Aydınlık yarımla tanışın, yörüngeyi takip edin ve neden Dünya'nın gölgesinin cevap olmadığını görün.",
+    "gradeBand": "5–8. sınıflar",
+    "labLabel": "Ay laboratuvarı",
+    "goal": "Ay'ın neden her gece farklı göründüğünü ve Ay'ın neden asla şekil değiştirmediğini açıklayın.",
+    "objectives": [
+      "Ay'ın tam yarısının neden herhangi bir anda aydınlandığını açıklayın.",
+      "Ay'ın yörüngesini Dünya'dan gördüğümüz evrelere bağlayın.",
+      "Ay'ın evrelerinin neden Dünya'nın gölgesinden kaynaklanmadığını açıklayın."
+    ],
+    "theory": [
+      {
+        "heading": "Yarısı her zaman aydınlatılır",
+        "body": "Ay, kendine ait ışığı olmayan bir kaya topudur. Güneş onun yarısını aydınlatır; diğer yarısı karanlık. Bu durum Ay bize tamamen karanlık görünse bile değişmez."
+      },
+      {
+        "heading": "Yörünge görünümü değiştirir",
+        "body": "Ay ayda bir kez Dünya'nın etrafında dolaşır. Hareket ettikçe aydınlatılan yarısını farklı bir açıdan görüyoruz. Bazen aydınlatılan taraf bizden uzağa bakar; bazen ince bir dilim görüyoruz; bazen güneşin aydınlattığı yüzün tamamı."
+      },
+      {
+        "heading": "Evreler Dünya'nın gölgesi değil",
+        "body": "Parlak kısmın kavisli kenarı, Dünya'nın gölgesi değil, Güneş tarafından aydınlatılan yarıya bakışımızdır. Dünya'nın gölgesi Ay'a ancak ay tutulması sırasında, yani dolunayda ulaşır."
+      }
+    ],
+    "keyIdea": "Ay asla aydınlık yarısını kaybetmez. Ay çevremizde dolanırken Dünya'dan bunun az ya da çok kısmını görüyoruz.",
+    "task": {
+      "title": "Güneş ışığını takip et",
+      "intro": "Ay laboratuvarı İlk Dördün evresinde duraklatılmış olarak açılır. Parlak kısmın nereden geldiğini görmek için üst görünümü ve Dünya'dan görünüm ekini kullan.",
+      "instructions": [
+        "Üst görünümde Ay'ı bulun. Hangi yarısı yanıyor; yarısı Güneş'e mi yoksa diğer yarısı güneşe mi bakıyor?",
+        "Yuvarlak iç kısma bakın. Dünya'dan bakıldığında Ay'ın hangi kısmı parlaktır?",
+        "Gün kaydırıcısını Yeni Ay'a, Dolunay'a ve ardından İlk Dördün'e geri getirin. Neyin değiştiğine dikkat edin; Ay'ın aydınlık yarısı mı, yoksa bizim ona bakış açımız mı?"
+      ],
+      "setupNote": "Ay laboratuvarı İlk Dördün evresinde duraklatılmış olarak açılır."
+    },
+    "questions": [
+      {
+        "prompt": "Ay neden İlk Dördünde kısmen parlak görünüyor?",
+        "options": [
+          "Solup büyüyen kendi ışığını verir.",
+          "Ay'ın Güneş tarafından aydınlatılan yarısının bir kısmını görüyoruz.",
+          "Dünya'nın gölgesi karanlık kısmı kaplıyor."
+        ],
+        "explanation": "Güneş her an Ay'ın yarısını aydınlatır. İlk Dördün'te, Güneş tarafından aydınlatılan kısmı yandan görüyoruz, yani görünür diskin yarısı parlak."
+      },
+      {
+        "prompt": "Yeni ayda Ay nerede?",
+        "options": [
+          "Dünya ile Güneş arasındadır.",
+          "Dünya'nın Güneş'in karşısındaki tarafında.",
+          "Dünya'nın Kuzey Kutbu'nun hemen üstünde."
+        ],
+        "explanation": "Yeni ayda Ay, Dünya ile Güneş arasındadır. Aydınlık yarısı bizden uzak olduğundan bizim gördüğümüz taraf karanlıktır."
+      },
+      {
+        "prompt": "Ay'ın günlük evrelerine ne sebep olur?",
+        "options": [
+          "Dünya'nın Ay'ın üzerine düşen gölgesi.",
+          "Bulutlar Ay'ın farklı kısımlarını karartıyor.",
+          "Ay Dünya'nın etrafında dolanırken Güneş tarafından aydınlatılan yarısına ilişkin değişen görüşümüz."
+        ],
+        "explanation": "Evreler bizim bakış açımızdan gelir, bir gölgeden değil. Ay tutulması sırasında Dünya'nın gölgesi Ay'ın üzerine ancak dolunayda düşer."
+      }
+    ],
+    "takeaway": "Ay küçülmez ve büyümez. Dünya'nın etrafında dolanırken, Güneş tarafından aydınlatılan yarısına ilişkin görüşümüz değişiyor."
+  },
+  {
+    "id": "solar-eclipses",
+    "title": "Ay Güneş'i kapattığında",
+    "subtitle": "Güneş tutulması, Ay'ın gölgesinin Dünya'ya ulaşmasıdır ve yalnızca yeni ayda mümkündür.",
+    "summary": "Ay'ın gölgesini yere kadar takip edin ve güneş tutulmalarının neden nadir olduğunu görün.",
+    "gradeBand": "5–8. sınıflar",
+    "labLabel": "Tutulma laboratuvarı",
+    "goal": "Güneş tutulmasının neden sadece yeni ayda gerçekleştiğini, Ay'ın neden bazen Güneş'i tamamen kapladığını, bazen de parlak bir halka bıraktığını açıklayın.",
+    "objectives": [
+      "Güneş tutulması sırasında Güneş → Ay → Dünya düzenini belirleyin.",
+      "Ay'ın gölgesini, insanların Dünya'da gördüğü tutulmalara bağlayın.",
+      "Halkalı bir güneş tutulmasını tam veya kısmi olandan ayırın."
+    ],
+    "theory": [
+      {
+        "heading": "Doğru yerde bir gölge",
+        "body": "Yeni ayda Ay, Dünya ile Güneş'in arasından geçer. Ay'ın gölgesi Dünya'ya ulaştığında, o gölgenin içindeki insanlar güneş tutulmasını görürler."
+      },
+      {
+        "heading": "Neden her yeni ayda değil?",
+        "body": "Ay'ın yörüngesi, Dünya'nın yörünge düzlemine yaklaşık 5° eğiktir. Yeni ayların çoğu gökyüzünde Güneş'in biraz üstünden veya altından geçer, dolayısıyla gölge Dünya'yı ıskalar."
+      },
+      {
+        "heading": "Toplam, kısmi veya halka şeklinde",
+        "body": "Ay'ın uzaklığına ve tam hizalanmasına bağlı olarak Ay, Güneş'i tamamen (toplam) kaplayabilir, etrafında parlak bir halka bırakabilir (halka şeklinde) veya yalnızca bir kısmını (kısmi) kaplayabilir."
+      }
+    ],
+    "keyIdea": "Güneş tutulması Ay'ın gölgesinin Dünya'ya düşmesidir. Eğik ay yörüngesi bu hizalanmayı nadir hale getiriyor.",
+    "task": {
+      "title": "Ay'ın gölgesini bul",
+      "intro": "Tutulma laboratuvarı, düğümler hizalanmış halde Güneş modunda açılır. Güneş → Ay → Dünya çizgisini takip et, ardından düğüm çizgisini uzaklaştır ve tutulmanın kayboluşunu izle.",
+      "instructions": [
+        "Dünya ile Güneş arasında Ay'ı bulun. Gölgesi hangi yöne işaret ediyor?",
+        "Sonucu okuyun: Güneş tamamen kaplandı mı, yoksa parlak bir halka kaldı mı?",
+        "Düğüm çizgisi açısını 20°'ye taşıyın. Ay’ın gölgesi şimdi nereye gidiyor? İşiniz bittiğinde düğümü 0°'ye döndürün."
+      ],
+      "setupNote": "Tutulma laboratuvarı, düğümler hizalanmış halde Güneş modunda açılır."
+    },
+    "questions": [
+      {
+        "prompt": "Güneş tutulması sırasında Ay nerede?",
+        "options": [
+          "Dünya ile Güneş arasındadır.",
+          "Dünya'nın arkasında, gölgesinin içinde.",
+          "Mars ve Jüpiter arasında."
+        ],
+        "explanation": "Güneş tutulması, yeni ayda Ay'ın Dünya ile Güneş arasına girmesi ve gölgesinin Dünya'ya ulaşmasıyla meydana gelir."
+      },
+      {
+        "prompt": "Güneş tutulması neden her yeni ayda gerçekleşmez?",
+        "options": [
+          "Ay'ın yörüngesi eğik olduğundan gölgesi genellikle Dünya'yı ıskalar.",
+          "Güneş yalnızca bazı yeni aylarda parlar.",
+          "Yeni ayda Ay her zaman çok uzaktadır."
+        ],
+        "explanation": "Ay yörüngesi, Dünya'nın yörünge düzlemine yaklaşık 5° eğilir. Genellikle yeni ay Güneş'in üstünden veya altından geçer ve yalnızca bir düğümün yakınındaki hizalanma gölgenin Dünya'ya temas etmesine izin verir."
+      },
+      {
+        "prompt": "Halkalı güneş tutulması nedir?",
+        "options": [
+          "Ay, Güneş'i tamamen kaplıyor.",
+          "Ay, Güneş'in yalnızca dış kenarını kaplar.",
+          "Ay, çevresinde parlak bir güneş ışığı halkası bırakır.",
+          "Dünya'nın gölgesi Ay'ı kaplar."
+        ],
+        "explanation": "Annular, halka şeklinde anlamına gelir. Ay'ın diski Güneş'i tamamen kapatamayacak kadar küçük olduğunda, karanlık Ay'ın çevresinde parlak bir güneş ışığı halkası kalır."
+      }
+    ],
+    "takeaway": "Güneş tutulması, Ay'ın Dünya üzerindeki gölgesidir; yalnızca Güneş, Ay ve Dünya bir düğümün yakınında hizalandığında görülebilir."
+  },
+  {
+    "id": "lunar-eclipses",
+    "title": "Neden her dolunayda değil?",
+    "subtitle": "Ay tutulmaları, Dünya'nın Ay'daki gölgesidir; Ay yörüngesi eğik olduğundan nadirdir.",
+    "summary": "Dünya'nın gölgesi çok büyük, peki Ay neden onu neredeyse her ay kaçırıyor?",
+    "gradeBand": "5–8. sınıflar",
+    "labLabel": "Tutulma laboratuvarı",
+    "goal": "Ay tutulmasının neden dolunayda gerçekleştiğini ve tutulma mevsimlerinin neden dolunaydan daha nadir olduğunu açıklayın.",
+    "objectives": [
+      "Ay tutulması sırasında Dünya'nın Ay'ın üzerine düşen gölgesini açıklayınız.",
+      "Dolunayların çoğunun neden gölgeyi kaçırdığını açıklamak için düğüm çizgisini ve ay yörünge eğimini kullanın.",
+      "Tutulmaların neden her ay değil de mevsimlerde gerçekleştiğini açıklayın."
+    ],
+    "theory": [
+      {
+        "heading": "Dünya uzun bir gölge bırakıyor",
+        "body": "Dolunayda Dünya, Güneş ile Ay'ın arasına girer. Ay, Dünya'nın gölgesinden geçtiğinde güneş ışığı engellenir ve Ay kararır: Ay tutulması."
+      },
+      {
+        "heading": "Eğik yörünge çoğu dolunay'ın kaçırılmasına neden oluyor",
+        "body": "Ay'ın yörüngesi, Dünya'nın yörünge düzlemine yaklaşık 5° eğiktir. Çoğu ay dolunay, Dünya'nın gölgesinin içinden geçmek yerine onun hemen üstünden veya altından geçer."
+      },
+      {
+        "heading": "Tutulma mevsimleri",
+        "body": "Ay yörüngesi, düğüm çizgisi adı verilen bir çizgi boyunca Dünya'nın yörünge düzlemini keser. Yılda iki kez bu çizgi Güneş'in yakınını işaret ederek bir tutulma mevsimi başlatır: tutulmanın mümkün olduğu birkaç hafta."
+      }
+    ],
+    "keyIdea": "Ay tutulması için Ay'ın Dünya'nın gölgesinden geçmesi gerekir. Eğik ay yörüngesi ve değişen düğüm çizgisi, mevsimlerin tutulma şansını sınırlıyor.",
+    "task": {
+      "title": "Dünya'nın gölgesini hedef al",
+      "intro": "Tutulma laboratuvarı, düğümler hizalanmış halde Ay modunda açılır. Dünya'nın gölgesini bul, ardından düğüm çizgisini hareket ettir ve Ay'ın gölgeden çıkışını izle.",
+      "instructions": [
+        "Dünya'nın Güneş'ten uzaklaşan gölgesini ve onun içindeki Ay'ı bulun.",
+        "Sonucu okuyun. Ay tamamen karanlık gölgenin içinde mi yoksa yalnızca bir kısmı gölgede mi?",
+        "Düğüm çizgisi açısını 20°'ye taşıyın. Ay hala Dünya'nın gölgesinden geçiyor mu? İşiniz bittiğinde düğümü 0°'ye döndürün."
+      ],
+      "setupNote": "Tutulma laboratuvarı, düğümler hizalanmış halde Ay modunda ve 5,1°'lik Ay yörüngesi eğimiyle açılır."
+    },
+    "questions": [
+      {
+        "prompt": "Ay tutulması ayın hangi evresinde meydana gelebilir?",
+        "options": [
+          "Yeni ay.",
+          "Dolunay.",
+          "İlk çeyrek.",
+          "Son çeyrek."
+        ],
+        "explanation": "Ay tutulması, Dünya'nın Güneş ile Ay arasında olduğu ve Ay'ın Dünya'nın gölgesine girebildiği dolunayda meydana gelir."
+      },
+      {
+        "prompt": "Neden her dolunayda ay tutulması meydana gelmez?",
+        "options": [
+          "Dünya'nın gölgesi Ay'a ulevreyacak kadar küçüktür.",
+          "Ay'ın yörüngesi eğik olduğundan genellikle Dünya'nın gölgesinin üstünden veya altından geçer.",
+          "Dolunayda Ay, Dünya'nın etrafında dolanmayı bırakır."
+        ],
+        "explanation": "Ay yörüngesi yaklaşık 5° eğilir. Dolunayların çoğu Dünya'nın gölgesinin üstünden veya altından geçer. Sadece tutulma mevsimine yakın bir dolunay bunun içinden geçebilir."
+      },
+      {
+        "prompt": "Tutulma mevsimi nedir?",
+        "options": [
+          "Yılın Güneş'in Dünya'ya en yakın olduğu kısmı.",
+          "Ay'ın Dünya'ya en yakın olduğu haftalar.",
+          "Düğüm çizgisinin Güneş'e yakın olduğu bir zamanda tutulmalar mümkündür."
+        ],
+        "explanation": "Yılda iki kez düğüm çizgisi Güneş-Dünya yönüne doğru hizalanır. Bu pencereler sırasında yeni ay veya dolunay, tutulma için gereken hizalamanın yakınına düşebilir."
+      }
+    ],
+    "takeaway": "Ay tutulmaları Dünya'nın Ay üzerindeki gölgesidir. Eğik ay yörüngesi ve değişen düğüm çizgisi onları tutulma mevsimleriyle sınırlandırıyor."
+  },
+  {
+    "id": "kepler-first-law",
+    "title": "Kepler'in Birinci Yasası",
+    "subtitle": "Gezegenler ve kuyruklu yıldızlar elipsleri takip ediyor ve odak noktalarından birinde Güneş merkezin dışında yer alıyor.",
+    "summary": "Kuyruklu yıldızın elipsine doğru dairesel bir yol çizin ve Güneş'in odak noktalarından birinde saklandığını görün.",
+    "gradeBand": "7–10. sınıflar",
+    "labLabel": "Yörünge laboratuvarı",
+    "goal": "Elipsin ne olduğunu ve Güneş'in neden her gezegen yörüngesinin merkezinde değil de tek bir odağında bulunduğunu açıklayın.",
+    "objectives": [
+      "Yörüngeyi iki odaklı bir elips olarak tanımlayın.",
+      "Yörünge laboratuvar çiziminin odak noktalarından birinde Güneş'i bulun.",
+      "Bir yörüngenin ne kadar gergin olduğunu tahmin etmek için eksantrikliği kullanın."
+    ],
+    "theory": [
+      {
+        "heading": "Uzatılmış bir daire",
+        "body": "Elips, bir yönde uzanan bir dairedir. Odak adı verilen iki özel noktası vardır. Güneş, uçların ortasında değil, tek bir odak noktasında oturuyor."
+      },
+      {
+        "heading": "Eksantriklik gerginliği ölçer",
+        "body": "Eksantriklik, mükemmel bir daire için 0'dan uzun, dar bir elips için 1'e yakın değerlere kadar uzanır. Dünya'nın yörüngesi yalnızca biraz eksantriktir (0,017); kuyruklu yıldız örneğimizde 0,8 kullanılıyor."
+      },
+      {
+        "heading": "Günberi ve günöte",
+        "body": "Güneş'e en yakın nokta günberi noktasıdır; en uzak olanı aphelion'dur. Yörünge laboratuvarında Güneş, elipsin günberi ucuna, günöte ucundan gözle görülür biçimde daha yakındır."
+      }
+    ],
+    "keyIdea": "Gezegenler mükemmel daireler çizmiyor ve Güneş onların yollarının merkezinde değil. Bir elipsin odak noktalarından birinde yer alır.",
+    "task": {
+      "title": "Odağı bul",
+      "intro": "Yörünge laboratuvarı, Kuyruklu yıldız ön ayarıyla duraklatılmış olarak açılır. Güneş'in gerçekte nerede olduğunu bulmak için elipsi, Güneş'i, günberi ve günöte etiketlerini kullan.",
+      "instructions": [
+        "Kuyruklu yıldızın yörüngesindeki Güneş'i bulun. Elipsin merkezinde mi yoksa bir uca yakın mı?",
+        "Güneş'ten günberi etiketine ve günöte etiketine olan mesafeyi karşılaştırın.",
+        "Dünya'ya geçin, ardından Kuyruklu yıldız'e dönün. Hangi yörünge daha gergindir ve Güneş her birinde nerede bulunur?"
+      ],
+      "setupNote": "Yörünge laboratuvarı, Kuyruklu yıldız ön ayarıyla duraklatılmış olarak açılır."
+    },
+    "questions": [
+      {
+        "prompt": "Gezegenler ve kuyruklu yıldızlar Güneş'in etrafında nasıl bir şekil izliyor?",
+        "options": [
+          "Mükemmel daireler.",
+          "Elipsler.",
+          "Kareler.",
+          "Spiraller."
+        ],
+        "explanation": "Gezegenler ve kuyruklu yıldızlar eliptik yörüngeleri takip eder. Dünya'nın elipsi yalnızca hafifçe gerilmiştir; bir kuyruklu yıldız çok daha uzun olabilir."
+      },
+      {
+        "prompt": "Güneş bir gezegenin eliptik yörüngesinde nerededir?",
+        "options": [
+          "Elipsin merkezinde.",
+          "Elipsin bir odağında.",
+          "Her iki odakta da.",
+          "Elipsin dışında."
+        ],
+        "explanation": "Güneş merkezde değil, tek odakta oturuyor. Bu nedenle bir gezegen Güneş'e bazen çok daha yakın (günberi), bazen de çok daha uzakta (günöte) bulunur."
+      },
+      {
+        "prompt": "Eksantriklik ile ilgili hangi ifade doğrudur?",
+        "options": [
+          "Daha yüksek bir dışmerkezlilik, daha gergin bir yörünge anlamına gelir.",
+          "Eksantriklik, bir gezegenin Güneş'in etrafında dönmesi için geçen süredir.",
+          "Bir daire mümkün olan en büyük dışmerkezliğe sahiptir."
+        ],
+        "explanation": "Eksantriklik bir elipsin ne kadar uzatıldığını ölçer: 0 bir dairedir ve 1'e yakın değerler uzun, dar elipslerdir. Dünya'nın değeri sadece 0,017."
+      }
+    ],
+    "takeaway": "Yörünge, odak noktasında Güneş bulunan bir elipstir. Eksantriklik, elipsin ne kadar gergin olduğunu açıklar."
+  },
+  {
+    "id": "kepler-second-law",
+    "title": "Kepler'in İkinci Yasası",
+    "subtitle": "Bir gezegen eşit zamanlarda eşit alanları tarar; dolayısıyla Güneş'e yaklaştığında daha hızlı hareket eder.",
+    "summary": "Bir kuyruklu yıldızın Güneş'in yanından hızla geçip yörüngesinin uzak ucunda yavaşlamasını izleyin.",
+    "gradeBand": "7–10. sınıflar",
+    "labLabel": "Yörünge laboratuvarı",
+    "goal": "Yörüngede dönen bir cismin neden günberi noktasında en hızlı, günöte noktasında ise en yavaş hareket ettiğini açıklamak için eşit alanlı takozlar kullanın.",
+    "objectives": [
+      "Günberi noktasını bir yörüngenin en hızlı noktası, günöte noktasını ise en yavaş noktası olarak tanımlayın.",
+      "Günberi ve günöte yakınındaki eşit alanlı takozların şekillerini karşılaştırın.",
+      "Kanıt olarak canlı hız ve mesafe ölçümlerini kullanın."
+    ],
+    "theory": [
+      {
+        "heading": "Eşit zamanlar, eşit alanlar",
+        "body": "Güneş'ten kuyruklu yıldıza bir çizgi çektiğinizi hayal edin. Sabit bir süre içinde bu çizgi, kuyruklu yıldızın yörüngesinde olduğu her yerde aynı alanı tarar. Bu Kepler'in ikinci yasasıdır."
+      },
+      {
+        "heading": "Güneş'e yakın hızlı, uzakta yavaş",
+        "body": "Günberi yakınında kuyruklu yıldız Güneş'e yakındır, bu nedenle aynı alanı aynı anda kaplamak için daha geniş bir açıyla tarama yapması gerekir. Günöte yakınında çok uzaktadır ve dar bir açıyla hareket eder. Takozlar farkı görünür kılıyor: Güneş'in yakınında kısa ve geniş, uzakta ise uzun ve dar."
+      },
+      {
+        "heading": "Yer çekimi dengeyi belirliyor",
+        "body": "Kuyruklu yıldızı hiçbir motor hareket ettirmiyor. Güneş'in yerçekimi yolunu büker ve Güneş'e olan mesafe ile hız arasındaki denge, taranan alanı sabit tutar."
+      }
+    ],
+    "keyIdea": "Bir kuyruklu yıldız günberi noktasında en hızlı, günöte noktasında ise en yavaş hareket eder. Güneş'e yaklaştıkça aynı alanı kapsayacak şekilde daha geniş bir açıyı aynı anda tarar.",
+    "task": {
+      "title": "Takozları karşılaştır",
+      "intro": "Yörünge laboratuvarı, Kuyruklu yıldız ön ayarı ve eşit alan takozları açık olarak açılır. Kuyruklu yıldız duraklatılmışsa başlıktaki Devam et düğmesine bas, sonra bir tam tur izle ve iki uçtaki takozları karşılaştır.",
+      "instructions": [
+        "İki gölgeli takozu bulun: günberi yakınında (Güneş'e en yakın) sarı olan ve günöte yakınında (en uzak) mavi olan.",
+        "Şekillerini karşılaştırın. Hangisi kısa ve geniş? Hangisi uzun ve dar?",
+        "Kuyruklu yıldız seyahat ederken canlı Hız okumasını izleyin. En yüksek değerine nerede ulaşır - günberi yakınında mı yoksa afelion yakınında mı?"
+      ],
+      "setupNote": "Yörünge laboratuvarı, Kuyruklu yıldız ön ayarı ve eşit alan takozları açık olarak açılır."
+    },
+    "questions": [
+      {
+        "prompt": "Bir kuyruklu yıldız yörüngesinin hangi noktasında en hızlı hareket eder?",
+        "options": [
+          "Günötede, Güneş'ten en uzakta.",
+          "Günberi noktasında, Güneş'e en yakın konumda.",
+          "Elipsin tam merkezinde.",
+          "Her yerde aynı hızla hareket eder."
+        ],
+        "explanation": "Kuyruklu yıldız günberi noktasında en hızlı hareket eder. Güneş'e yakın olduğundan, kısa sürede geniş bir açıyla tarayarak uzaktakiyle aynı alanı kaplar."
+      },
+      {
+        "prompt": "Kepler'in ikinci yasası ne diyor?",
+        "options": [
+          "Bir gezegenin hızı yörüngesi boyunca sabittir.",
+          "Güneş'ten bir gezegene doğru uzanan bir çizgi eşit zamanlarda eşit alanları tarar.",
+          "Bütün gezegenler Güneş'ten aynı uzaklıkta yörüngede dönerler.",
+          "Güneş her yörüngenin merkezinde yer alır."
+        ],
+        "explanation": "Kepler'in ikinci yasası, Güneş'i bir gezegene birleştiren çizginin eşit zaman aralıklarında eşit alanlar taradığını söylüyor. Gezegenin hızının yörünge boyunca değişmesinin nedeni budur."
+      },
+      {
+        "prompt": "Günberi yakınında, sabit bir sürede süpürülen kama…",
+        "options": [
+          "kısa ve geniş.",
+          "uzun ve dar.",
+          "aphelion'dakiyle aynı şekil.",
+          "her zaman tam bir daire."
+        ],
+        "explanation": "Günberi yakınında kuyruklu yıldız Güneş'e yakındır, bu nedenle aynı alanı kaplamak için geniş bir açıyla hareket eder. Kama kısa ve geniştir ve orada daha hızlı hareket eder."
+      }
+    ],
+    "takeaway": "Güneş'e yaklaştıkça yörüngedeki cisim daha hızlı hareket eder. Eşit alan takozları bu kuralı görebileceğiniz bir şeye dönüştürür."
+  },
+  {
+    "id": "kepler-third-law",
+    "title": "Kepler'in Üçüncü Yasası",
+    "subtitle": "Kepler'in üçüncü yasası bir gezegenin yörünge periyodunu uzaklığına bağlar: T² = a³.",
+    "summary": "Gezegen yıllarını uzaklıklarıyla karşılaştırın ve Kepler'in zarif kuralını test edin.",
+    "gradeBand": "7–10. sınıflar",
+    "labLabel": "Yörünge laboratuvarı",
+    "goal": "Güneş'ten farklı uzaklıklardaki yörünge dönemlerini karşılaştırmak için Kepler'in üçüncü yasasını (T² = a³) kullanın.",
+    "objectives": [
+      "Kepler'in üçüncü yasasını kelimelerle ve sembollerle ifade edin.",
+      "Dünya, Mars ve 2 AU yörünge için T² = a³ değerini okuyun.",
+      "Mesafe arttıkça yörünge periyodunun nasıl değişeceğini tahmin edin."
+    ],
+    "theory": [
+      {
+        "heading": "Bir yörüngeyi ölçmenin iki yolu",
+        "body": "Yarı ana eksen (a), astronomik birimler (AU) cinsinden bir yörüngenin boyutunu tanımlar. Yörünge periyodu (T), Dünya yılıyla ölçülen bir tam yörünge süresidir. Dünya'nın a = 1 AU ve T = 1 yılı vardır."
+      },
+      {
+        "heading": "Kepler'in üçüncü yasası",
+        "body": "Güneş'in etrafında dönen gezegenler için, T Dünya yıllarında ve a AU'da olduğunda T² = a³. Bir yörüngenin boyutunu bilmek onun periyodunu tahmin etmenizi sağlar; periyodu bilmek mesafeyi bulmanızı sağlar."
+      },
+      {
+        "heading": "Daha uzak, daha uzun bir yıl demektir",
+        "body": "Mars'ın yörüngesi yaklaşık 1,5 AU'da döner ve yaklaşık 1,88 yıl sürer. 2 AU'daki bir yörünge yaklaşık 2,83 yıl sürer. Mesafenin iki katına çıkması, yılı 2 kat değil, yaklaşık 2,8 kat uzatır."
+      }
+    ],
+    "keyIdea": "Dünya yıllarında ve astronomik birimlerde T² = a³. Güneş'ten uzaklaşmak daha uzun bir yıl demektir.",
+    "task": {
+      "title": "T² = a³ kuralını dene",
+      "intro": "Yörünge laboratuvarı, sayılar okurken değişmesin diye Dünya ön ayarıyla duraklatılmış olarak açılır. Kepler kuralını kontrol etmek için veri listesini ve yarı ana eksen kaydırıcısını kullan.",
+      "instructions": [
+        "Dünya'nın değerlerini okuyun: a = 1.000 AU, T = 1.00 yıl ve kontrol 1.000 = 1.000. Dünya'nın kuralı neden bu kadar basit?",
+        "Mars'ı tıklayın. a ve T'yi okuyun, ardından T²'yi a³ ile karşılaştırın. Katılıyorlar mı?",
+        "Yarı ana ekseni 2.000 AU'ya ayarlayın. Panel hangi dönemi gösteriyor? 2,83² ≈ 2³ mü?"
+      ],
+      "setupNote": "Yörünge laboratuvarı, Dünya ön ayarı ve T² = a³ kontrolü hazır olarak, duraklatılmış halde açılır."
+    },
+    "questions": [
+      {
+        "prompt": "Kepler'in üçüncü yasası bir gezegenin yörünge periyodunu hangi özelliğe bağlar?",
+        "options": [
+          "Gezegenin çapı.",
+          "Yörüngesinin boyutu (yarı ana eksen).",
+          "Günün uzunluğu.",
+          "Yüzeyinin rengi."
+        ],
+        "explanation": "Kepler'in üçüncü yasası, T yörünge periyodunu yarı ana eksen a'ya bağlar: T² = a³. Bir gezegenin kütlesi, rengi ve dönüşü bu kuralda yer almaz."
+      },
+      {
+        "prompt": "Bir gezegen a = 2 AU yörüngesinde dönüyor. Dünya yıllarında periyodu nedir?",
+        "options": [
+          "1 yıl.",
+          "2 yıl.",
+          "Yaklaşık 2,83 yıl.",
+          "Yaklaşık 8 yıl."
+        ],
+        "explanation": "T² = a³ = 2³ = 8, yani T = √8 ≈ 2,83 yıl. Mesafenin iki katına çıkması, yılın yaklaşık 2,8 kat daha uzun olmasını sağlar."
+      },
+      {
+        "prompt": "Bir kuyruklu yıldızın yarı ana ekseni 4 AU'dur. Bir yörünge ne kadar sürer?",
+        "options": [
+          "2 yıl.",
+          "4 yıl.",
+          "8 yıl.",
+          "16 yıl."
+        ],
+        "explanation": "T² = a³ = 4³ = 64, yani T = √64 = 8 yıl. Kural, gezegenlerin yanı sıra Güneş'in etrafında dönen kuyruklu yıldızlar için de geçerlidir."
+      }
+    ],
+    "takeaway": "T² = a³: Güneş'ten uzak olmak, daha uzun bir yıl anlamına gelir. Dünya yıllarında ve AU'da kural hem gezegenler hem de kuyruklu yıldızlar için geçerlidir."
+  },
+  {
+    "id": "solar-system-tour",
+    "title": "Güneş Sistemi'nde bir tur",
+    "subtitle": "Bir yıldız, sekiz gezegen ve Güneş'ten gelen net bir düzen.",
+    "summary": "Merkür'den Neptün'e yürüyün ve mahallemizi oluşturan dünyaları adlandırın.",
+    "gradeBand": "5–8. sınıflar",
+    "labLabel": "Planetaryum",
+    "goal": "Sekiz gezegeni Güneş'ten başlayarak adlandırın ve onları kayalık dünyalara ve devlere göre sıralayın.",
+    "objectives": [
+      "Sekiz gezegeni Güneş'e göre sıralayın.",
+      "Gezegenleri kayalık iç dünyalara ve dev dış dünyalara ayırın.",
+      "3D modelin boyutları ve mesafeleri neden sıkıştırdığını açıklayın."
+    ],
+    "theory": [
+      {
+        "heading": "Güneş ilk sırada gelir",
+        "body": "Güneş, Güneş Sistemindeki kütlenin neredeyse tamamını barındırır. Etrafında sekiz gezegen vardır: Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs ve Neptün."
+      },
+      {
+        "heading": "İki grup gezegen",
+        "body": "İlk dördü küçük kayalık dünyalardır. Son dördü devlerdir: Jüpiter ve Satürn gaz devleridir, Uranüs ve Neptün ise buz devleridir."
+      },
+      {
+        "heading": "Şematik bir mahalle",
+        "body": "3D model, boyutları ve mesafeleri sıkıştırarak her yörüngenin tek bir ekrana sığmasını sağlar. Sipariş ve bilgi kartı verileri gerçektir; ekran ölçeği değil."
+      }
+    ],
+    "keyIdea": "Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs, Neptün. Bu sırayla bir yıldız, sekiz gezegen.",
+    "task": {
+      "title": "Güneş'ten Neptün'e ilerle",
+      "intro": "Planetaryum, Güneş Sistemi genel görünümünde duraklatılarak açılır. Güneş'ten dışa doğru ilerlemek için dünya listesini kullan.",
+      "instructions": [
+        "Güneş ile başlayın. Dünya listesinden Merkür'ü, ardından Venüs, Dünya ve Mars'ı seçin. İçteki dört dünyanın birbirine ne kadar yakın olduğuna dikkat edin.",
+        "Dışarıya doğru devam edin: Jüpiter, Satürn, Uranüs ve Neptün. Hangisi Güneş'e en uzaktır?",
+        "Genel Bakış'a dönün. Sekiz gezegeni hafızanızdan sırayla söylemeye çalışın, ardından kendinizi kontrol etmek için dünya listesini kullanın."
+      ],
+      "setupNote": "Planetaryum, Güneş Sistemi genel görünümünde duraklatılarak açılır."
+    },
+    "questions": [
+      {
+        "prompt": "Hangi liste sekiz gezegeni Güneş'e göre doğru sıraya koyuyor?",
+        "options": [
+          "Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs, Neptün.",
+          "Merkür, Dünya, Venüs, Mars, Satürn, Jüpiter, Uranüs, Neptün.",
+          "Venüs, Merkür, Dünya, Mars, Jüpiter, Satürn, Neptün, Uranüs."
+        ],
+        "explanation": "Güneş'ten gelen sıra Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs, Neptün'dür. İçteki dördü kayalıktır; dıştaki dördü devdir."
+      },
+      {
+        "prompt": "Dört dış dev hangi gezegenlerdir?",
+        "options": [
+          "Merkür, Venüs, Dünya, Mars.",
+          "Jüpiter, Satürn, Uranüs, Neptün.",
+          "Dünya, Mars, Jüpiter, Satürn."
+        ],
+        "explanation": "Dört dış gezegenin tümü devdir: Jüpiter ve Satürn gaz devleridir ve Uranüs ve Neptün buz devleridir."
+      },
+      {
+        "prompt": "3D model neden sekiz gezegenin tamamını tek bir görünümde gösteriyor?",
+        "options": [
+          "Gezegenler gerçekten birbirine bu kadar yakın.",
+          "Boyutlar ve mesafeler sıkıştırılarak tüm sistemin ekrana sığması sağlanır.",
+          "Neptün, Güneş'e Dünya'dan daha yakın yörüngede döner."
+        ],
+        "explanation": "Model gerçek düzeni ve gerçekleri korur ancak netlik sağlamak için boyutları ve mesafeleri sıkıştırır. Gerçekte Neptün, Güneş'e Dünya'dan yaklaşık 30 kat daha uzaktadır."
+      }
+    ],
+    "takeaway": "Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs, Neptün: sırasıyla sekiz gezegen, bir yıldız."
+  },
+  {
+    "id": "earth-day-year-tilt",
+    "title": "Bir gün, bir yıl ve bir eğim",
+    "subtitle": "Dünya'nın dönüşü geceyi ve gündüzü, yörüngesi yılı, eğimi ise mevsimleri verir.",
+    "summary": "Bir günü, yılı ve mevsimi neyin oluşturduğunu görmek için Dünya'nın bilgi kartını okuyun ve hareketini izleyin.",
+    "gradeBand": "5–8. sınıflar",
+    "labLabel": "Planetaryum",
+    "goal": "Yörüngeden dönmeyi anlatın ve Dünya'nın 23,4°'lik eksen eğikliğinin mevsimleri nasıl şekillendirdiğini açıklayın.",
+    "objectives": [
+      "Gece ve gündüzün neden oluştuğunu açıklayın.",
+      "Dünya'nın dönüşünü Güneş etrafındaki yörüngesinden ayırt edin.",
+      "Yarım kürelerin neden zıt mevsimlere sahip olduğunu açıklamak için eksenel eğimi kullanın."
+    ],
+    "theory": [
+      {
+        "heading": "Bir dönüş, bir gün",
+        "body": "Dünya kendi ekseni etrafında yaklaşık 24 saatte bir döner. Güneş'e bakan tarafı gündüzdür; çevrilen taraf gecedir."
+      },
+      {
+        "heading": "Bir yörünge, bir yıl",
+        "body": "Dünya, Güneş'in etrafında yaklaşık 365,2 günde, yani bir yılda bir tur atar. Dünya yörüngesinde dönerken dönmeye devam eder, dolayısıyla gün ve yıl aynı anda gerçekleşir."
+      },
+      {
+        "heading": "Bir eğim mevsimleri yaratır",
+        "body": "Dünya'nın ekseni dikeyden 23,4° eğiktir. Dünya yörüngesinde dönerken önce bir yarımküre, sonra diğeri Güneş'e doğru eğilir. Güneş'e doğru eğilen yarımküre daha fazla doğrudan güneş ışığı alır ve günler daha uzundur; orada yaz mevsimidir."
+      }
+    ],
+    "keyIdea": "Dönüş bir günü, yörünge bir yılı ve 23,4 derecelik eğim mevsimleri oluşturur.",
+    "task": {
+      "title": "Dünya'yı hareket halinde izle",
+      "intro": "Planetaryum, Dünya'ya odaklanmış ve hareket açık olarak açılır. Duraklatılmışsa başlıktaki Devam et düğmesine bas. Dönüşü, yörüngeyi ve eğimi ilişkilendirmek için hareket eden Dünya'yı ve bilgi kartını kullan.",
+      "instructions": [
+        "Dünya'nın dönüşünü izleyin. Bilgi kartında Dönme periyodunu ve Yörünge periyodunu bulun. Hangisi bir güne, hangisi bir yıla eşittir?",
+        "Bilgi kartında Eksenel eğimi bulun. Dünya dik mi duruyor yoksa eğiliyor mu?",
+        "Dünya'yı yörüngesinin karşı tarafında hayal edin. O halde hangi yarımküre Güneş'e doğru eğilir? Gün ışığı nasıl değişirdi?"
+      ],
+      "setupNote": "Planetaryum, Dünya'ya odaklanmış ve hareket açık olarak açılır."
+    },
+    "questions": [
+      {
+        "prompt": "Dünya'da gece ve gündüzün nedeni nedir?",
+        "options": [
+          "Dünya'nın kendi ekseni etrafında dönmesi.",
+          "Dünya'nın Güneş etrafındaki yörüngesi.",
+          "Ay, Güneş'in önünden geçiyor.",
+          "Dünya'nın eksen eğikliği."
+        ],
+        "explanation": "Dünya yaklaşık her 24 saatte bir döner. Güneş'e bakan tarafı gündüzdür; uzağa bakan taraf gecedir."
+      },
+      {
+        "prompt": "Dünya'nın Güneş etrafındaki bir dönüşünü tamamlaması yaklaşık ne kadar sürer?",
+        "options": [
+          "24 saat.",
+          "7 gün.",
+          "365,2 gün.",
+          "29.53 gün."
+        ],
+        "explanation": "Dünya'nın yörünge periyodu yaklaşık 365,2 gün yani bir yıldır. 24 saat bir dönüş, 7 gün yaklaşık bir Ay evresi ve 29,53 gün bir ay ayıdır."
+      },
+      {
+        "prompt": "Dünya'nın 23,4 derecelik eksen eğikliği mevsimleri nasıl etkiler?",
+        "options": [
+          "Dünya'nın yılda iki kez dönmesini durdurur.",
+          "Bir yarımkürenin Güneş'e doğru eğilmesini sağlar ve yılın bir bölümünde ona daha doğrudan güneş ışığı verir.",
+          "Dünya'nın yörüngesini mükemmel bir daireye dönüştürür.",
+          "Güneş ışığına etkisi yoktur."
+        ],
+        "explanation": "Dünya'nın ekseni eğik olduğundan, Kuzey ve Güney Yarımküreler sırayla Güneş'e doğru eğilir. Güneş'e doğru eğilen yarım küre daha fazla doğrudan güneş ışığı alır ve günler daha uzun olur."
+      }
+    ],
+    "takeaway": "Dünya'nın dönüşü bize geceyi ve gündüzü, yörüngesi yılı, 23,4°'lik eğimi ise mevsimleri verir."
+  },
+  {
+    "id": "rocky-and-giant-planets",
+    "title": "Kayalık dünyalar ve gaz devleri",
+    "subtitle": "Dört iç gezegen küçük ve kayalıktır; dört dış gezegen devdir.",
+    "summary": "Gezegen çaplarını karşılaştırın ve birbirinden çok farklı iki dünya ailesini keşfedin.",
+    "gradeBand": "6–9. sınıflar",
+    "labLabel": "Planetaryum",
+    "goal": "Kanıt olarak boyutları ve kompozisyonu kullanarak sekiz gezegeni kayalık dünyalar, gaz devleri ve buz devleri olarak sıralayın.",
+    "objectives": [
+      "Dört kayalık iç gezegeni adlandırın.",
+      "Jüpiter ve Satürn'ü gaz devleri olarak tanımlayın.",
+      "Uranüs ve Neptün'e neden buz devleri denildiğini açıklayın."
+    ],
+    "theory": [
+      {
+        "heading": "Dört kayalık komşu",
+        "body": "Merkür, Venüs, Dünya ve Mars, katı yüzeyleri çoğunlukla kaya ve metalden oluşan küçük, yoğun dünyalardır. Güneş'e en yakın yörüngede dönerler."
+      },
+      {
+        "heading": "Gaz devleri",
+        "body": "Jüpiter ve Satürn en büyük iki gezegendir. Çoğunlukla hidrojen ve helyumdan oluşuyorlar, derin atmosferleri var ve üzerinde durabilecekleri katı bir yüzey yok. Jüpiter Dünya'dan yaklaşık 11 kat daha geniştir."
+      },
+      {
+        "heading": "Buz devleri",
+        "body": "Uranüs ve Neptün, Jüpiter ve Satürn'den daha küçüktür ancak yine de Dünya'dan çok daha büyüktür. İç kısımlarında bol miktarda su, amonyak ve gökbilimcilerin \"buz\" adını verdiği formlarda metan bulunur, bu yüzden onlara buz devleri denir."
+      }
+    ],
+    "keyIdea": "İç Güneş Sistemi: dört küçük kayalık dünya. Dış Güneş Sistemi: iki gaz devi ve iki buz devi.",
+    "task": {
+      "title": "Gezegenleri karşılaştır",
+      "intro": "Planetaryum, Jüpiter'de duraklatılmış olarak açılır. Gezegenleri karşılaştırmak için dünya listesini ve her bilgi kartındaki Çap satırını kullan.",
+      "instructions": [
+        "Jüpiter'in Çapını okuyun. Şimdi Dünya'yı ziyaret edin ve Çapını okuyun. Jüpiter'e yaklaşık kaç Dünya çapı sığabilir?",
+        "Satürn, Uranüs ve Neptün'ü ziyaret edin. Dört dev gezegenin tümünü karşılaştırın: hangi ikisi en büyük, hangi ikisi en küçük?",
+        "Merkür, Venüs ve Mars'ı ziyaret edin. Dünya ile birlikte bu dört iç dünyanın ortak noktası nedir?"
+      ],
+      "setupNote": "Planetaryum, Jüpiter'de duraklatılmış olarak açılır."
+    },
+    "questions": [
+      {
+        "prompt": "Dört kayalık iç gezegen hangileridir?",
+        "options": [
+          "Merkür, Venüs, Dünya, Mars.",
+          "Jüpiter, Satürn, Uranüs, Neptün.",
+          "Merkür, Dünya, Jüpiter, Satürn."
+        ],
+        "explanation": "Merkür, Venüs, Dünya ve Mars kayalık iç gezegenlerdir. Jüpiter, Satürn, Uranüs ve Neptün dört dev dış gezegendir."
+      },
+      {
+        "prompt": "Hangi ifade Jüpiter ve Satürn'ü en iyi şekilde tanımlar?",
+        "options": [
+          "Bunlar Dünya gibi küçük, kayalık gezegenlerdir.",
+          "Çoğunlukla hidrojen ve helyumdan oluşan dev gezegenlerdir.",
+          "Bunlar Neptün'ün uydularıdır.",
+          "Çoğunlukla sıvı sudan yapılırlar."
+        ],
+        "explanation": "Jüpiter ve Satürn gaz devleridir. Çoğunlukla hidrojen ve helyumdan oluşurlar ve kayalık iç gezegenlerden çok daha büyüktürler."
+      },
+      {
+        "prompt": "Uranüs ve Neptün neden buz devleri olarak adlandırılıyor?",
+        "options": [
+          "Çünkü yüzeyleri donmuş katıdır.",
+          "Çünkü içlerinde bol miktarda su, amonyak ve buzlu formda metan bulunur.",
+          "Çünkü Kuiper Kuşağı'nın ötesinde yörüngede bulunuyorlar.",
+          "Çünkü onlar da Jüpiter gibi çoğunlukla hidrojen ve helyumdan oluşuyorlar."
+        ],
+        "explanation": "Uranüs ve Neptün'ün iç kısımlarında bol miktarda su, amonyak ve metan bulunur. Gökbilimciler bu malzemeleri \"buz\" olarak adlandırıyor, dolayısıyla bu dünyalar buz devleridir."
+      }
+    ],
+    "takeaway": "İç gezegenler küçük kayalık dünyalardır; dış gezegenler devlerdir; gaz devleri Jüpiter ve Satürn ile buz devleri Uranüs ve Neptün."
+  },
+  {
+    "id": "solar-system-scale",
+    "title": "Güneş Sistemi ne kadar büyük?",
+    "subtitle": "Gezegenler arasındaki mesafeler çok büyük; herhangi bir sınıf modelinin gösterebileceğinden çok daha büyük.",
+    "summary": "Gerçek mesafeleri astronomik birimler cinsinden okuyun ve modellerin neden alanı sıkıştırdığını görün.",
+    "gradeBand": "6–9. sınıflar",
+    "labLabel": "Planetaryum",
+    "goal": "Güneş'ten olan mesafeleri karşılaştırmak için astronomik birimleri kullanın ve 3D modelin bunları neden sıkıştırdığını açıklayın.",
+    "objectives": [
+      "Astronomik birimi (AU) ortalama Dünya-Güneş mesafesi olarak tanımlayın.",
+      "Dünya, Jüpiter ve Neptün'ün Güneş'e olan mesafelerini karşılaştırın.",
+      "Şematik modelin neden mesafeleri sıkıştırdığını açıklayın."
+    ],
+    "theory": [
+      {
+        "heading": "Dünya'nın cetveliyle ölçüm yapmak",
+        "body": "Bir astronomik birim (AU), Dünya'dan Güneş'e olan ortalama mesafedir - yaklaşık 149,6 milyon km. Dünya 1 AU'da, Mars yaklaşık 1,5 AU'da ve Jüpiter yaklaşık 5,2 AU'da yörüngede döner."
+      },
+      {
+        "heading": "Uzay çoğunlukla boş",
+        "body": "Neptün, Güneş'ten yaklaşık 30 AU uzaklıkta yörüngede döner; bu, Dünya'dan otuz kat daha uzaktadır. Dev gezegenler geniş bir uzay okyanusuna yayılmıştır ve en yakın yıldız onların çok ötesinde yer almaktadır."
+      },
+      {
+        "heading": "Model neden alanı sıkıştırıyor?",
+        "body": "3 boyutlu sahne, Merkür ve Neptün'ün tek bir görüntüye sığabilmesi için sıkıştırılmış logaritmik bir ölçek kullanıyor. Gerçek düzeni ve gerçekleri korur ama gerçek mesafeleri gösteremez."
+      }
+    ],
+    "keyIdea": "Dünya Güneş'ten 1 AU, Jüpiter yaklaşık 5,2 AU ve Neptün yaklaşık 30 AU uzaklıktadır. Gerçek alan sıkıştırılmış modelden çok daha büyüktür.",
+    "task": {
+      "title": "Çevreyi ölç",
+      "intro": "Planetaryum, Güneş Sistemi genel görünümünde duraklatılarak açılır. Üç dünyayı ziyaret et ve bilgi kartındaki Güneş'ten uzaklıklarını oku.",
+      "instructions": [
+        "Dünya'yı seçin. Güneş'e Uzaklığını Okuyun. Dünya'nın Güneş'ten uzaklığı kaç AU'dur?",
+        "Jüpiter'i seçin ve mesafesini okuyun. Daha sonra Neptün'ü seçin. Hangisi daha uzakta - ve yaklaşık kaç kat?",
+        "Genel Bakış'a dönün. Sahne gerçek mesafelerle aynı aralığı gösteriyor mu? Neden ya da neden olmasın?"
+      ],
+      "setupNote": "Planetaryum, Güneş Sistemi genel görünümünde duraklatılarak açılır."
+    },
+    "questions": [
+      {
+        "prompt": "Bir astronomik birim (AU) nedir?",
+        "options": [
+          "Dünya'dan Ay'a olan mesafe.",
+          "Dünya'dan Güneş'e olan ortalama mesafe.",
+          "Dünya'nın Güneş etrafında dönmesi için geçen süre.",
+          "Güneş'in çapı."
+        ],
+        "explanation": "Bir astronomik birim, ortalama Dünya-Güneş mesafesidir; yaklaşık 149,6 milyon km. Bu bir zaman değil, bir mesafedir."
+      },
+      {
+        "prompt": "Neptün, Güneş'ten yaklaşık 30 AU uzaklıkta yörüngede dönüyor. Bu Dünya'dan kaç kat daha uzak?",
+        "options": [
+          "3 kez.",
+          "6 kez.",
+          "30 kez.",
+          "300 kez."
+        ],
+        "explanation": "Dünya 1 AU'da ve Neptün yaklaşık 30 AU'dadır, dolayısıyla Neptün Güneş'ten yaklaşık 30 kat daha uzaktadır."
+      },
+      {
+        "prompt": "3 boyutlu model neden Neptün'ün yörüngesini Merkür'ünkiyle aynı görüş alanına yerleştiriyor?",
+        "options": [
+          "Çünkü Neptün Dünya'ya gerçekten çok yakın.",
+          "Çünkü model mesafeleri sıkıştırarak her yörüngenin ekrana sığmasını sağlıyor.",
+          "Çünkü Güneş Neptün'ü çekmiyor.",
+          "Çünkü Neptün Güneş'in etrafında dönmüyor."
+        ],
+        "explanation": "Model sıkıştırılmış bir görsel ölçek kullanıyor, böylece tüm Güneş Sistemi tek bir görünüme sığıyor. Bilgi kartları gerçek mesafeleri korur."
+      }
+    ],
+    "takeaway": "Dünya Güneş'ten 1 AU, Jüpiter yaklaşık 5,2 AU ve Neptün yaklaşık 30 AU uzaklıktadır. Alan muazzamdır ve modeller onu sıkıştırarak tüm sistemi görebilmemizi sağlar."
+  }
+]

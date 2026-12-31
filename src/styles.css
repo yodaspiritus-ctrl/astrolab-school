@@ -207,6 +207,44 @@ a:focus-visible {
   backdrop-filter: blur(18px) saturate(140%);
 }
 
+.language-select {
+  min-height: 38px;
+  padding: 0.48rem 1.25rem 0.48rem 0.72rem;
+  border: 1px solid rgba(173, 199, 255, 0.24);
+  border-radius: 999px;
+  color: #f6f8ff;
+  background:
+    linear-gradient(160deg, rgba(34, 50, 92, 0.58), rgba(10, 16, 34, 0.46));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 10px 24px rgba(0, 0, 0, 0.2);
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  pointer-events: auto;
+  color-scheme: dark;
+  backdrop-filter: blur(18px) saturate(150%);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.language-select:hover {
+  border-color: rgba(143, 227, 255, 0.55);
+}
+
+.language-select:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.language-select option {
+  color: #f6f8ff;
+  background: #0b1226;
+}
+
 .ghost-button {
   display: inline-flex;
   align-items: center;
@@ -862,6 +900,12 @@ a:focus-visible {
     font-size: 0.68rem;
   }
 
+  .language-select {
+    min-height: 34px;
+    padding: 0.38rem 1.05rem 0.38rem 0.58rem;
+    font-size: 0.64rem;
+  }
+
   .scene-atmosphere {
     background:
       radial-gradient(ellipse at 50% 40%, transparent 25%, rgba(2, 4, 12, 0.38) 100%),
@@ -1017,6 +1061,12 @@ a:focus-visible {
   .ghost-button {
     padding: 0.44rem 0.58rem;
     font-size: 0.63rem;
+  }
+
+  .language-select {
+    min-height: 32px;
+    padding: 0.34rem 0.95rem 0.34rem 0.52rem;
+    font-size: 0.6rem;
   }
 }
 
@@ -3235,5 +3285,16 @@ a:focus-visible {
   .quiz-review-item {
     gap: 8px;
     padding: 11px 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  #toggle-motion {
+    gap: 0;
+    padding-inline: 0.5rem;
+  }
+
+  #motion-label {
+    display: none;
   }
 }

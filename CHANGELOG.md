@@ -6,6 +6,31 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-31
+
+### Added
+
+- **Four language versions.** The interface, lab panels and canvas captions,
+  fact cards, all ten mini-lessons, and all three unit quizzes are available
+  in **English, Spanish, Russian, and Turkish**.
+- A compact **EN / ES / RU / TR** selector in the header. The choice is saved
+  under `astrolab-school.locale.v1`, and a language can be shared with
+  `?lang=es`, `?lang=ru`, or `?lang=tr`. A first visit with no saved choice
+  follows the browser language when it is one of the four.
+- Spanish, Russian, and Turkish translations for the lesson and quiz content
+  live as overlays in `src/i18n/content/`, so lesson IDs, answer keys, lab
+  setups, and progress records stay language-independent.
+
+### Changed
+
+- Static markup in `index.html` is localized at startup through reverse
+  lookup of the English shell, keeping one readable copy of the markup.
+- Fact cards and live science read-outs use the selected locale’s number
+  formatting, while progress keys remain shared across languages.
+- Switching languages reloads once so every generated label, canvas caption,
+  and dictionary is rebuilt cleanly; the open lab or lesson stays in the URL
+  hash.
+
 ## [0.4.1] — 2026-12-31
 
 ### Added

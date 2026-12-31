@@ -5,10 +5,12 @@ planetarium, Orbit lab, Moon phases, and Eclipses labs are on `main`; the v0.2
 visual scope is complete (release 0.3.0). The v0.3 learning scope is also
 complete (release 0.4.0): all ten mini-lessons and three unit quizzes are on
 `main`; release 0.4.1 adds a richer procedural sky with varied stellar glows
-and rare distant meteors. The application has not yet been publicly deployed.
-Timelines are planning estimates, not commitments. Progress is tracked through
-issues and milestones in this repository. See
-[CHANGELOG.md](../CHANGELOG.md) for what is currently implemented.
+and rare distant meteors. Release 0.5.0 adds full English, Spanish, Russian, and
+Turkish versions of the interface and learning content. The application has
+not yet been publicly deployed. Timelines are planning estimates, not
+commitments. Progress is tracked through issues and milestones in this
+repository. See [CHANGELOG.md](../CHANGELOG.md) for what is currently
+implemented.
 
 ## Release milestones
 
@@ -33,8 +35,8 @@ issues and milestones in this repository. See
 1. Grow the library to 30+ lessons and 10+ quizzes.
 2. Add ready-to-teach 45-minute lesson plans.
 3. Add locally stored progress and badges without collecting personal data.
-4. Localize the project into at least two languages, including Russian and
-   English.
+4. Expand the current English, Spanish, Russian, and Turkish versions with
+   more languages and community translation workflows.
 5. Build a sustainable support model through grants, partnerships, and
    community participation.
 

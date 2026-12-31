@@ -1,4 +1,6 @@
 import { AU_KM, type CelestialBody } from '../data/bodies';
+import { getLocale, type Locale } from '../i18n/locale';
+import { formatCompact, formatFixed, translate } from '../i18n/translate';
 import { EARTH_YEAR_DAYS } from './motion';
 
 export interface Fact {
@@ -6,93 +8,81 @@ export interface Fact {
   value: string;
 }
 
-function compactNumber(value: number, maximumFractionDigits: number): string {
-  return new Intl.NumberFormat('en-US', {
-    maximumFractionDigits,
-  }).format(value);
-}
-
-function fixedNumber(value: number, digits: number): string {
-  return new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(value);
-}
-
-function formatDistance(body: CelestialBody): Fact | null {
+function formatDistance(body: CelestialBody, locale: Locale): Fact | null {
   if (!body.distance) return null;
 
   if (body.distance.reference === 'earth') {
     return {
-      label: 'Distance from Earth',
-      value: `${compactNumber(body.distance.km, 0)} km`,
+      label: translate(locale, 'fact.distanceEarth'),
+      value: `${formatCompact(body.distance.km, 0, locale)} ${translate(locale, 'unit.km')}`,
     };
   }
 
   const km = body.distance.km;
   const au = km / AU_KM;
-  const auText = au.toFixed(au >= 10 ? 1 : 2);
+  const auText = formatFixed(au, au >= 10 ? 1 : 2, locale);
   const kmText =
     km >= 1_000_000_000
-      ? `${fixedNumber(km / 1_000_000_000, 2)} billion km`
-      : `${fixedNumber(km / 1_000_000, 1)} million km`;
+      ? `${formatFixed(km / 1_000_000_000, 2, locale)} ${translate(locale, 'unit.billionKm')}`
+      : `${formatFixed(km / 1_000_000, 1, locale)} ${translate(locale, 'unit.millionKm')}`;
 
   return {
-    label: 'Distance from Sun',
-    value: `${kmText} (${auText} AU)`,
+    label: translate(locale, 'fact.distanceSun'),
+    value: `${kmText} (${auText} ${translate(locale, 'unit.au')})`,
   };
 }
 
-function formatOrbitalPeriod(body: CelestialBody): Fact | null {
+function formatOrbitalPeriod(body: CelestialBody, locale: Locale): Fact | null {
   if (body.orbitalPeriodDays === null) return null;
   const days = body.orbitalPeriodDays;
-  const dayText = compactNumber(days, 2);
+  const dayText = formatCompact(days, 2, locale);
+  const daysUnit = translate(locale, 'unit.days');
   if (days >= 365) {
     const years = days / EARTH_YEAR_DAYS;
     const roundedYears = Number(years.toFixed(2));
-    const unit = roundedYears === 1 ? 'year' : 'years';
+    const unit = translate(locale, roundedYears === 1 ? 'unit.year' : 'unit.years');
     return {
-      label: 'Orbital period',
-      value: `${dayText} days (${years.toFixed(2)} ${unit})`,
+      label: translate(locale, 'fact.orbitalPeriod'),
+      value: `${dayText} ${daysUnit} (${formatFixed(years, 2, locale)} ${unit})`,
     };
   }
-  return { label: 'Orbital period', value: `${dayText} days` };
+  return { label: translate(locale, 'fact.orbitalPeriod'), value: `${dayText} ${daysUnit}` };
 }
 
-function formatRotation(body: CelestialBody): Fact | null {
+function formatRotation(body: CelestialBody, locale: Locale): Fact | null {
   if (body.rotationPeriodHours === null) return null;
   const retrograde = body.rotationPeriodHours < 0;
   const hours = Math.abs(body.rotationPeriodHours);
   let value: string;
   if (hours >= 72) {
-    value = `${(hours / 24).toFixed(1)} days`;
+    value = `${formatFixed(hours / 24, 1, locale)} ${translate(locale, 'unit.days')}`;
   } else {
-    value = `${hours.toFixed(1)} hours`;
+    value = `${formatFixed(hours, 1, locale)} ${translate(locale, 'unit.hours')}`;
   }
-  if (retrograde) value += ', retrograde';
-  return { label: 'Rotation period', value };
+  if (retrograde) value += `, ${translate(locale, 'unit.retrograde')}`;
+  return { label: translate(locale, 'fact.rotationPeriod'), value };
 }
 
-function formatTilt(body: CelestialBody): Fact | null {
+function formatTilt(body: CelestialBody, locale: Locale): Fact | null {
   if (body.axialTiltDeg === null) return null;
   const decimals = Math.abs(body.axialTiltDeg) < 1 ? 2 : 1;
   return {
-    label: 'Axial tilt',
-    value: `${body.axialTiltDeg.toFixed(decimals)}°`,
+    label: translate(locale, 'fact.axialTilt'),
+    value: `${formatFixed(body.axialTiltDeg, decimals, locale)}°`,
   };
 }
 
 /** Build the short fact list displayed in the body information card. */
-export function getFacts(body: CelestialBody): Fact[] {
+export function getFacts(body: CelestialBody, locale: Locale = getLocale()): Fact[] {
   const candidates: Array<Fact | null> = [
     {
-      label: 'Diameter',
-      value: `${compactNumber(body.diameterKm, 0)} km`,
+      label: translate(locale, 'fact.diameter'),
+      value: `${formatCompact(body.diameterKm, 0, locale)} ${translate(locale, 'unit.km')}`,
     },
-    formatDistance(body),
-    formatOrbitalPeriod(body),
-    formatRotation(body),
-    formatTilt(body),
+    formatDistance(body, locale),
+    formatOrbitalPeriod(body, locale),
+    formatRotation(body, locale),
+    formatTilt(body, locale),
   ];
   return candidates.filter((fact): fact is Fact => fact !== null);
 }

@@ -13,6 +13,8 @@ import {
   realSpinAngularSpeed,
   type TimeMode,
 } from '../domain/time';
+import { getLocalizedBodyName } from '../i18n/content';
+import { t } from '../i18n/translate';
 import { createStarField, type StarField } from './starfield';
 import { createSunGlow } from './sunGlow';
 
@@ -214,7 +216,7 @@ export class Planetarium {
     this.renderer.domElement.setAttribute('role', 'img');
     this.renderer.domElement.setAttribute(
       'aria-label',
-      'Interactive 3D model of the Solar System. Drag or use arrow keys to orbit the camera, scroll or use plus and minus to zoom, and use the world list to focus on a celestial body.',
+      t('planetarium.aria'),
     );
     this.renderer.domElement.tabIndex = 0;
     this.renderer.domElement.setAttribute(
@@ -430,7 +432,7 @@ export class Planetarium {
 
     const labelElement = document.createElement('span');
     labelElement.className = 'world-label';
-    labelElement.textContent = body.name;
+    labelElement.textContent = getLocalizedBodyName(body.id);
     labelElement.style.setProperty('--world-accent', body.accent);
     const label = new CSS2DObject(labelElement);
     label.position.set(0, extentRadius + 0.28, 0);

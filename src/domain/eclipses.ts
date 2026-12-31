@@ -1,3 +1,6 @@
+import { getLocale, type Locale } from '../i18n/locale';
+import { translate } from '../i18n/translate';
+
 /**
  * Geometry for the eclipse lab. Radii and distances are real physical values
  * in km. The lunar orbit is inclined by about 5.15° to Earth's orbital plane
@@ -86,6 +89,7 @@ export function angularRadiusRad(radiusKm: number, distanceKm: number): number {
 export function eclipseGeometry(
   nodePhaseRad: number,
   inclinationDeg = MOON_ORBIT_INCLINATION_DEG,
+  locale: Locale = getLocale(),
 ): EclipseGeometry {
   if (!Number.isFinite(nodePhaseRad)) {
     throw new RangeError('Node phase must be a finite angle');
@@ -140,7 +144,10 @@ export function eclipseGeometry(
     sunAngularRadiusRad,
     moonAngularRadiusRad,
     umbraAngularRadiusRad,
-    nodePhaseLabel: nodeAligned ? 'Nodes aligned with the Sun' : 'Nodes far from the Sun',
+    nodePhaseLabel: translate(
+      locale,
+      nodeAligned ? 'eclipse.nodePhaseAligned' : 'eclipse.nodePhaseFar',
+    ),
   };
 }
 
@@ -163,11 +170,12 @@ export function solarEclipseAt(
   nodePhaseRad: number,
   inclinationDeg = MOON_ORBIT_INCLINATION_DEG,
   moonDistanceKm = EARTH_MOON_DISTANCE_KM,
+  locale: Locale = getLocale(),
 ): SolarEclipse {
   if (!Number.isFinite(moonDistanceKm) || moonDistanceKm <= MOON_RADIUS_KM) {
     throw new RangeError('Moon distance must exceed the Moon radius');
   }
-  const geometry = eclipseGeometry(nodePhaseRad, inclinationDeg);
+  const geometry = eclipseGeometry(nodePhaseRad, inclinationDeg, locale);
   const separation = geometry.angularSeparationRad;
   const sumRadii = geometry.sunAngularRadiusRad + geometry.moonAngularRadiusRad;
   const moonRad = angularRadiusRad(MOON_RADIUS_KM, moonDistanceKm);
@@ -177,8 +185,7 @@ export function solarEclipseAt(
     return {
       kind: 'none',
       coverageFraction: 0,
-      description:
-        'No eclipse: at new moon the Moon passes above or below the Sun’s disc.',
+      description: translate(locale, 'eclipse.desc.solar.none'),
     };
   }
 
@@ -194,22 +201,22 @@ export function solarEclipseAt(
       return {
         kind: 'total',
         coverageFraction: 1,
-        description:
-          'Total eclipse: the Moon is close enough to cover the entire Sun’s disc.',
+        description: translate(locale, 'eclipse.desc.solar.total'),
       };
     }
     return {
       kind: 'annular',
       coverageFraction,
-      description:
-        'Annular eclipse: the Moon is farther away and too small to cover the whole Sun, leaving a ring of light.',
+      description: translate(locale, 'eclipse.desc.solar.annular'),
     };
   }
 
   return {
     kind: 'partial',
     coverageFraction,
-    description: `Partial eclipse: the Moon covers ${Math.round(coverageFraction * 100)}% of the Sun’s disc.`,
+    description: translate(locale, 'eclipse.desc.solar.partial', {
+      percent: Math.round(coverageFraction * 100),
+    }),
   };
 }
 
@@ -240,8 +247,9 @@ export function overlapArea(r1: number, r2: number, d: number): number {
 export function lunarEclipseAt(
   nodePhaseRad: number,
   inclinationDeg = MOON_ORBIT_INCLINATION_DEG,
+  locale: Locale = getLocale(),
 ): LunarEclipse {
-  const geometry = eclipseGeometry(nodePhaseRad, inclinationDeg);
+  const geometry = eclipseGeometry(nodePhaseRad, inclinationDeg, locale);
   const separation = geometry.angularSeparationRad;
   const umbra = geometry.umbraAngularRadiusRad;
   const moon = geometry.moonAngularRadiusRad;
@@ -252,8 +260,7 @@ export function lunarEclipseAt(
     return {
       kind: 'none',
       umbraCoverageFraction: 0,
-      description:
-        'No lunar eclipse: at full moon the Moon passes above or below Earth’s shadow.',
+      description: translate(locale, 'eclipse.desc.lunar.none'),
     };
   }
 
@@ -263,13 +270,15 @@ export function lunarEclipseAt(
     return {
       kind: 'total',
       umbraCoverageFraction: Math.min(1, covered),
-      description: 'Total lunar eclipse: the entire Moon enters Earth’s umbra and turns red.',
+      description: translate(locale, 'eclipse.desc.lunar.total'),
     };
   }
   return {
     kind: 'partial',
     umbraCoverageFraction: Math.min(1, covered),
-    description: `Partial lunar eclipse: Earth’s umbra covers ${Math.round(covered * 100)}% of the Moon.`,
+    description: translate(locale, 'eclipse.desc.lunar.partial', {
+      percent: Math.round(covered * 100),
+    }),
   };
 }
 

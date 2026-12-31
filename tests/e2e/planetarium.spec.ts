@@ -944,6 +944,104 @@ test.describe('AstroLab School unit quizzes', () => {
   });
 });
 
+test.describe('AstroLab School languages', () => {
+  test('switches among English, Spanish, Russian, and Turkish', async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    const translations = [
+      {
+        locale: 'es',
+        selectLabel: 'Planetario',
+        hub: 'Astronomía, una idea a la vez',
+        lesson: '¿Por qué la Luna cambia de forma?',
+        quiz: 'Luna y eclipses',
+        overview: 'El Sistema Solar',
+        starFact: 'Estrella',
+        goalStep: 'Objetivo',
+      },
+      {
+        locale: 'ru',
+        selectLabel: 'Планетарий',
+        hub: 'Астрономия, одна идея за раз',
+        lesson: 'Почему Луна меняет форму?',
+        quiz: 'Луна и затмения',
+        overview: 'Солнечная система',
+        starFact: 'Звезда',
+        goalStep: 'Цель',
+      },
+      {
+        locale: 'tr',
+        selectLabel: 'Planetaryum',
+        hub: 'Astronomi, her seferinde bir fikir',
+        lesson: 'Ay neden şekil değiştiriyor?',
+        quiz: 'Ay ve tutulmalar',
+        overview: 'Güneş Sistemi',
+        starFact: 'Yıldız',
+        goalStep: 'Hedef',
+      },
+    ] as const;
+
+    for (const item of translations) {
+      await page.goto(`/?lang=${item.locale}#lessons`);
+      await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+      await expect(page.locator('html')).toHaveAttribute('lang', item.locale);
+      await expect(page.locator('#language-select')).toHaveValue(item.locale);
+      await expect(page.locator('#lesson-hub-title')).toHaveText(item.hub);
+      await expect(page.locator('[data-lesson-id="moon-phases"]')).toContainText(
+        item.lesson,
+      );
+      await expect(page.locator('[data-quiz-id="moon-and-eclipses"]')).toContainText(
+        item.quiz,
+      );
+
+      // A quiz and a lesson keep their ids and answer structure in translation.
+      await page.locator('[data-quiz-id="moon-and-eclipses"]').click();
+      await expect(page.locator('#quiz-title')).toHaveText(item.quiz);
+      await expect(page.locator('.quiz-question')).toHaveCount(5);
+      await page.locator('.lesson-back').click();
+      await expect(page.locator('.quiz-list')).toBeVisible();
+
+      await page.locator('[data-lesson-id="moon-phases"]').click();
+      await expect(page.locator('#lesson-title')).toHaveText(item.lesson);
+      await expect(page.locator('.lesson-step').first()).toContainText(item.goalStep);
+
+      // The planetarium, fact card, and mode labels use the same language.
+      await page.locator('button[data-mode="planetarium"]').click();
+      await expect
+        .poll(() => page.evaluate(() => window.__astrolab?.getState().sceneReady))
+        .toBe(true);
+      await expect(page.locator('#info-title')).toHaveText(item.overview);
+      await expect(page.locator('#info-facts')).toContainText(item.starFact);
+      await expect(page.locator('button[data-mode="planetarium"]')).toHaveAttribute(
+        'aria-label',
+        item.selectLabel,
+      );
+    }
+
+    // The selector changes the language, updates the URL, and remembers it.
+    await page.goto('/?lang=en#lessons');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await page.locator('#language-select').selectOption('es');
+    await page.waitForURL(/\?lang=es/);
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.locator('#lesson-hub-title')).toHaveText(
+      'Astronomía, una idea a la vez',
+    );
+    await page.reload();
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(page.locator('#language-select')).toHaveValue('es');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('AstroLab School solar and lunar eclipses', () => {
   test('explores eclipses, the eclipse season, and why they do not happen every month', async ({
     page,

@@ -28,18 +28,23 @@ import {
   scoreQuiz,
   serializeQuizProgress,
 } from '../domain/quizzes';
+import { t } from '../i18n/translate';
 
 export const LESSON_STORAGE_KEY = 'astrolab-school.lesson-progress.v1';
 export const QUIZ_STORAGE_KEY = 'astrolab-school.quiz-progress.v1';
 
-const LESSON_STEPS: readonly { readonly id: LessonStepId; readonly label: string }[] = [
-  { id: 'goal', label: 'Goal' },
-  { id: 'theory', label: 'Idea' },
-  { id: 'try', label: 'Try it' },
-  { id: 'check', label: 'Check' },
+const LESSON_STEPS: readonly { readonly id: LessonStepId }[] = [
+  { id: 'goal' },
+  { id: 'theory' },
+  { id: 'try' },
+  { id: 'check' },
 ];
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+function lessonStepLabel(id: LessonStepId): string {
+  return t(`lesson.step.${id}`);
+}
 
 export interface LessonsViewOptions {
   /** Switch the app to the lesson's lab and apply its task setup. */
@@ -258,22 +263,28 @@ export class LessonsView {
     const sortedLessons = [...this.lessons].sort((a, b) => a.number - b.number);
     const moreLessons =
       total < PLANNED_LESSON_COUNT
-        ? `More lessons are on the way: ${total} of ${PLANNED_LESSON_COUNT} ready. `
+        ? t('lesson.hub.moreLessons', {
+            total,
+            planned: PLANNED_LESSON_COUNT,
+          })
         : '';
     const cards = sortedLessons
       .map((lesson) => {
         const solved = solvedQuestionCount(lesson, this.progress);
         const complete = isLessonComplete(lesson, this.progress);
         const status = complete
-          ? 'Completed'
+          ? t('lesson.card.statusCompleted')
           : solved > 0
-            ? `In progress · ${solved} of ${lesson.questions.length} checks`
-            : 'New lesson';
+            ? t('lesson.card.statusProgress', {
+                solved,
+                total: lesson.questions.length,
+              })
+            : t('lesson.card.statusNew');
         const action = complete
-          ? 'Review lesson'
+          ? t('lesson.card.actionReview')
           : solved > 0
-            ? 'Continue lesson'
-            : 'Start lesson';
+            ? t('lesson.card.actionContinue')
+            : t('lesson.card.actionStart');
         return `
           <li class="lesson-card${complete ? ' is-complete' : ''}">
             <button
@@ -281,11 +292,11 @@ export class LessonsView {
               type="button"
               data-action="open-lesson"
               data-lesson-id="${escapeHtml(lesson.id)}"
-              aria-label="Lesson ${lesson.number}: ${escapeHtml(lesson.title)} — ${escapeHtml(status)}"
+              aria-label="${escapeHtml(t('lesson.card.aria', { number: lesson.number, title: lesson.title, status }))}"
             >
               <span class="lesson-card-number" aria-hidden="true">${padNumber(lesson.number)}</span>
               <span class="lesson-card-main">
-                <span class="lesson-card-kicker">${escapeHtml(lesson.labLabel)} · ${lesson.minutes} min · ${escapeHtml(lesson.gradeBand)}</span>
+                <span class="lesson-card-kicker">${escapeHtml(t('lesson.card.kicker', { lab: lesson.labLabel, minutes: lesson.minutes, gradeBand: lesson.gradeBand }))}</span>
                 <span class="lesson-card-title">${escapeHtml(lesson.title)}</span>
                 <span class="lesson-card-summary">${escapeHtml(lesson.summary)}</span>
                 <span class="lesson-card-footer">
@@ -307,11 +318,11 @@ export class LessonsView {
         const attempted = attempts > 0;
         const perfect = attempted && best === quiz.questions.length;
         const status = !attempted
-          ? 'Not tried yet'
+          ? t('quiz.statusNotTried')
           : perfect
-            ? `Best: ${best} of ${quiz.questions.length} — perfect`
-            : `Best: ${best} of ${quiz.questions.length}`;
-        const action = attempted ? 'Review quiz' : 'Start quiz';
+            ? t('quiz.statusBestPerfect', { best: best ?? 0, total: quiz.questions.length })
+            : t('quiz.statusBest', { best: best ?? 0, total: quiz.questions.length });
+        const action = attempted ? t('quiz.review') : t('quiz.start');
         return `
           <li class="quiz-card${attempted ? ' is-attempted' : ''}${perfect ? ' is-complete' : ''}">
             <button
@@ -319,9 +330,9 @@ export class LessonsView {
               type="button"
               data-action="open-quiz"
               data-quiz-id="${escapeHtml(quiz.id)}"
-              aria-label="Quiz ${quiz.number}: ${escapeHtml(quiz.title)} — ${escapeHtml(status)}"
+              aria-label="${escapeHtml(t('quiz.cardAria', { number: quiz.number, title: quiz.title, status }))}"
             >
-              <span class="quiz-card-kicker">Quiz ${padNumber(quiz.number)} · ${escapeHtml(quiz.lessonRange)} · ${quiz.questions.length} questions</span>
+              <span class="quiz-card-kicker">${escapeHtml(t('quiz.cardKicker', { number: padNumber(quiz.number), range: quiz.lessonRange, count: quiz.questions.length }))}</span>
               <span class="quiz-card-title">${escapeHtml(quiz.title)}</span>
               <span class="quiz-card-summary">${escapeHtml(quiz.subtitle)}</span>
               <span class="quiz-card-footer">
@@ -337,7 +348,7 @@ export class LessonsView {
       (item, index) => `
         <li class="lesson-flow-step">
           <span class="lesson-flow-number" aria-hidden="true">${index + 1}</span>
-          <span>${item.label}</span>
+          <span>${lessonStepLabel(item.id)}</span>
         </li>`,
     ).join('');
 
@@ -345,30 +356,30 @@ export class LessonsView {
       <div class="lesson-shell">
         <header class="lesson-hero">
           <div class="lesson-hero-copy">
-            <p class="lesson-eyebrow">Learning hub</p>
-            <h2 id="lesson-hub-title" class="lesson-heading" tabindex="-1">Astronomy, one idea at a time</h2>
-            <p class="lesson-lede">Short guided lessons you can finish in a few minutes — then check what stuck with a unit quiz. Read the idea, try it in a lab, and test yourself without pressure.</p>
+            <p class="lesson-eyebrow">${t('lesson.hub.eyebrow')}</p>
+            <h2 id="lesson-hub-title" class="lesson-heading" tabindex="-1">${t('lesson.hub.title')}</h2>
+            <p class="lesson-lede">${t('lesson.hub.lede')}</p>
           </div>
-          <div class="lesson-progress-card" role="group" aria-label="Lesson progress">
-            <span class="lesson-progress-label">Lesson progress</span>
-            <div class="lesson-progress-value"><strong>${completed}</strong> <span>of ${total} ${total === 1 ? 'lesson' : 'lessons'} complete</span></div>
+          <div class="lesson-progress-card" role="group" aria-label="${escapeHtml(t('lesson.hub.progressAria'))}">
+            <span class="lesson-progress-label">${t('lesson.hub.progressLabel')}</span>
+            <div class="lesson-progress-value"><strong>${completed}</strong> <span>${escapeHtml(t('lesson.hub.progressOfTotal', { total }))}</span></div>
             <div class="lesson-progress-track" aria-hidden="true"><span style="width: ${percent}%"></span></div>
           </div>
         </header>
-        <ol class="lesson-flow" aria-label="Every lesson follows four steps">${flow}</ol>
+        <ol class="lesson-flow" aria-label="${escapeHtml(t('lesson.hub.flowAria'))}">${flow}</ol>
         <div class="lesson-section-head">
-          <h3 class="lesson-section-title">Mini-lessons</h3>
-          <span class="lesson-section-note">${total} lessons · four steps each</span>
+          <h3 class="lesson-section-title">${t('lesson.hub.miniTitle')}</h3>
+          <span class="lesson-section-note">${escapeHtml(t('lesson.hub.miniNote', { total }))}</span>
         </div>
         <ol class="lesson-list">${cards}</ol>
         <section class="quiz-section" aria-labelledby="quiz-hub-title">
           <div class="lesson-section-head">
-            <h3 id="quiz-hub-title" class="lesson-section-title">Unit quizzes</h3>
-            <span class="lesson-section-note">${attemptedQuizzes} of ${sortedQuizzes.length} tried · retry anytime</span>
+            <h3 id="quiz-hub-title" class="lesson-section-title">${t('lesson.hub.quizTitle')}</h3>
+            <span class="lesson-section-note">${escapeHtml(t('lesson.hub.quizNote', { attempted: attemptedQuizzes, total: sortedQuizzes.length }))}</span>
           </div>
           <ul class="quiz-list">${quizCards}</ul>
         </section>
-        <p class="lesson-footnote">${moreLessons}Progress is stored only in this browser — no account and no tracking.</p>
+        <p class="lesson-footnote">${escapeHtml(moreLessons)}${t('lesson.hub.footnote')}</p>
       </div>`;
   }
 
@@ -380,21 +391,21 @@ export class LessonsView {
       const stateClass =
         item.id === this.step ? ' is-current' : index < stepIndex ? ' is-done' : '';
       const current = item.id === this.step ? ' aria-current="step"' : '';
-      return `<li class="lesson-step${stateClass}"${current}><span class="lesson-step-number" aria-hidden="true">${index + 1}</span>${item.label}</li>`;
+      return `<li class="lesson-step${stateClass}"${current}><span class="lesson-step-number" aria-hidden="true">${index + 1}</span>${lessonStepLabel(item.id)}</li>`;
     }).join('');
 
     return `
       <div class="lesson-shell lesson-detail">
         <button class="lesson-back" type="button" data-action="open-hub">
-          <span aria-hidden="true">←</span> All lessons
+          <span aria-hidden="true">←</span> ${t('lesson.back')}
         </button>
         <header class="lesson-hero lesson-hero--lesson">
-          <p class="lesson-eyebrow">Lesson ${padNumber(lesson.number)} · ${escapeHtml(lesson.labLabel)} · ${lesson.minutes} min</p>
+          <p class="lesson-eyebrow">${escapeHtml(t('lesson.eyebrow', { number: padNumber(lesson.number), lab: lesson.labLabel, minutes: lesson.minutes }))}</p>
           <h2 id="lesson-title" class="lesson-heading" tabindex="-1">${escapeHtml(lesson.title)}</h2>
           <p class="lesson-lede">${escapeHtml(lesson.subtitle)}</p>
-          <ol class="lesson-steps" aria-label="Lesson steps">${steps}</ol>
+          <ol class="lesson-steps" aria-label="${escapeHtml(t('lesson.stepsAria'))}">${steps}</ol>
         </header>
-        <article class="lesson-stage" aria-label="Lesson content">
+        <article class="lesson-stage" aria-label="${escapeHtml(t('lesson.contentAria'))}">
           ${this.stepMarkup(lesson)}
         </article>
       </div>`;
@@ -409,7 +420,11 @@ export class LessonsView {
 
   private stepKicker(step: LessonStepId): string {
     const index = LESSON_STEPS.findIndex((item) => item.id === step);
-    return `Step ${index + 1} of ${LESSON_STEPS.length} · ${LESSON_STEPS[index]?.label ?? ''}`;
+    return t('lesson.stepKicker', {
+      step: index + 1,
+      total: LESSON_STEPS.length,
+      label: lessonStepLabel(step),
+    });
   }
 
   private footerActions(
@@ -418,7 +433,7 @@ export class LessonsView {
     nextLabel: string,
   ): string {
     const back = backStep
-      ? `<button class="lesson-secondary" type="button" data-action="goto-step" data-step="${backStep}"><span aria-hidden="true">←</span> Back</button>`
+      ? `<button class="lesson-secondary" type="button" data-action="goto-step" data-step="${backStep}"><span aria-hidden="true">←</span> ${t('lesson.backButton')}</button>`
       : '';
     const next = nextStep
       ? `<button class="lesson-primary" type="button" data-action="goto-step" data-step="${nextStep}">${nextLabel} <span aria-hidden="true">→</span></button>`
@@ -435,11 +450,11 @@ export class LessonsView {
       .join('');
     return `
       <p class="lesson-step-kicker">${this.stepKicker('goal')}</p>
-      <h3 class="lesson-step-title" tabindex="-1">What you will be able to do</h3>
+      <h3 class="lesson-step-title" tabindex="-1">${t('lesson.goal.title')}</h3>
       <p class="lesson-statement">${escapeHtml(lesson.goal)}</p>
       <ul class="lesson-goals">${objectives}</ul>
       <div class="lesson-actions">
-        <button class="lesson-primary" type="button" data-action="goto-step" data-step="theory">Start with the idea <span aria-hidden="true">→</span></button>
+        <button class="lesson-primary" type="button" data-action="goto-step" data-step="theory">${t('lesson.goal.start')} <span aria-hidden="true">→</span></button>
       </div>`;
   }
 
@@ -458,13 +473,13 @@ export class LessonsView {
       .join('');
     return `
       <p class="lesson-step-kicker">${this.stepKicker('theory')}</p>
-      <h3 class="lesson-step-title" tabindex="-1">The idea, step by step</h3>
+      <h3 class="lesson-step-title" tabindex="-1">${t('lesson.theory.title')}</h3>
       <div class="lesson-theory">${sections}</div>
       <div class="lesson-key">
-        <span class="lesson-key-label">Key idea</span>
+        <span class="lesson-key-label">${t('lesson.theory.keyIdea')}</span>
         <p>${escapeHtml(lesson.keyIdea)}</p>
       </div>
-      ${this.footerActions('goal', 'try', 'Try it in the lab')}`;
+      ${this.footerActions('goal', 'try', t('lesson.theory.try'))}`;
   }
 
   private tryMarkup(lesson: MiniLesson): string {
@@ -483,15 +498,15 @@ export class LessonsView {
       <div class="lesson-lab">
         <div class="lesson-lab-copy">
           <span class="lesson-lab-badge">${escapeHtml(lesson.labLabel)}</span>
-          <strong>${this.labOpened ? 'Lab opened — come back when you are ready.' : 'Set up for you.'}</strong>
-          <span class="lesson-lab-note">${escapeHtml(task.setupNote ?? 'The lab opens with the task ready to explore.')}</span>
+          <strong>${t(this.labOpened ? 'lesson.try.labOpened' : 'lesson.try.setUp')}</strong>
+          <span class="lesson-lab-note">${escapeHtml(task.setupNote ?? t('lesson.try.defaultNote'))}</span>
         </div>
         <button class="lesson-primary" type="button" data-action="open-lab">
-          ${this.labOpened ? 'Reopen' : 'Open'} ${escapeHtml(lesson.labLabel)} <span aria-hidden="true">→</span>
+          ${escapeHtml(t(this.labOpened ? 'lesson.try.reopen' : 'lesson.try.open', { lab: lesson.labLabel }))} <span aria-hidden="true">→</span>
         </button>
       </div>
-      <p class="lesson-hint">Use the <strong>Lessons</strong> tab in the header to return here when you are done.</p>
-      ${this.footerActions('theory', 'check', 'Check what you noticed')}`;
+      <p class="lesson-hint">${t('lesson.try.returnHint')}</p>
+      ${this.footerActions('theory', 'check', t('lesson.try.next'))}`;
   }
 
   private checkMarkup(lesson: MiniLesson): string {
@@ -535,17 +550,17 @@ export class LessonsView {
 
     let feedback = '';
     if (solved) {
-      feedback = `<div class="lesson-feedback is-correct" id="lesson-feedback" role="status" tabindex="-1"><strong>Correct.</strong> ${escapeHtml(question.explanation)}</div>`;
+      feedback = `<div class="lesson-feedback is-correct" id="lesson-feedback" role="status" tabindex="-1"><strong>${t('lesson.check.correct')}</strong> ${escapeHtml(question.explanation)}</div>`;
     } else if (this.wrongOption !== null) {
-      feedback = `<div class="lesson-feedback is-wrong" id="lesson-feedback" role="status" tabindex="-1"><strong>Not quite yet.</strong> ${escapeHtml(question.explanation)} Try another option.</div>`;
+      feedback = `<div class="lesson-feedback is-wrong" id="lesson-feedback" role="status" tabindex="-1"><strong>${t('lesson.check.notQuite')}</strong> ${escapeHtml(question.explanation)} ${t('lesson.check.tryAnother')}</div>`;
     }
 
     const nextLabel =
       this.questionIndex < total - 1
-        ? 'Next question'
+        ? t('lesson.check.next')
         : this.reviewMode
-          ? 'Back to summary'
-          : 'Finish lesson';
+          ? t('lesson.check.backSummary')
+          : t('lesson.check.finish');
     const nextButton = solved
       ? `<button class="lesson-primary" type="button" data-action="next-question">${nextLabel} <span aria-hidden="true">→</span></button>`
       : '';
@@ -562,20 +577,20 @@ export class LessonsView {
         return `<span class="${classes}" aria-hidden="true"></span>`;
       })
       .join('');
-    const answeredLabel = correct === null ? '' : 'Answered correctly';
+    const answeredLabel = correct === null ? '' : t('lesson.check.answered');
 
     return `
       <div class="lesson-check-head">
         <p class="lesson-step-kicker">${this.stepKicker('check')}</p>
-        <span class="lesson-check-count" aria-label="Question ${this.questionIndex + 1} of ${total}">Question ${this.questionIndex + 1} of ${total}</span>
+        <span class="lesson-check-count" aria-label="${escapeHtml(t('lesson.check.questionCount', { current: this.questionIndex + 1, total }))}">${escapeHtml(t('lesson.check.questionCount', { current: this.questionIndex + 1, total }))}</span>
       </div>
       <div class="lesson-dots" aria-hidden="true">${dots}</div>
       <h3 class="lesson-step-title" tabindex="-1">${escapeHtml(question.prompt)}</h3>
-      <p class="lesson-check-note">${answeredLabel || 'Choose the answer you think fits best.'}</p>
-      <div class="lesson-options" role="group" aria-label="Answer options">${options}</div>
+      <p class="lesson-check-note">${answeredLabel || t('lesson.check.choose')}</p>
+      <div class="lesson-options" role="group" aria-label="${escapeHtml(t('lesson.check.optionsAria'))}">${options}</div>
       ${feedback}
       <div class="lesson-actions">
-        <button class="lesson-secondary" type="button" data-action="goto-step" data-step="try"><span aria-hidden="true">←</span> Back to the lab task</button>
+        <button class="lesson-secondary" type="button" data-action="goto-step" data-step="try"><span aria-hidden="true">←</span> ${t('lesson.check.backToTask')}</button>
         ${nextButton}
       </div>`;
   }
@@ -584,14 +599,14 @@ export class LessonsView {
     return `
       <div class="lesson-complete">
         <span class="lesson-complete-mark" aria-hidden="true">✓</span>
-        <p class="lesson-step-kicker">${this.stepKicker('check')} complete</p>
-        <h3 class="lesson-complete-title" tabindex="-1">Lesson complete</h3>
+        <p class="lesson-step-kicker">${escapeHtml(t('lesson.summary.complete', { kicker: this.stepKicker('check') }))}</p>
+        <h3 class="lesson-complete-title" tabindex="-1">${t('lesson.summary.title')}</h3>
         <p class="lesson-complete-copy">${escapeHtml(lesson.takeaway)}</p>
-        <p class="lesson-complete-score">All ${lesson.questions.length} checks passed. Your progress is saved in this browser.</p>
+        <p class="lesson-complete-score">${escapeHtml(t('lesson.summary.score', { total: lesson.questions.length }))}</p>
         <div class="lesson-actions lesson-actions--center">
-          <button class="lesson-secondary" type="button" data-action="goto-step" data-step="goal"><span aria-hidden="true">←</span> Review the idea</button>
-          <button class="lesson-secondary" type="button" data-action="review-questions">Review questions</button>
-          <button class="lesson-primary" type="button" data-action="open-hub">Back to lessons <span aria-hidden="true">→</span></button>
+          <button class="lesson-secondary" type="button" data-action="goto-step" data-step="goal"><span aria-hidden="true">←</span> ${t('lesson.summary.reviewIdea')}</button>
+          <button class="lesson-secondary" type="button" data-action="review-questions">${t('lesson.summary.reviewQuestions')}</button>
+          <button class="lesson-primary" type="button" data-action="open-hub">${t('lesson.summary.backToLessons')} <span aria-hidden="true">→</span></button>
         </div>
       </div>`;
   }
@@ -601,8 +616,8 @@ export class LessonsView {
     if (!quiz) return this.hubMarkup();
     const phase = this.quizPhase;
     const steps = [
-      { number: 1, label: 'Answer', state: phase === 'questions' ? 'is-current' : 'is-done' },
-      { number: 2, label: 'Results', state: phase === 'results' ? 'is-current' : '' },
+      { number: 1, label: t('quiz.answerStep'), state: phase === 'questions' ? 'is-current' : 'is-done' },
+      { number: 2, label: t('quiz.resultsStep'), state: phase === 'results' ? 'is-current' : '' },
     ]
       .map((item) => {
         const current = item.state === 'is-current' ? ' aria-current="step"' : '';
@@ -613,15 +628,15 @@ export class LessonsView {
     return `
       <div class="lesson-shell lesson-detail lesson-detail--quiz">
         <button class="lesson-back" type="button" data-action="open-hub">
-          <span aria-hidden="true">←</span> All lessons
+          <span aria-hidden="true">←</span> ${t('lesson.back')}
         </button>
         <header class="lesson-hero lesson-hero--lesson">
-          <p class="lesson-eyebrow">Quiz ${padNumber(quiz.number)} · ${escapeHtml(quiz.lessonRange)} · ${quiz.questions.length} questions</p>
+          <p class="lesson-eyebrow">${escapeHtml(t('quiz.eyebrow', { number: padNumber(quiz.number), range: quiz.lessonRange, count: quiz.questions.length }))}</p>
           <h2 id="quiz-title" class="lesson-heading" tabindex="-1">${escapeHtml(quiz.title)}</h2>
           <p class="lesson-lede">${escapeHtml(quiz.subtitle)}</p>
-          <ol class="lesson-steps" aria-label="Quiz steps">${steps}</ol>
+          <ol class="lesson-steps" aria-label="${escapeHtml(t('quiz.stepsAria'))}">${steps}</ol>
         </header>
-        <article class="lesson-stage lesson-stage--quiz" aria-label="Unit quiz">
+        <article class="lesson-stage lesson-stage--quiz" aria-label="${escapeHtml(t('quiz.contentAria'))}">
           ${phase === 'questions' ? this.quizQuestionsMarkup(quiz) : this.quizResultsMarkup(quiz)}
         </article>
       </div>`;
@@ -653,23 +668,23 @@ export class LessonsView {
           .join('');
         return `
           <li class="quiz-question">
-            <h4 class="quiz-question-title">Question ${questionIndex + 1} of ${total}</h4>
+            <h4 class="quiz-question-title">${escapeHtml(t('quiz.question', { current: questionIndex + 1, total }))}</h4>
             <p class="quiz-question-prompt">${escapeHtml(question.prompt)}</p>
-            <div class="lesson-options" role="group" aria-label="Answer options for question ${questionIndex + 1}">${options}</div>
+            <div class="lesson-options" role="group" aria-label="${escapeHtml(t('quiz.optionsAria', { number: questionIndex + 1 }))}">${options}</div>
           </li>`;
       })
       .join('');
 
     return `
       <div class="quiz-intro">
-        <p class="lesson-step-kicker">Unit quiz</p>
-        <h3 class="lesson-step-title" tabindex="-1">Choose one answer for each question</h3>
-        <p class="lesson-copy">Take your time. You can change any answer before you check the quiz. There is no timer and no penalty — try again as often as you like.</p>
+        <p class="lesson-step-kicker">${t('quiz.introKicker')}</p>
+        <h3 class="lesson-step-title" tabindex="-1">${t('quiz.introTitle')}</h3>
+        <p class="lesson-copy">${t('quiz.introCopy')}</p>
       </div>
       <ol class="quiz-questions">${questions}</ol>
       <div class="lesson-actions quiz-actions">
-        <span class="quiz-answer-progress" data-quiz-progress aria-live="polite">${answered === total ? `All ${total} answered` : `Answered ${answered} of ${total}`}</span>
-        <button class="lesson-primary" type="button" data-action="submit-quiz" ${answered === total ? '' : 'disabled'}>Check answers <span aria-hidden="true">→</span></button>
+        <span class="quiz-answer-progress" data-quiz-progress aria-live="polite">${escapeHtml(answered === total ? t('quiz.allAnswered', { total }) : t('quiz.answerProgress', { answered, total }))}</span>
+        <button class="lesson-primary" type="button" data-action="submit-quiz" ${answered === total ? '' : 'disabled'}>${t('quiz.submit')} <span aria-hidden="true">→</span></button>
       </div>`;
   }
 
@@ -681,25 +696,25 @@ export class LessonsView {
     const attempts = quizAttemptCount(quiz, this.quizProgress);
     const heading =
       score === total
-        ? 'Perfect score!'
+        ? t('quiz.headingPerfect')
         : score >= total - 1
-          ? 'So close!'
+          ? t('quiz.headingClose')
           : score >= Math.ceil(total / 2)
-            ? 'Good effort — review and try again'
-            : 'Keep practising — review and try again';
+            ? t('quiz.headingGood')
+            : t('quiz.headingKeep');
     const reviews = quiz.questions
       .map((question, questionIndex) => {
         const chosen = answers[questionIndex] ?? -1;
         const correct = chosen === question.correctIndex;
-        const chosenText = question.options[chosen] ?? 'No answer selected';
+        const chosenText = question.options[chosen] ?? t('quiz.noAnswer');
         const correctText = question.options[question.correctIndex] ?? '';
         return `
           <li class="quiz-review-item${correct ? ' is-correct' : ' is-wrong'}">
             <span class="quiz-review-mark" aria-hidden="true">${correct ? '✓' : '×'}</span>
             <div class="quiz-review-body">
               <h4 class="quiz-review-question">${questionIndex + 1}. ${escapeHtml(question.prompt)}</h4>
-              <p class="quiz-review-answer"><span class="quiz-review-label">Your answer</span> ${escapeHtml(chosenText)}</p>
-              ${correct ? '' : `<p class="quiz-review-answer quiz-review-answer--correct"><span class="quiz-review-label">Correct answer</span> ${escapeHtml(correctText)}</p>`}
+              <p class="quiz-review-answer"><span class="quiz-review-label">${t('quiz.yourAnswer')}</span> ${escapeHtml(chosenText)}</p>
+              ${correct ? '' : `<p class="quiz-review-answer quiz-review-answer--correct"><span class="quiz-review-label">${t('quiz.correctAnswer')}</span> ${escapeHtml(correctText)}</p>`}
               <p class="quiz-review-explanation">${escapeHtml(question.explanation)}</p>
             </div>
           </li>`;
@@ -708,15 +723,15 @@ export class LessonsView {
 
     return `
       <div class="quiz-result">
-        <p class="lesson-step-kicker">Your result</p>
-        <div class="quiz-score" role="status"><strong>${score}</strong><span>of ${total} correct</span></div>
+        <p class="lesson-step-kicker">${t('quiz.resultsKicker')}</p>
+        <div class="quiz-score" role="status"><strong>${score}</strong><span>${escapeHtml(t('quiz.score', { total }))}</span></div>
         <h3 class="quiz-results-title" tabindex="-1">${heading}</h3>
-        <p class="quiz-result-note">Best score: ${best} of ${total} · ${attempts} attempt${attempts === 1 ? '' : 's'} saved in this browser.</p>
+        <p class="quiz-result-note">${escapeHtml(t(attempts === 1 ? 'quiz.bestNoteOne' : 'quiz.bestNoteMany', { best, total, attempts }))}</p>
       </div>
       <ol class="quiz-review">${reviews}</ol>
       <div class="lesson-actions">
-        <button class="lesson-secondary" type="button" data-action="open-hub"><span aria-hidden="true">←</span> Back to lessons</button>
-        <button class="lesson-primary" type="button" data-action="retry-quiz">Try again <span aria-hidden="true">→</span></button>
+        <button class="lesson-secondary" type="button" data-action="open-hub"><span aria-hidden="true">←</span> ${t('quiz.back')}</button>
+        <button class="lesson-primary" type="button" data-action="retry-quiz">${t('quiz.retry')} <span aria-hidden="true">→</span></button>
       </div>`;
   }
 
@@ -771,7 +786,7 @@ export class LessonsView {
       this.root.scrollTop = 0;
       this.render('.lesson-step-title');
       this.options.onAnnounce(
-        'Reviewing question 1. All answers were already completed.',
+        t('lesson.announce.reviewing'),
       );
       return;
     }
@@ -809,10 +824,13 @@ export class LessonsView {
         ? '.lesson-complete-title'
         : '.lesson-step-title';
     this.render(focus);
-    const label = LESSON_STEPS.find((item) => item.id === step)?.label ?? step;
+    const label = lessonStepLabel(step);
     if (step === 'check' && !this.showSummary) {
       this.options.onAnnounce(
-        `Check your understanding. Question ${this.questionIndex + 1} of ${lesson.questions.length}.`,
+        t('lesson.announce.checkUnderstanding', {
+          current: this.questionIndex + 1,
+          total: lesson.questions.length,
+        }),
       );
     } else if (step !== 'check') {
       this.options.onAnnounce(`${label}.`);
@@ -867,13 +885,13 @@ export class LessonsView {
         ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       this.options.onAnnounce(
         isLessonComplete(lesson, this.progress)
-          ? 'Correct. All checks are solved.'
-          : 'Correct.',
+          ? t('lesson.announce.correctAll')
+          : t('lesson.announce.correct'),
       );
     } else {
       this.wrongOption = optionIndex;
       this.render(`[data-action="answer"][data-option-index="${optionIndex}"]`);
-      this.options.onAnnounce('Not quite yet. Read the hint and try another option.');
+      this.options.onAnnounce(t('lesson.announce.notQuite'));
     }
   }
 
@@ -890,14 +908,17 @@ export class LessonsView {
       this.root.scrollTop = 0;
       this.render('.lesson-step-title');
       this.options.onAnnounce(
-        `Question ${this.questionIndex + 1} of ${lesson.questions.length}.`,
+        t('lesson.announce.question', {
+          current: this.questionIndex + 1,
+          total: lesson.questions.length,
+        }),
       );
     } else {
       this.showSummary = true;
       this.wrongOption = null;
       this.root.scrollTop = 0;
       this.render('.lesson-complete-title');
-      this.options.onAnnounce('Lesson complete. All checks passed.');
+      this.options.onAnnounce(t('lesson.announce.complete'));
     }
   }
 
@@ -917,7 +938,10 @@ export class LessonsView {
     }
     this.updateQuizSubmitState();
     this.options.onAnnounce(
-      `Question ${questionIndex + 1}: answer ${OPTION_LETTERS[optionIndex] ?? optionIndex + 1} selected.`,
+      t('lesson.announce.questionAnswered', {
+        question: questionIndex + 1,
+        letter: OPTION_LETTERS[optionIndex] ?? optionIndex + 1,
+      }),
     );
   }
 
@@ -929,7 +953,9 @@ export class LessonsView {
     const progress = this.root.querySelector<HTMLElement>('[data-quiz-progress]');
     if (progress) {
       progress.textContent =
-        answered === total ? `All ${total} answered` : `Answered ${answered} of ${total}`;
+        answered === total
+          ? t('quiz.allAnswered', { total })
+          : t('quiz.answerProgress', { answered, total });
     }
     const submit = this.root.querySelector<HTMLButtonElement>('[data-action="submit-quiz"]');
     if (submit) submit.disabled = answered < total;
@@ -949,7 +975,10 @@ export class LessonsView {
     this.root.scrollTop = 0;
     this.render('.quiz-results-title');
     this.options.onAnnounce(
-      `Quiz checked. ${scoreQuiz(quiz, answers)} of ${quiz.questions.length} correct.`,
+      t('quiz.announceChecked', {
+        score: scoreQuiz(quiz, answers),
+        total: quiz.questions.length,
+      }),
     );
   }
 
@@ -960,6 +989,6 @@ export class LessonsView {
     this.quizAnswers = quiz.questions.map(() => null);
     this.root.scrollTop = 0;
     this.render('.lesson-step-title');
-    this.options.onAnnounce('Quiz reset. Choose an answer for question 1.');
+    this.options.onAnnounce(t('quiz.announceReset'));
   }
 }

@@ -6,6 +6,8 @@ import {
   type EclipseKind,
 } from '../domain/eclipses';
 import type { TimeMode } from '../domain/time';
+import { getLocale } from '../i18n/locale';
+import { formatFixed, t } from '../i18n/translate';
 import {
   CanvasBackdrop,
   drawCaption,
@@ -93,7 +95,7 @@ export class EclipseLab {
     canvas.setAttribute('role', 'img');
     canvas.setAttribute(
       'aria-label',
-      'Eclipse lab diagram: sunlight comes from the left. Earth sits at the center, the Moon is shown at new moon or full moon, and a tilted lunar orbit has two amber nodes.',
+      t('eclipse.aria'),
     );
     canvas.hidden = true;
     this.container.appendChild(canvas);
@@ -195,10 +197,11 @@ export class EclipseLab {
 
   private geometryFor(kind: EclipsesKind) {
     const nodePhaseRad = this.nodePhaseDeg * DEG;
+    const locale = getLocale();
     return {
       nodePhaseRad,
-      solar: solarEclipseAt(nodePhaseRad, this.inclinationDeg),
-      lunar: lunarEclipseAt(nodePhaseRad, this.inclinationDeg),
+      solar: solarEclipseAt(nodePhaseRad, this.inclinationDeg, undefined, locale),
+      lunar: lunarEclipseAt(nodePhaseRad, this.inclinationDeg, locale),
       kind,
     };
   }
@@ -337,7 +340,9 @@ export class EclipseLab {
 
     drawCaption(
       ctx,
-      `Top view from above Earth’s north pole · schematic · ${isSolar ? 'new moon' : 'full moon'}`,
+      t('eclipse.topViewPhase', {
+        phase: t(isSolar ? 'eclipse.phase.newMoon' : 'eclipse.phase.fullMoon'),
+      }),
       safe.left + 6,
       safe.bottom - 10,
       { fontSize: 10 },
@@ -441,7 +446,7 @@ export class EclipseLab {
 
     // Legend chip for the amber node line at the frame edge.
     if (layout.frameHalfWidth > 120) {
-      drawCaption(ctx, 'Node', nodeB.x - 6, nodeB.y + 16, {
+      drawCaption(ctx, t('eclipse.legend.node'), nodeB.x - 6, nodeB.y + 16, {
         color: 'rgba(255, 197, 107, 0.85)',
         fontSize: 9.5,
         align: 'center',
@@ -562,7 +567,7 @@ export class EclipseLab {
     ctx.save();
     ctx.restore();
     // A small callout label near the cone.
-    drawCaption(ctx, 'umbra', tipX - 8, moonY - moonRadius - 8, {
+    drawCaption(ctx, t('eclipse.umbraLower'), tipX - 8, moonY - moonRadius - 8, {
       color: 'rgba(177, 193, 229, 0.68)',
       fontSize: 9.5,
       align: 'right',
@@ -678,35 +683,35 @@ export class EclipseLab {
     compact: boolean,
   ): void {
     const { earthX, earthY, earthRadius, sunX, sunY, sunRadius } = layout;
-    drawLabelPill(ctx, 'Sun', sunX, sunY + sunRadius + 22, {
+    drawLabelPill(ctx, t('eclipse.sunLabel'), sunX, sunY + sunRadius + 22, {
       accent: '#ffb24a',
       clampLeft: safe.left,
       clampRight: safe.right,
       fontSize: 10.5,
     });
-    drawLabelPill(ctx, 'Earth', earthX, earthY + earthRadius + 22, {
+    drawLabelPill(ctx, t('eclipse.earthLabel'), earthX, earthY + earthRadius + 22, {
       accent: '#63b3ff',
       clampLeft: safe.left,
       clampRight: safe.right,
       fontSize: 10.5,
     });
     if (!compact) {
-      drawCaption(ctx, 'Sunlight →', safe.left + 6, safe.top + 14, {
+      drawCaption(ctx, t('eclipse.sunlight'), safe.left + 6, safe.top + 14, {
         color: 'rgba(255, 201, 127, 0.86)',
         fontSize: 11,
         weight: 600,
       });
       drawCaption(
         ctx,
-        `Moon orbit tilted ${this.inclinationDeg.toFixed(1)}° · node ${this.nodePhaseDeg.toFixed(0)}°`,
+        t('eclipse.orbitInfo', {
+          inclination: formatFixed(this.inclinationDeg, 1),
+          node: formatFixed(this.nodePhaseDeg, 0),
+        }),
         safe.right - 8,
         safe.top + 14,
         { align: 'right', fontSize: 10.5 },
       );
-      const badge =
-        eventKind === 'none'
-          ? 'No eclipse'
-          : `${eventKind[0]?.toUpperCase()}${eventKind.slice(1)} eclipse`;
+      const badge = t(`eclipse.badge.${eventKind}`);
       drawCaption(ctx, badge, safe.right - 8, safe.top + 34, {
         align: 'right',
         fontSize: 11,
@@ -721,7 +726,7 @@ export class EclipseLab {
     ctx.fillStyle = 'rgba(110, 135, 190, 0.32)';
     ctx.fillRect(safe.left + 76, safe.top + 34, 10, 10);
     ctx.restore();
-    drawCaption(ctx, 'Umbra', safe.left + 20, safe.top + 40, { fontSize: 10 });
-    drawCaption(ctx, 'Penumbra', safe.left + 90, safe.top + 40, { fontSize: 10 });
+    drawCaption(ctx, t('eclipse.legend.umbra'), safe.left + 20, safe.top + 40, { fontSize: 10 });
+    drawCaption(ctx, t('eclipse.legend.penumbra'), safe.left + 90, safe.top + 40, { fontSize: 10 });
   }
 }

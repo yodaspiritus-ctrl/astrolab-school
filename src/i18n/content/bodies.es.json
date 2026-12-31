@@ -1,0 +1,72 @@
+{
+  "sun": {
+    "name": "Sol",
+    "eyebrow": "Estrella · Secuencia principal tipo G",
+    "tagline": "La estrella que ancla el Sistema Solar.",
+    "description": "El Sol es una estrella de secuencia principal de tipo G de mediana edad situada en el centro del Sistema Solar. Su gravedad mantiene a los planetas en órbita y su luz y calor impulsan casi todos los procesos que vemos en la Tierra.",
+    "highlight": "Más del 99,8% de la masa del Sistema Solar se encuentra en el Sol."
+  },
+  "mercury": {
+    "name": "Mercurio",
+    "eyebrow": "Planeta · Primero desde el Sol",
+    "tagline": "Un pequeño mundo abrasado por el Sol que corre alrededor del Sol.",
+    "description": "Mercurio es el planeta más pequeño y el más cercano al Sol. Su superficie llena de cráteres se parece a la de la Luna y casi no tiene atmósfera para retener el calor.",
+    "highlight": "Mercurio no tiene lunas y casi no tiene atmósfera."
+  },
+  "venus": {
+    "name": "Venus",
+    "eyebrow": "Planeta · Segundo desde el Sol",
+    "tagline": "El gemelo caliente y envuelto en nubes de la Tierra.",
+    "description": "Venus es similar en tamaño a la Tierra pero está envuelto en una espesa atmósfera de dióxido de carbono. Un efecto invernadero desbocado lo convierte en el planeta más caliente del Sistema Solar.",
+    "highlight": "Venus gira en dirección opuesta a la mayoría de los planetas y su día es más largo que su año."
+  },
+  "earth": {
+    "name": "Tierra",
+    "eyebrow": "Planeta · Tercero desde el Sol",
+    "tagline": "El único hogar conocido de la vida.",
+    "description": "La Tierra es el único planeta que actualmente se sabe que alberga vida. El agua líquida cubre la mayor parte de su superficie y una atmósfera protectora y un campo magnético ayudan a que sea habitable.",
+    "highlight": "Aproximadamente el 71% de la superficie de la Tierra está cubierta por agua."
+  },
+  "mars": {
+    "name": "Marte",
+    "eyebrow": "Planeta · Cuarto desde el Sol",
+    "tagline": "El planeta rojo, formado por agua y viento ancestrales.",
+    "description": "Marte es un mundo desértico frío con una atmósfera delgada y rica en dióxido de carbono. Su superficie muestra antiguos valles fluviales, enormes volcanes y casquetes polares.",
+    "highlight": "Marte es el hogar de Olympus Mons, el volcán más grande conocido del Sistema Solar."
+  },
+  "jupiter": {
+    "name": "Júpiter",
+    "eyebrow": "Planeta · Quinto desde el Sol",
+    "tagline": "El gigante del Sistema Solar.",
+    "description": "Júpiter es el planeta más grande, un gigante gaseoso compuesto principalmente de hidrógeno y helio. Su Gran Mancha Roja es una tormenta gigante más grande que la Tierra.",
+    "highlight": "Júpiter es más masivo que todos los demás planetas juntos."
+  },
+  "saturn": {
+    "name": "Saturno",
+    "eyebrow": "Planeta · Sexto desde el Sol",
+    "tagline": "La joya anillada.",
+    "description": "Saturno es un gigante gaseoso famoso por su brillante sistema de anillos. Los anillos están hechos principalmente de hielo y roca y son increíblemente delgados en comparación con su ancho.",
+    "highlight": "En promedio, Saturno es menos denso que el agua."
+  },
+  "uranus": {
+    "name": "Urano",
+    "eyebrow": "Planeta · Séptimo desde el Sol",
+    "tagline": "El gigante de hielo inclinado.",
+    "description": "Urano es un gigante de hielo con una atmósfera rica en metano que le da un color cian pálido. Gira de lado, por lo que sus estaciones son extremas.",
+    "highlight": "Urano gira de lado, con una inclinación axial de unos 98 grados."
+  },
+  "neptune": {
+    "name": "Neptuno",
+    "eyebrow": "Planeta · Octavo desde el Sol",
+    "tagline": "El lejano mundo del viento azul.",
+    "description": "Neptuno es el planeta más distante y un gigante de hielo con una atmósfera de color azul intenso. Es un mundo ventoso descubierto con las matemáticas antes de ser visto con un telescopio.",
+    "highlight": "Neptuno tarda casi 164 años terrestres en recorrer una órbita alrededor del Sol."
+  },
+  "moon": {
+    "name": "Luna",
+    "eyebrow": "Luna · Satélite natural de la Tierra",
+    "tagline": "El compañero constante de la Tierra.",
+    "description": "La Luna es el único gran satélite natural de la Tierra. Se formó a partir de escombros después de un impacto gigante en los inicios de la historia de la Tierra, y su gravedad ayuda a impulsar las mareas en la Tierra.",
+    "highlight": "La misma cara de la Luna siempre mira a la Tierra."
+  }
+}

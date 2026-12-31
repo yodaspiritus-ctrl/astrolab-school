@@ -6,6 +6,8 @@ import {
   type MoonPhaseInfo,
 } from '../domain/moonPhases';
 import { realMoonPhaseDaysPerSecond, type TimeMode } from '../domain/time';
+import { getLocale } from '../i18n/locale';
+import { t } from '../i18n/translate';
 import {
   CanvasBackdrop,
   drawCaption,
@@ -60,7 +62,7 @@ export class MoonPhases {
     canvas.setAttribute('role', 'img');
     canvas.setAttribute(
       'aria-label',
-      'Moon phases diagram: sunlight comes from the left, Earth is at the center, and the Moon orbits it. An inset shows the phase visible from Earth.',
+      t('moon.aria'),
     );
     canvas.hidden = true;
     this.container.appendChild(canvas);
@@ -198,7 +200,7 @@ export class MoonPhases {
     this.backdrop.draw(ctx, width, height);
 
     const safe = getSafeCanvasArea(width, height, this.options.panelId, this.options.modeNavId);
-    const phase = moonPhaseForDay(this.day);
+    const phase = moonPhaseForDay(this.day, getLocale());
     const wide = safe.width >= 620;
     const insetRadius = Math.max(
       34,
@@ -246,7 +248,7 @@ export class MoonPhases {
 
     drawLabelPill(
       ctx,
-      'Earth',
+      t('moon.earthLabel'),
       orbitCenterX,
       orbitCenterY + earthRadius + 22,
       { accent: '#63b3ff', clampLeft: safe.left, clampRight: safe.right },
@@ -256,7 +258,7 @@ export class MoonPhases {
     const length = Math.hypot(dx, dy) || 1;
     drawLabelPill(
       ctx,
-      'Moon',
+      t('moon.moonLabel'),
       moonX + (dx / length) * (moonRadius + 24),
       moonY + (dy / length) * (moonRadius + 20),
       { accent: '#d8d7dd', clampLeft: safe.left, clampRight: safe.right, fontSize: 10.5 },
@@ -272,14 +274,14 @@ export class MoonPhases {
       safe.right,
     );
 
-    drawCaption(ctx, 'Sunlight →', safe.left + 6, safe.top + 14, {
+    drawCaption(ctx, t('moon.sunlight'), safe.left + 6, safe.top + 14, {
       color: 'rgba(255, 201, 127, 0.86)',
       fontSize: 11,
       weight: 600,
     });
     drawCaption(
       ctx,
-      'Top view from above the north pole · sizes not to scale',
+      t('moon.topView'),
       safe.left + 4,
       safe.bottom - 12,
       { fontSize: 10 },
@@ -403,7 +405,7 @@ export class MoonPhases {
     safeTop: number,
     safeRight: number,
   ): void {
-    drawCaption(ctx, 'View from Earth', x, safeTop + 10, {
+    drawCaption(ctx, t('moon.earthView'), x, safeTop + 10, {
       align: 'center',
       fontSize: 10.5,
       weight: 600,

@@ -6,13 +6,14 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.4.1 Starry skies** is implemented on
-> `main`. All four labs are playable locally, and the **Lessons** tab includes
-> the full ten-lesson course and three unit quizzes. The project is not yet
-> publicly deployed. The **v0.3** roadmap scope is complete; gamification,
-> expanded progress features, and mobile polish are planned for v1.0.
+> **Project status:** **v0.5.0 Four languages** is implemented on `main`. All
+> four labs are playable locally, and the **Lessons** tab includes the full
+> ten-lesson course and three unit quizzes in **English, Spanish, Russian, and
+> Turkish**. The project is not yet publicly deployed. The **v0.3** roadmap
+> scope is complete; gamification, expanded progress features, and mobile
+> polish are planned for v1.0.
 
-![AstroLab School v0.4.1: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
+![AstroLab School v0.5.0: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
 
 *The 3D planetarium. Sizes, distances, positions, and motion are schematic; the
 open fact card uses NASA reference data.*
@@ -63,7 +64,7 @@ Astronomy is one of the most visual subjects in school, yet it is often taught t
 
 As a result, topics from Moon phases to Kepler's laws can become a list of facts to memorize instead of a living picture of the world. AstroLab School aims to make that picture interactive and accessible.
 
-## What you can do in v0.4.1
+## What you can do in v0.5.0
 
 Use the tabs under the header to move between the four labs and the guided **Lessons** section.
 
@@ -190,6 +191,39 @@ directly.
   separate from lesson progress. There is no account, tracking, or network
   request.
 
+### Languages
+
+The interface, all ten lessons, the three unit quizzes, fact cards, and
+laboratory captions are available in **English, Spanish, Russian, and Turkish**.
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="docs/screenshots/showcase/language-spanish.jpg" alt="AstroLab School in Spanish: the planetarium overview and fact card" width="100%">
+      <br><br><strong>Español</strong>
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/screenshots/showcase/language-russian.jpg" alt="AstroLab School in Russian: the planetarium overview and fact card" width="100%">
+      <br><br><strong>Русский</strong>
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/screenshots/showcase/language-turkish.jpg" alt="AstroLab School in Turkish: the planetarium overview and fact card" width="100%">
+      <br><br><strong>Türkçe</strong>
+    </td>
+  </tr>
+</table>
+
+- **Switch from the header** — choose EN, ES, RU, or TR. The page reloads once,
+  keeps the open lab or lesson in the URL hash, and remembers the choice in
+  the browser.
+- **Share a language** — add `?lang=es`, `?lang=ru`, or `?lang=tr` to the URL.
+  On a first visit with no saved choice, the app follows the browser language
+  when it is one of the four.
+- **Localized read-outs** — numbers use the selected locale’s decimal and
+  thousands separators, while numbers and answers in the data model stay
+  language-independent. Lesson and quiz progress uses the same browser keys in
+  every language.
+
 ### Across all labs
 
 - **Choose the time scale** — the highlighted **Speed** pill offers
@@ -301,15 +335,16 @@ pnpm exec playwright install chromium   # first browser-test run only
 pnpm test:e2e
 ```
 
-The unit suite currently includes **79 checks**: the reference dataset, fact
+The unit suite currently includes **86 checks**: the reference dataset, fact
 formatting, illustrative motion, the seeded generator, ambient harmony, a
 Kepler-equation solver, Kepler's third law, the vis-viva speed law, equal-area
 sector comparison, the Moon phase model, the real-time pace helpers, and the
 eclipse angular geometry (umbra, overlap area, solar/lunar classification,
 eclipse season), plus the procedural star layers and meteor schedule,
-mini-lesson and quiz content, answer validation, quiz scoring, and
-browser-local progress for both. The Playwright suite runs **24
-scenarios** in desktop and mobile Chromium: the 3D scene and direct picking,
+mini-lesson and quiz content, answer validation, quiz scoring,
+browser-local progress for both, and dictionary parity and localized content
+integrity across English, Spanish, Russian, and Turkish. The Playwright suite
+runs **26 scenarios** in desktop and mobile Chromium: the 3D scene and direct picking,
 deep links, the music toggle and audio state, Orbit lab presets/sliders/live
 readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, the
 Simulation / Real time switch, and the Eclipse lab's solar/lunar views, node
@@ -319,7 +354,9 @@ checks → saved progress after a reload, and verifies that the eclipse, Kepler,
 and planetarium lessons open their labs with the expected setup. It also takes
 a unit quiz through changing an answer, a nearly perfect attempt, retrying for
 a perfect score, persisting the best score, and reopening quizzes by deep link,
-and checks the star-field clock, its pause behaviour, and a distant meteor.
+checks the star-field clock, its pause behaviour, and a distant meteor, and
+switches among all four languages while verifying translated hubs, lessons,
+quizzes, fact cards, language persistence, and the shared URL state.
 
 ## Under the hood
 
@@ -336,6 +373,7 @@ The main modules are:
 | [`src/data/orbitPresets.ts`](src/data/orbitPresets.ts) | Orbit lab presets and their comparison data |
 | [`src/data/lessons.ts`](src/data/lessons.ts) | Authored mini-lesson content and the curriculum target |
 | [`src/data/quizzes.ts`](src/data/quizzes.ts) | Three unit quizzes with questions, options, and explanations |
+| [`src/i18n/`](src/i18n) | Locale selection, UI dictionaries, translated lesson, quiz, and body overlays, and static-shell localization |
 | [`src/domain/`](src/domain) | Fact formatting, illustrative motion, Kepler solver, Moon-phase model, eclipse geometry, real-time pace helpers, star-layer generation, lesson and quiz progress, seeded PRNG |
 | [`src/scene/Planetarium.ts`](src/scene/Planetarium.ts) | Three.js scene, labels, camera choreography, picking, animation |
 | [`src/scene/OrbitLab.ts`](src/scene/OrbitLab.ts) | Canvas 2D orbit diagram, Kepler motion, velocity arrow, equal-area wedges |
@@ -420,6 +458,7 @@ astrolab-school/
 │   ├── audio/               Generative Web Audio ambient soundtrack
 │   ├── data/                NASA reference data, scene definitions, orbit presets, lessons, quizzes
 │   ├── domain/              Fact formatting, motion, Kepler orbits, Moon phases, eclipses, lesson and quiz progress
+│   ├── i18n/                Language selection, UI dictionaries, translated lesson, quiz, and body content
 │   ├── scene/               Three.js planetarium and Canvas 2D labs
 │   ├── ui/                  Accessible interface state, lesson player, rendering
 │   ├── main.ts              Browser entry point
@@ -439,7 +478,10 @@ is not committed.
 
 ## Project language
 
-The repository, documentation, source code, and initial learning content are in English. Localization of the application is a later goal.
+The repository, documentation, and source code are in English. The application
+interface and learning content are available in English, Spanish, Russian, and
+Turkish; further languages and community translation workflows remain roadmap
+goals.
 
 ## Contributing
 

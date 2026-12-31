@@ -25,7 +25,18 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <span class="version-pill">v0.4.1 · Starry skies</span>
+          <span class="version-pill">v0.5.0 · Four languages</span>
+          <select
+            id="language-select"
+            class="language-select"
+            aria-label="Language"
+            title="Language"
+          >
+            <option value="en" lang="en">EN</option>
+            <option value="es" lang="es">ES</option>
+            <option value="ru" lang="ru">RU</option>
+            <option value="tr" lang="tr">TR</option>
+          </select>
           <button
             id="toggle-music"
             class="ghost-button ghost-button--music"
@@ -122,7 +133,7 @@
             <p id="info-highlight" class="info-highlight-text"></p>
           </div>
         </div>
-        <footer class="info-credit">
+        <footer class="info-credit" data-i18n-html="info.credit">
           Textures by
           <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noreferrer"
             >Solar System Scope</a
@@ -314,7 +325,7 @@
             the Moon’s 27.32-day orbit around Earth, because Earth also moves around the
             Sun.
           </p>
-          <p class="lab-hint">
+          <p class="lab-hint" data-i18n-html="moon.hint">
             Slide to a phase. Press <strong>Resume</strong> in the header to watch a full
             lunar month play automatically.
           </p>
@@ -417,7 +428,7 @@
           <p class="lab-note">
             Top view from above Earth’s north pole, not to scale. The Moon’s orbit is tilted by about 5.1° to the ecliptic, so it crosses the Sun–Earth line only near its nodes. Those nodes line up with the Sun twice a year — the eclipse seasons.
           </p>
-          <p class="lab-hint">
+          <p class="lab-hint" data-i18n-html="eclipse.hint">
             The Moon always crosses the nodes at the same points of its orbit; sliding the <strong>node line</strong> simulates how that line shifts slowly through the year.
           </p>
         </div>

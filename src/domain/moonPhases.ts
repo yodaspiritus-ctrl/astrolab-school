@@ -1,3 +1,6 @@
+import { getLocale, type Locale } from '../i18n/locale';
+import { translate } from '../i18n/translate';
+
 export const TAU = Math.PI * 2;
 
 /** Mean new-moon-to-new-moon period, in days. */
@@ -21,6 +24,17 @@ export const MOON_PHASE_NAMES = [
 
 export type MoonPhaseName = (typeof MOON_PHASE_NAMES)[number];
 
+const MOON_PHASE_KEYS = [
+  'moon.phase.newMoon',
+  'moon.phase.waxingCrescent',
+  'moon.phase.firstQuarter',
+  'moon.phase.waxingGibbous',
+  'moon.phase.fullMoon',
+  'moon.phase.waningGibbous',
+  'moon.phase.lastQuarter',
+  'moon.phase.waningCrescent',
+] as const;
+
 export interface MoonPhaseInfo {
   /** Day since new moon, wrapped to [0, synodic month). */
   day: number;
@@ -30,7 +44,7 @@ export interface MoonPhaseInfo {
   illuminationFraction: number;
   /** Rounded percentage for display. */
   illuminationPercent: number;
-  phaseName: MoonPhaseName;
+  phaseName: string;
   isWaxing: boolean;
 }
 
@@ -64,12 +78,18 @@ export function phaseAngleForDay(day: number): number {
  * Describe the Moon's phase for a given day since new moon. The eight named
  * phases occupy 45° bins centred on the exact new, quarter, and full moments.
  */
-export function moonPhaseForDay(day: number): MoonPhaseInfo {
+export function moonPhaseForDay(
+  day: number,
+  locale: Locale = getLocale(),
+): MoonPhaseInfo {
   const normalizedDay = normalizeMoonDay(day);
   const phaseAngleRad = (normalizedDay / SYNODIC_MONTH_DAYS) * TAU;
   const illuminationFraction = (1 - Math.cos(phaseAngleRad)) / 2;
   const bin = Math.round(phaseAngleRad / (Math.PI / 4)) % 8;
-  const phaseName = MOON_PHASE_NAMES[bin] ?? MOON_PHASE_NAMES[0];
+  const phaseName = translate(
+    locale,
+    MOON_PHASE_KEYS[bin] ?? MOON_PHASE_KEYS[0],
+  );
   return {
     day: normalizedDay,
     phaseAngleRad,

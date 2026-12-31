@@ -79,8 +79,8 @@ We believe that:
 2. Add lesson plans: ready-to-teach 45-minute sessions.
 3. Introduce gamification and progress stored locally in the browser, with no
    collection of personal data.
-4. Localize the project into at least two languages, including Russian and
-   English.
+4. Expand the current English, Spanish, Russian, and Turkish versions with
+   more languages and community translation workflows.
 5. Establish a sustainable support model based on grants, partnerships, and
    community participation.
 

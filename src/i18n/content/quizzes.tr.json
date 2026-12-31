@@ -1,0 +1,188 @@
+[
+  {
+    "id": "moon-and-eclipses",
+    "title": "Ay ve tutulmalar",
+    "subtitle": "Evreler, gölgeler ve tutulmaların neden nadir olduğu.",
+    "lessonRange": "Dersler 1–3",
+    "questions": [
+      {
+        "id": "moon-and-eclipses-q1",
+        "prompt": "Ay neden ay boyunca farklı evreler gösterir?",
+        "options": [
+          "Dünya'nın gölgesi her hafta Ay'ın farklı bir bölümünü kaplıyor.",
+          "Ay Dünya'nın etrafında dolanırken Güneş tarafından aydınlatılan yarısını farklı miktarlarda görüyoruz.",
+          "Ay, yavaş yavaş sönüp geri dönen kendi ışığını yaratır.",
+          "Dünya atmosferindeki bulutlar Ay'ın bir kısmını bloke ediyor."
+        ],
+        "explanation": "Güneş her zaman Ay'ın yarısını aydınlatır. Ay, Dünya'nın etrafında dolanırken, güneşin aydınlattığı bu yarıyı farklı açılardan görüyoruz; değişen bakış açısına evre diyoruz."
+      },
+      {
+        "id": "moon-and-eclipses-q2",
+        "prompt": "Yeni ayda Ay nerede?",
+        "options": [
+          "Dünya ile Güneş arasındadır.",
+          "Dünya'nın Güneş'ten uzak tarafında.",
+          "Güneş-Dünya çizgisine dik açıda."
+        ],
+        "explanation": "Yeni ayda Ay, Dünya ile Güneş arasındadır. Aydınlık yarısı bizden uzak olduğundan bizim gördüğümüz taraf karanlıktır."
+      },
+      {
+        "id": "moon-and-eclipses-q3",
+        "prompt": "Halkalı güneş tutulması nedir?",
+        "options": [
+          "Dünya'nın gölgesi Ay'ı kaplar.",
+          "Ay, Güneş'i tamamen kaplıyor.",
+          "Ay, çevresinde parlak bir güneş ışığı halkası bırakır."
+        ],
+        "explanation": "Annular, halka şeklinde anlamına gelir. Ay'ın diski Güneş'i tamamen kapatamayacak kadar küçüktür, dolayısıyla ince bir güneş ışığı halkası kalır."
+      },
+      {
+        "id": "moon-and-eclipses-q4",
+        "prompt": "Ay tutulması ayın hangi evresinde meydana gelebilir?",
+        "options": [
+          "Yeni ay.",
+          "Dolunay.",
+          "İlk çeyrek.",
+          "Son çeyrek."
+        ],
+        "explanation": "Ay tutulması, Dünya'nın Güneş ile Ay arasında olduğu ve Ay'ın Dünya'nın gölgesinden geçebildiği dolunayda meydana gelir."
+      },
+      {
+        "id": "moon-and-eclipses-q5",
+        "prompt": "Tutulma neden her ay gerçekleşmez?",
+        "options": [
+          "Güneş ayda bir kez Dünya'nın etrafında döner.",
+          "Ay'ın yörüngesi eğik olduğundan yeni ve dolunaylar genellikle tam hizalamanın üstünden veya altından geçer.",
+          "Yeni ay sırasında Dünya'nın gölgesi kaybolur.",
+          "Dolunayda Ay, Dünya'nın etrafında dolanmayı bırakır."
+        ],
+        "explanation": "Ay yörüngesi, Dünya'nın yörünge düzlemine yaklaşık 5° eğilir. Tutulmalar yalnızca tutulma mevsimi yakınında, düğüm çizgisinin Güneş'e yakın olduğu durumlarda mümkündür."
+      }
+    ]
+  },
+  {
+    "id": "orbits-and-kepler",
+    "title": "Yörüngeler ve Kepler",
+    "subtitle": "Elipsler, eşit alanlar ve T² = a³: üç yasanın birbirine nasıl uyduğunu kontrol edin.",
+    "lessonRange": "Dersler 4–6",
+    "questions": [
+      {
+        "id": "orbits-and-kepler-q1",
+        "prompt": "Bir gezegenin Güneş etrafındaki yörüngesinin şekli nasıldır?",
+        "options": [
+          "Mükemmel bir daire.",
+          "Bir elips.",
+          "Bir kare.",
+          "Düz bir çizgi."
+        ],
+        "explanation": "Gezegenler eliptik yörüngeleri takip eder. Dünya'nın elipsi yalnızca hafifçe gerilmiştir; bir kuyruklu yıldızın yörüngesi çok daha eksantrik olabilir."
+      },
+      {
+        "id": "orbits-and-kepler-q2",
+        "prompt": "Güneş bir gezegenin yörüngesinde nerededir?",
+        "options": [
+          "Elipsin merkezinde.",
+          "Elipsin bir odağında.",
+          "Her iki odakta da.",
+          "Yörüngenin dışında."
+        ],
+        "explanation": "Güneş merkezde değil, tek odakta oturuyor. Bir gezegenin günberi noktasında çok daha yakın, günöte noktasında ise çok daha uzak olabilmesinin nedeni budur."
+      },
+      {
+        "id": "orbits-and-kepler-q3",
+        "prompt": "Bir kuyruklu yıldız hangi noktada en hızlı hareket eder?",
+        "options": [
+          "Günötede, Güneş'ten en uzakta.",
+          "Günberi noktasında, Güneş'e en yakın konumda.",
+          "Her yerde aynı hızla hareket eder.",
+          "Yörüngesinin merkezinde."
+        ],
+        "explanation": "Kuyruklu yıldız günberi noktasında en hızlı hareket eder. Güneş'e yakın bir yerde kısa sürede geniş bir açı tarayarak uzaktakiyle aynı alanı kaplar."
+      },
+      {
+        "id": "orbits-and-kepler-q4",
+        "prompt": "Kepler'in ikinci yasası ne diyor?",
+        "options": [
+          "Bir gezegenin hızı yörüngesi boyunca sabittir.",
+          "Güneş'ten bir gezegene doğru uzanan bir çizgi eşit zamanlarda eşit alanları tarar.",
+          "Bütün gezegenler Güneş'ten aynı uzaklıkta yörüngede dönerler.",
+          "Güneş her yörüngenin merkezinde yer alır."
+        ],
+        "explanation": "Kepler'in ikinci yasası, Güneş'ten bir gezegene uzanan çizginin eşit zaman aralıklarında eşit alanlar taradığını söylüyor. Gezegenin hızının yörünge boyunca değişmesinin nedeni budur."
+      },
+      {
+        "id": "orbits-and-kepler-q5",
+        "prompt": "Bir gezegen a = 2 AU yörüngesinde dönüyor. Dünya yıllarında periyodu nedir?",
+        "options": [
+          "2 yıl.",
+          "Yaklaşık 2,83 yıl.",
+          "4 yıl.",
+          "8 yıl."
+        ],
+        "explanation": "T² = a³ = 2³ = 8, dolayısıyla T = √8 ≈ 2,83 Dünya yılı. Bu Kepler'in üçüncü yasasıdır."
+      }
+    ]
+  },
+  {
+    "id": "solar-system",
+    "title": "Güneş Sistemi",
+    "subtitle": "Gezegen düzeni, Dünya'nın hareketi, dev gezegenler ve uzayın uçsuz bucaksız ölçeği.",
+    "lessonRange": "Dersler 7–10",
+    "questions": [
+      {
+        "id": "solar-system-q1",
+        "prompt": "Hangi liste gezegenlerin Güneş'e göre sırasını vermektedir?",
+        "options": [
+          "Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs, Neptün.",
+          "Merkür, Dünya, Venüs, Mars, Satürn, Jüpiter, Uranüs, Neptün.",
+          "Venüs, Merkür, Dünya, Mars, Jüpiter, Satürn, Neptün, Uranüs."
+        ],
+        "explanation": "Güneş'ten gelen sıra Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs ve Neptün'dür. İçteki dördü kayalıktır; dıştaki dördü devdir."
+      },
+      {
+        "id": "solar-system-q2",
+        "prompt": "Dünya'da gece ve gündüzün nedeni nedir?",
+        "options": [
+          "Dünya'nın kendi ekseni etrafında dönmesi.",
+          "Dünya'nın Güneş etrafındaki yörüngesi.",
+          "Ay, Güneş'in önünden geçiyor.",
+          "Dünya'nın eksen eğikliği."
+        ],
+        "explanation": "Dünya yaklaşık her 24 saatte bir kendi ekseni etrafında döner. Güneş'e bakan taraf gündüze geçerken, Güneş'ten uzaklaşan taraf geceye döner."
+      },
+      {
+        "id": "solar-system-q3",
+        "prompt": "Dünya'nın mevsimlerine ne sebep olur?",
+        "options": [
+          "Dünya'nın yalnızca Güneş'e olan uzaklığı değişiyor.",
+          "Dünya'nın Güneş etrafında dolanırken sahip olduğu 23,4°'lik eksen eğikliği.",
+          "Ay'ın gölgesi Dünya'ya düşüyor.",
+          "Dünya'nın dönüşü günde bir kezdir."
+        ],
+        "explanation": "Dünya'nın ekseni eğiktir; bu yüzden Kuzey ve Güney Yarım Küreler sırayla Güneş'e doğru eğilir. Güneş'e doğru eğilen yarım küre daha dik güneş ışığı ve daha uzun gündüzler alır."
+      },
+      {
+        "id": "solar-system-q4",
+        "prompt": "Gaz devleri hangi iki gezegendir?",
+        "options": [
+          "Merkür ve Venüs.",
+          "Jüpiter ve Satürn.",
+          "Uranüs ve Neptün.",
+          "Dünya ve Mars."
+        ],
+        "explanation": "Jüpiter ve Satürn çoğunlukla hidrojen ve helyumdan oluşan gaz devleridir. Uranüs ve Neptün ise iç kısımları su, amonyak ve metandan zengin olan buz devleridir."
+      },
+      {
+        "id": "solar-system-q5",
+        "prompt": "Neptün, Güneş'ten yaklaşık 30 AU uzaklıkta yörüngede dönüyor. Bu Dünya'dan kaç kat daha uzak?",
+        "options": [
+          "3 kez.",
+          "6 kez.",
+          "30 kez.",
+          "300 kez."
+        ],
+        "explanation": "Dünya 1 AU'da ve Neptün yaklaşık 30 AU'dadır, dolayısıyla Neptün Güneş'ten yaklaşık 30 kat daha uzaktadır."
+      }
+    ]
+  }
+]
