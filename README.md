@@ -6,15 +6,15 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.6.0 Progress dashboard** is implemented on `main`.
-> All four labs are playable locally, and the **Lessons** tab includes the
-> full ten-lesson course and three unit quizzes in **English, Spanish, Russian,
-> and Turkish**, with a unified progress summary, daily streaks, and a
-> confirmed reset. The project is not yet publicly deployed. The **v0.3**
-> roadmap scope is complete; badges, further gamification, and mobile polish
+> **Project status:** **v0.7.0 Achievements** is implemented on `main`. All
+> four labs are playable locally, and the **Lessons** tab includes the full
+> ten-lesson course and three unit quizzes in **English, Spanish, Russian, and
+> Turkish**, with a unified progress summary, daily streaks, a confirmed reset,
+> and ten achievement badges. The project is not yet publicly deployed. The
+> **v0.3** roadmap scope is complete; further gamification and mobile polish
 > are planned for v1.0.
 
-![AstroLab School v0.6.0: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
+![AstroLab School v0.7.0: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
 
 *The 3D planetarium. Sizes, distances, positions, and motion are schematic; the
 open fact card uses NASA reference data.*
@@ -65,7 +65,7 @@ Astronomy is one of the most visual subjects in school, yet it is often taught t
 
 As a result, topics from Moon phases to Kepler's laws can become a list of facts to memorize instead of a living picture of the world. AstroLab School aims to make that picture interactive and accessible.
 
-## What you can do in v0.6.0
+## What you can do in v0.7.0
 
 Use the tabs under the header to move between the four labs and the guided **Lessons** section.
 
@@ -211,6 +211,23 @@ directly.
   `astrolab-school.activity-progress.v1`. There is no account, tracking, or
   network request.
 
+### Achievements
+
+![Achievement badges in the Lessons hub, with progress toward locked badges](docs/screenshots/showcase/achievements.jpg)
+
+- **Earn badges as you learn** — ten achievements cover lesson milestones
+  (first lesson, five lessons, the whole curriculum), perfect quiz scores
+  (first perfect score and all three quizzes), mastery of each unit (all its
+  lessons plus its quiz), and practice streaks of three and seven days.
+- **See what is next** — the Lessons hub shows every badge with its earned or
+  locked state and a progress bar for the ones still in reach. Finishing a
+  lesson or quiz that unlocks a badge shows a **Badge unlocked** notice on the
+  completion screen.
+- **No extra storage** — badges are calculated from the existing lesson, quiz,
+  and activity records. Learners who already made progress receive their
+  badges immediately, and **Reset progress** clears them along with the
+  records they came from.
+
 ### Languages
 
 The interface, all ten lessons, the three unit quizzes, fact cards, and
@@ -355,7 +372,7 @@ pnpm exec playwright install chromium   # first browser-test run only
 pnpm test:e2e
 ```
 
-The unit suite currently includes **94 checks**: the reference dataset, fact
+The unit suite currently includes **102 checks**: the reference dataset, fact
 formatting, illustrative motion, the seeded generator, ambient harmony, a
 Kepler-equation solver, Kepler's third law, the vis-viva speed law, equal-area
 sector comparison, the Moon phase model, the real-time pace helpers, and the
@@ -363,9 +380,9 @@ eclipse angular geometry (umbra, overlap area, solar/lunar classification,
 eclipse season), plus the procedural star layers and meteor schedule,
 mini-lesson and quiz content, answer validation, quiz scoring,
 browser-local progress for both, local-day activity and unified progress
-summaries, and dictionary parity and localized content integrity across
-English, Spanish, Russian, and Turkish. The Playwright suite runs **28
-scenarios** in desktop and mobile Chromium: the 3D scene and direct picking,
+summaries, achievement evaluation, and dictionary parity and localized content
+integrity across English, Spanish, Russian, and Turkish. The Playwright suite
+runs **28 scenarios** in desktop and mobile Chromium: the 3D scene and direct picking,
 deep links, the music toggle and audio state, Orbit lab presets/sliders/live
 readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, the
 Simulation / Real time switch, and the Eclipse lab's solar/lunar views, node
@@ -377,8 +394,8 @@ a unit quiz through changing an answer, a nearly perfect attempt, retrying for
 a perfect score, persisting the best score, and reopening quizzes by deep link,
 checks the star-field clock, its pause behaviour, and a distant meteor, and
 checks a seeded progress dashboard and its confirmed reset, and switches among
-all four languages while verifying translated hubs, lessons, quizzes, fact
-cards, language persistence, and the shared URL state.
+all four languages while verifying translated hubs, achievements, lessons,
+quizzes, fact cards, language persistence, and the shared URL state.
 
 ## Under the hood
 
@@ -396,7 +413,7 @@ The main modules are:
 | [`src/data/lessons.ts`](src/data/lessons.ts) | Authored mini-lesson content and the curriculum target |
 | [`src/data/quizzes.ts`](src/data/quizzes.ts) | Three unit quizzes with questions, options, and explanations |
 | [`src/i18n/`](src/i18n) | Locale selection, UI dictionaries, translated lesson, quiz, and body overlays, and static-shell localization |
-| [`src/domain/`](src/domain) | Fact formatting, illustrative motion, Kepler solver, Moon-phase model, eclipse geometry, real-time pace helpers, star-layer generation, lesson and quiz progress, daily activity and unified progress summary, seeded PRNG |
+| [`src/domain/`](src/domain) | Fact formatting, illustrative motion, Kepler solver, Moon-phase model, eclipse geometry, real-time pace helpers, star-layer generation, lesson and quiz progress, daily activity, unified progress summary, achievement evaluation, seeded PRNG |
 | [`src/scene/Planetarium.ts`](src/scene/Planetarium.ts) | Three.js scene, labels, camera choreography, picking, animation |
 | [`src/scene/OrbitLab.ts`](src/scene/OrbitLab.ts) | Canvas 2D orbit diagram, Kepler motion, velocity arrow, equal-area wedges |
 | [`src/scene/MoonPhases.ts`](src/scene/MoonPhases.ts) | Canvas 2D Earth–Moon geometry and Earth-view phase inset |
@@ -406,14 +423,14 @@ The main modules are:
 | [`src/scene/sunGlow.ts`](src/scene/sunGlow.ts) | Procedural solar halo |
 | [`src/audio/ambientMusic.ts`](src/audio/ambientMusic.ts) | Generative Web Audio space-ambient soundtrack |
 | [`src/ui/app.ts`](src/ui/app.ts) | Lab modes, controls, readouts, URL state, loading/fallback states |
-| [`src/ui/LessonsView.ts`](src/ui/LessonsView.ts) | Lesson and quiz hub, progress dashboard and reset, four-step player, checks, review screens, and local progress |
+| [`src/ui/LessonsView.ts`](src/ui/LessonsView.ts) | Lesson and quiz hub, progress dashboard, achievements and unlock notices, reset, four-step player, checks, review screens, and local progress |
 | [`tests/unit/`](tests/unit) | Vitest checks for data and pure helpers |
 | [`tests/e2e/`](tests/e2e) | Playwright browser scenarios |
 
-The later product vision includes optional badges and further gamification on
-top of the completed ten-lesson curriculum, three unit quizzes, and the
-progress summary. Everything is intended to stay in one browser tab, on any
-device, without installation, accounts, ads, or tracking.
+The later product vision includes further gamification and mobile polish on top
+of the completed ten-lesson curriculum, three unit quizzes, the progress
+summary, and achievements. Everything is intended to stay in one browser tab,
+on any device, without installation, accounts, ads, or tracking.
 
 ## Who it is for
 
@@ -440,7 +457,8 @@ device, without installation, accounts, ads, or tracking.
 | **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks | Implemented on `main` (completed in release 0.3.0) |
 | **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | Implemented on `main` (completed in release 0.4.0) |
 | **v0.6** | Progress dashboard, daily streaks, confirmed reset | 1 week | Implemented on `main` (release 0.6.0) |
-| **v1.0** | Badges, further gamification, mobile and accessibility polish | 4 weeks | Planned |
+| **v0.7** | Achievement badges and unlock notices | 1 week | Implemented on `main` (release 0.7.0) |
+| **v1.0** | Further gamification, mobile and accessibility polish | 4 weeks | Planned |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list of goals and scientific
 scope. Estimates are plans, not delivery commitments.
@@ -480,7 +498,7 @@ astrolab-school/
 ├── src/
 │   ├── audio/               Generative Web Audio ambient soundtrack
 │   ├── data/                NASA reference data, scene definitions, orbit presets, lessons, quizzes
-│   ├── domain/              Fact formatting, motion, Kepler orbits, Moon phases, eclipses, lesson and quiz progress, activity and summary
+│   ├── domain/              Fact formatting, motion, Kepler orbits, Moon phases, eclipses, lesson and quiz progress, activity, summary, achievements
 │   ├── i18n/                Language selection, UI dictionaries, translated lesson, quiz, and body content
 │   ├── scene/               Three.js planetarium and Canvas 2D labs
 │   ├── ui/                  Accessible interface state, lesson player, rendering

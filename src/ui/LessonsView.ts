@@ -36,6 +36,11 @@ import {
   serializeActivityProgress,
   summarizeLearningProgress,
 } from '../domain/progress';
+import {
+  type AchievementStatus,
+  earnedAchievementCount,
+  evaluateAchievements,
+} from '../domain/achievements';
 import { t } from '../i18n/translate';
 
 export const LESSON_STORAGE_KEY = 'astrolab-school.lesson-progress.v1';
@@ -99,6 +104,7 @@ export class LessonsView {
   private quizProgress: QuizProgressState;
   private activityProgress: ActivityProgressState;
   private confirmReset = false;
+  private newAchievementIds = new Set<string>();
 
   constructor(
     private readonly root: HTMLElement,
@@ -153,6 +159,7 @@ export class LessonsView {
     this.wrongOption = null;
     this.labOpened = false;
     this.confirmReset = false;
+    this.newAchievementIds = new Set();
     this.root.scrollTop = 0;
     this.render('#lesson-hub-title');
     if (!options.silent) this.options.onStateChange();
@@ -176,6 +183,7 @@ export class LessonsView {
     this.wrongOption = null;
     this.labOpened = false;
     this.confirmReset = false;
+    this.newAchievementIds = new Set();
     this.root.scrollTop = 0;
     this.render('#lesson-title');
     if (!options.silent) this.options.onStateChange();
@@ -192,6 +200,7 @@ export class LessonsView {
     this.wrongOption = null;
     this.labOpened = false;
     this.confirmReset = false;
+    this.newAchievementIds = new Set();
     this.quizId = quiz.id;
     const lastAnswers = quizLastAnswers(quiz, this.quizProgress);
     if (lastAnswers) {
@@ -277,6 +286,7 @@ export class LessonsView {
     this.progress = emptyLessonProgress();
     this.quizProgress = emptyQuizProgress();
     this.activityProgress = emptyActivityProgress();
+    this.newAchievementIds = new Set();
     try {
       window.localStorage.removeItem(LESSON_STORAGE_KEY);
       window.localStorage.removeItem(QUIZ_STORAGE_KEY);
@@ -284,6 +294,121 @@ export class LessonsView {
     } catch {
       // Storage may be unavailable; the in-memory state is still cleared.
     }
+  }
+
+  /* ----------------------------------------------------------- achievements */
+
+  private achievementStatuses(): readonly AchievementStatus[] {
+    return evaluateAchievements(
+      this.lessons,
+      this.progress,
+      this.quizzes,
+      this.quizProgress,
+      this.activityProgress,
+    );
+  }
+
+  private earnedAchievementIds(): ReadonlySet<string> {
+    return new Set(
+      this.achievementStatuses()
+        .filter((achievement) => achievement.earned)
+        .map((achievement) => achievement.id),
+    );
+  }
+
+  /** Compare against a snapshot and remember which badges just unlocked. */
+  private captureNewAchievements(
+    before: ReadonlySet<string>,
+  ): readonly AchievementStatus[] {
+    const newlyEarned = this.achievementStatuses().filter(
+      (achievement) => achievement.earned && !before.has(achievement.id),
+    );
+    for (const achievement of newlyEarned) {
+      this.newAchievementIds.add(achievement.id);
+    }
+    return newlyEarned;
+  }
+
+  private achievementName(achievement: AchievementStatus): string {
+    if (achievement.category === 'units') {
+      const quiz = this.quizzes.find((item) => item.id === achievement.quizId);
+      return t('achievement.unit.title', { title: quiz?.title ?? achievement.id });
+    }
+    return t(`achievement.${achievement.id}.title`);
+  }
+
+  private achievementDescription(achievement: AchievementStatus): string {
+    if (achievement.category === 'units') return t('achievement.unit.description');
+    return t(`achievement.${achievement.id}.description`);
+  }
+
+  private achievementAnnouncement(newlyEarned: readonly AchievementStatus[]): string {
+    if (newlyEarned.length === 0) return '';
+    return ` ${t('achievement.announce', {
+      names: newlyEarned.map((achievement) => this.achievementName(achievement)).join(', '),
+    })}`;
+  }
+
+  private achievementsMarkup(): string {
+    const achievements = this.achievementStatuses();
+    const earned = earnedAchievementCount(achievements);
+    const cards = achievements
+      .map((achievement) => {
+        const percent =
+          achievement.target > 0
+            ? Math.round((achievement.current / achievement.target) * 100)
+            : 0;
+        const status = achievement.earned
+          ? t('achievement.earned')
+          : t('achievement.locked');
+        const progress =
+          achievement.target > 0
+            ? `<div class="achievement-progress">
+                <div class="achievement-progress-track" aria-hidden="true"><span style="width: ${percent}%"></span></div>
+                <span class="achievement-progress-text">${escapeHtml(t('achievement.progress', { current: achievement.current, target: achievement.target }))}</span>
+              </div>`
+            : '';
+        return `
+          <li class="achievement-card${achievement.earned ? ' is-earned' : ''}" style="--achievement-accent: ${escapeHtml(achievement.accent)}">
+            <span class="achievement-symbol" aria-hidden="true">${escapeHtml(achievement.symbol)}</span>
+            <div class="achievement-body">
+              <div class="achievement-title-row">
+                <span class="achievement-title">${escapeHtml(this.achievementName(achievement))}</span>
+                <span class="achievement-status">${escapeHtml(status)}</span>
+              </div>
+              <p class="achievement-description">${escapeHtml(this.achievementDescription(achievement))}</p>
+              ${progress}
+            </div>
+          </li>`;
+      })
+      .join('');
+    return `
+      <section class="achievements-section" aria-labelledby="achievements-title">
+        <div class="lesson-section-head">
+          <h3 id="achievements-title" class="lesson-section-title">${t('achievement.sectionTitle')}</h3>
+          <span class="lesson-section-note">${escapeHtml(t('achievement.sectionNote', { earned, total: achievements.length }))}</span>
+        </div>
+        <ul class="achievement-list">${cards}</ul>
+      </section>`;
+  }
+
+  private newAchievementsMarkup(): string {
+    if (this.newAchievementIds.size === 0) return '';
+    const newlyEarned = this.achievementStatuses().filter((achievement) =>
+      this.newAchievementIds.has(achievement.id),
+    );
+    if (newlyEarned.length === 0) return '';
+    const names = newlyEarned
+      .map((achievement) => this.achievementName(achievement))
+      .join(' · ');
+    return `
+      <div class="achievement-unlock">
+        <span class="achievement-unlock-mark" aria-hidden="true">★</span>
+        <div class="achievement-unlock-body">
+          <p class="achievement-unlock-title">${t('achievement.newHeading')}</p>
+          <p class="achievement-unlock-names">${escapeHtml(names)}</p>
+        </div>
+      </div>`;
   }
 
   /* ------------------------------------------------------------- rendering */
@@ -465,6 +590,7 @@ export class LessonsView {
             }
           </div>
         </section>
+        ${this.achievementsMarkup()}
         <ol class="lesson-flow" aria-label="${escapeHtml(t('lesson.hub.flowAria'))}">${flow}</ol>
         <div class="lesson-section-head">
           <h3 class="lesson-section-title">${t('lesson.hub.miniTitle')}</h3>
@@ -702,6 +828,7 @@ export class LessonsView {
         <h3 class="lesson-complete-title" tabindex="-1">${t('lesson.summary.title')}</h3>
         <p class="lesson-complete-copy">${escapeHtml(lesson.takeaway)}</p>
         <p class="lesson-complete-score">${escapeHtml(t('lesson.summary.score', { total: lesson.questions.length }))}</p>
+        ${this.newAchievementsMarkup()}
         <div class="lesson-actions lesson-actions--center">
           <button class="lesson-secondary" type="button" data-action="goto-step" data-step="goal"><span aria-hidden="true">←</span> ${t('lesson.summary.reviewIdea')}</button>
           <button class="lesson-secondary" type="button" data-action="review-questions">${t('lesson.summary.reviewQuestions')}</button>
@@ -826,6 +953,7 @@ export class LessonsView {
         <div class="quiz-score" role="status"><strong>${score}</strong><span>${escapeHtml(t('quiz.score', { total }))}</span></div>
         <h3 class="quiz-results-title" tabindex="-1">${heading}</h3>
         <p class="quiz-result-note">${escapeHtml(t(attempts === 1 ? 'quiz.bestNoteOne' : 'quiz.bestNoteMany', { best, total, attempts }))}</p>
+        ${this.newAchievementsMarkup()}
       </div>
       <ol class="quiz-review">${reviews}</ol>
       <div class="lesson-actions">
@@ -875,6 +1003,9 @@ export class LessonsView {
     if (action === 'goto-step') {
       const step = target.dataset.step;
       if (LESSON_STEPS.some((item) => item.id === step)) {
+        if (this.step === 'check' && this.showSummary) {
+          this.newAchievementIds = new Set();
+        }
         this.goToStep(step as LessonStepId);
       }
       return;
@@ -897,6 +1028,7 @@ export class LessonsView {
       return;
     }
     if (action === 'review-questions') {
+      this.newAchievementIds = new Set();
       this.reviewMode = true;
       this.showSummary = false;
       this.questionIndex = 0;
@@ -924,6 +1056,7 @@ export class LessonsView {
       return;
     }
     if (action === 'retry-quiz') {
+      this.newAchievementIds = new Set();
       this.retryQuiz();
     }
   };
@@ -985,6 +1118,7 @@ export class LessonsView {
     ) {
       return;
     }
+    const earnedBefore = this.earnedAchievementIds();
     this.recordActivity();
     if (optionIndex === question.correctIndex) {
       const nextProgress = recordCorrectAnswer(
@@ -997,20 +1131,23 @@ export class LessonsView {
         this.progress = nextProgress;
         this.persistProgress();
       }
+      const newlyEarned = this.captureNewAchievements(earnedBefore);
       this.wrongOption = null;
       this.render('[data-action="next-question"]');
       this.root
         .querySelector<HTMLElement>('[data-action="next-question"]')
         ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      this.options.onAnnounce(
-        isLessonComplete(lesson, this.progress)
-          ? t('lesson.announce.correctAll')
-          : t('lesson.announce.correct'),
-      );
+      const baseMessage = isLessonComplete(lesson, this.progress)
+        ? t('lesson.announce.correctAll')
+        : t('lesson.announce.correct');
+      this.options.onAnnounce(`${baseMessage}${this.achievementAnnouncement(newlyEarned)}`);
     } else {
+      const newlyEarned = this.captureNewAchievements(earnedBefore);
       this.wrongOption = optionIndex;
       this.render(`[data-action="answer"][data-option-index="${optionIndex}"]`);
-      this.options.onAnnounce(t('lesson.announce.notQuite'));
+      this.options.onAnnounce(
+        `${t('lesson.announce.notQuite')}${this.achievementAnnouncement(newlyEarned)}`,
+      );
     }
   }
 
@@ -1085,20 +1222,22 @@ export class LessonsView {
     if (!quiz || this.quizPhase !== 'questions') return;
     const answers = this.quizAnswers.map((answer) => answer ?? -1);
     if (!answersAreComplete(quiz, answers)) return;
+    const earnedBefore = this.earnedAchievementIds();
     this.recordActivity();
     const nextProgress = recordQuizAttempt(this.quizProgress, quiz, answers);
     if (nextProgress !== this.quizProgress) {
       this.quizProgress = nextProgress;
       this.persistQuizProgress();
     }
+    const newlyEarned = this.captureNewAchievements(earnedBefore);
     this.quizPhase = 'results';
     this.root.scrollTop = 0;
     this.render('.quiz-results-title');
     this.options.onAnnounce(
-      t('quiz.announceChecked', {
+      `${t('quiz.announceChecked', {
         score: scoreQuiz(quiz, answers),
         total: quiz.questions.length,
-      }),
+      })}${this.achievementAnnouncement(newlyEarned)}`,
     );
   }
 

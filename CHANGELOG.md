@@ -6,6 +6,28 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-31
+
+### Added
+
+- **Achievement badges** on the Lessons hub: ten badges for lesson
+  milestones (first lesson, five lessons, the whole curriculum), perfect quiz
+  scores (first perfect score and all three quizzes), mastery of each unit
+  (every lesson in the unit plus its quiz), and practice streaks of three and
+  seven days. Each badge shows its earned or locked state and progress toward
+  the target.
+- A **Badge unlocked** notice on lesson completion and quiz result screens,
+  including the names of the new badges, with a matching screen-reader
+  announcement.
+- Achievement titles, descriptions, status labels, and notices in English,
+  Spanish, Russian, and Turkish.
+
+### Changed
+
+- Badges are derived from the existing lesson, quiz, and activity records, so
+  no storage key changes and learners with existing progress receive credit
+  immediately. Resetting progress clears the badges with their records.
+
 ## [0.6.0] — 2026-12-31
 
 ### Added

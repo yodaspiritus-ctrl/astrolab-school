@@ -1,10 +1,10 @@
 # Publication images
 
 High-resolution captures of the AstroLab School interface for the README,
-presentations, and social posts: the v0.6.0 Solar System labs with the layered
+presentations, and social posts: the v0.7.0 Solar System labs with the layered
 starry sky, the four-language interface, and the complete Lessons section with
-the unified progress dashboard, all ten mini-lessons, and three unit quizzes.
-Most desktop
+the unified progress dashboard, achievement badges, all ten mini-lessons, and
+three unit quizzes. Most desktop
 images are 2880×1800 (2× of a 1440×900 viewport); the lesson Idea and Check
 images and the quiz questions use a 1440×1000 viewport (2880×2000), the quiz
 results use a 1440×1200 viewport (2880×2400), and the full lesson-and-quiz hub
@@ -22,7 +22,8 @@ uses a 1440×1500 viewport (2880×3000). Mobile images are 780×1688 (2× of
 | [`experiment-orbit.jpg`](experiment-orbit.jpg) | 2880×1800 | Orbit lab with the comet preset and equal-area wedges enabled |
 | [`observe-moon.jpg`](observe-moon.jpg) | 2880×1800 | Moon phases at First Quarter, including the view from Earth |
 | [`explain-eclipses.jpg`](explain-eclipses.jpg) | 2880×1800 | The solar eclipse view with the node line, tilted orbit, and shadow cones |
-| [`lesson-hub.jpg`](lesson-hub.jpg) | 2880×3000 | The Lessons hub with the unified progress dashboard, four-step flow, all ten lesson cards, and three unit quizzes |
+| [`lesson-hub.jpg`](lesson-hub.jpg) | 2880×3000 | The Lessons hub with the progress dashboard, achievement badges, four-step flow, all ten lesson cards, and three unit quizzes |
+| [`achievements.jpg`](achievements.jpg) | 2880×2400 | The top of the Lessons hub with the progress dashboard and achievement badges after three lessons, a perfect quiz, and a three-day streak |
 | [`lesson-idea.jpg`](lesson-idea.jpg) | 2880×2000 | The Moon lesson at its Idea step, with three short explanations and the key idea |
 | [`lesson-try.jpg`](lesson-try.jpg) | 2880×1800 | The Try it step, with the task instructions and the button that opens the Moon lab |
 | [`lesson-check.jpg`](lesson-check.jpg) | 2880×2000 | A check question after a wrong answer, showing the low-stakes feedback and retry |

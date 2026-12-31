@@ -8,10 +8,11 @@ complete (release 0.4.0): all ten mini-lessons and three unit quizzes are on
 and rare distant meteors. Release 0.5.0 adds full English, Spanish, Russian, and
 Turkish versions of the interface and learning content. Release 0.6.0 starts
 the v1.0 work with a unified progress dashboard, daily practice streaks, and a
-confirmed local reset. The application has not yet been publicly deployed.
-Timelines are planning estimates, not commitments. Progress is tracked through
-issues and milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md)
-for what is currently implemented.
+confirmed local reset; release 0.7.0 adds ten achievement badges derived from
+that progress. The application has not yet been publicly deployed. Timelines
+are planning estimates, not commitments. Progress is tracked through issues
+and milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md) for
+what is currently implemented.
 
 ## Release milestones
 
@@ -21,7 +22,8 @@ for what is currently implemented.
 | **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks | Implemented on `main` (release 0.3.0) |
 | **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | Implemented on `main` (release 0.4.0) |
 | **v0.6** | Progress dashboard, daily streaks, confirmed reset | 1 week | Implemented on `main` (release 0.6.0) |
-| **v1.0** | Badges, further gamification, mobile and accessibility polish | 4 weeks | Planned |
+| **v0.7** | Achievement badges and unlock notices | 1 week | Implemented on `main` (release 0.7.0) |
+| **v1.0** | Further gamification, mobile and accessibility polish | 4 weeks | Planned |
 
 ## Short-term goals (6–12 months)
 
@@ -130,5 +132,21 @@ The first v1.0 step is implemented on `main`:
   and attempts, and streak history together. Existing lesson and quiz records
   keep their original storage keys and formats.
 
-The next milestone, v1.0, adds badges and further gamification, expands the
-progress features, and brings mobile and accessibility polish.
+## Achievements (release 0.7.0)
+
+Ten badges extend the progress foundation:
+
+- **Lesson milestones** — first lesson, five lessons, and the full curriculum.
+- **Quiz excellence** — a first perfect score and all three unit quizzes
+  passed with every answer correct.
+- **Unit mastery** — one badge per unit quiz, earned by completing every
+  lesson in that unit and passing its quiz.
+- **Practice streaks** — three and seven consecutive active days, based on the
+  best streak so far so an earned badge stays earned.
+
+Achievements are calculated from existing local records rather than stored
+separately. The hub shows their state and target progress, and finishing a
+lesson or quiz that unlocks a badge shows an unlock notice.
+
+The next milestone, v1.0, adds further gamification, expands the progress
+features, and brings mobile and accessibility polish.
