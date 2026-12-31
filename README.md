@@ -11,10 +11,50 @@ The application is intended to run in any modern browser, with no installation a
 > the project is not yet publicly deployed. The **v0.2** roadmap scope is now
 > complete. Mini-lessons, quizzes, and progress are planned for v0.3 and v1.0.
 
-![AstroLab School v0.3: the desktop 3D planetarium](docs/screenshots/desktop-overview.jpg)
+![AstroLab School v0.3: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
 
 *The 3D planetarium. Sizes, distances, positions, and motion are schematic; the
 open fact card uses NASA reference data.*
+
+## The learning flow
+
+Four labs, one loop: choose a world, change a variable, observe the result, then explain the science.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/showcase/explore-earth.jpg" alt="3D planetarium focused on Earth with the fact card open" width="100%">
+      <br><br>
+      <strong>1 · Explore</strong> — Fly to any world and read its NASA reference card.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/showcase/experiment-orbit.jpg" alt="Orbit lab showing a comet orbit with equal-area wedges" width="100%">
+      <br><br>
+      <strong>2 · Experiment</strong> — Stretch an orbit and watch speed and period respond.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/showcase/observe-moon.jpg" alt="Moon phases lab at first quarter with the Earth-view inset" width="100%">
+      <br><br>
+      <strong>3 · Observe</strong> — Step through the lunar month from new moon to full.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/showcase/explain-eclipses.jpg" alt="Eclipse lab showing solar eclipse geometry, shadow cones, and the node line" width="100%">
+      <br><br>
+      <strong>4 · Explain</strong> — Tilt the lunar orbit and find the eclipse season.
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/showcase/mobile-overview.jpg" alt="AstroLab School on mobile: the 3D overview" width="24%">
+  <img src="docs/screenshots/showcase/mobile-orbit.jpg" alt="Orbit lab on mobile" width="24%">
+  <img src="docs/screenshots/showcase/mobile-moon.jpg" alt="Moon phases on mobile" width="24%">
+  <img src="docs/screenshots/showcase/mobile-eclipses.jpg" alt="Eclipses on mobile" width="24%">
+</p>
+
+*Every lab adapts to phones and classroom tablets: panels become a scrollable bottom sheet, and the Canvas 2D labs keep working when WebGL is unavailable.*
 
 ## Why AstroLab School?
 
@@ -45,8 +85,6 @@ Use the four tabs under the header to move between the labs.
 
 ### Orbit lab
 
-![Orbit lab showing a comet-like ellipse with equal-area sectors](docs/screenshots/desktop-orbit-comet.jpg)
-
 - **Start from a real-world anchor** — presets for Mercury, Venus, Earth, and
   Mars use approximate NASA reference elements; a clearly labeled illustrative
   comet adds a strongly eccentric example.
@@ -64,8 +102,6 @@ Use the four tabs under the header to move between the labs.
 Deep link: add `#orbit-lab` to the local preview URL.
 
 ### Moon phases
-
-![Moon phases lab showing the first quarter](docs/screenshots/desktop-moon-quarter.jpg)
 
 - **Look down on the Earth–Moon system** — sunlight arrives from the left.
   The Moon's sunlit half always faces the Sun, while an inset shows the phase
@@ -85,8 +121,6 @@ Deep link: add `#orbit-lab` to the local preview URL.
 Deep link: add `#moon-phases` to the local preview URL.
 
 ### Eclipses
-
-![Eclipse lab showing the node line and shadow cones](docs/screenshots/desktop-eclipses-solar.jpg)
 
 - **Compare solar and lunar** — the **Solar** view puts the Moon between the
   Sun and Earth at new moon; the **Lunar** view puts it on the far side at full
@@ -132,7 +166,9 @@ Deep link: add `#eclipses` to the local preview URL.
 - **Share a view** — the URL hash remembers the selected world or lab
   (`#earth`, `#orbit-lab`, `#moon-phases`, and so on).
 
-More interface screenshots are in [docs/screenshots](docs/screenshots).
+High-resolution publication captures, including a 1280×640 GitHub social card,
+live in [docs/screenshots/showcase](docs/screenshots/showcase); the full desktop
+and mobile set is in [docs/screenshots](docs/screenshots).
 
 ## How the labs model the science
 

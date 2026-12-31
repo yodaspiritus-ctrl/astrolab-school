@@ -1,21 +1,30 @@
 # Screenshot Attribution
 
-The images in this folder are screenshots of the AstroLab School v0.3.1
-application (the 3D planetarium, Orbit lab, Moon phases, and Eclipses) in
-desktop and mobile Chromium, captured on 31 December 2026.
+The images in this folder and its `showcase/` subfolder are screenshots of the
+AstroLab School v0.3.1 application (the 3D planetarium, Orbit lab, Moon phases,
+and Eclipses) in desktop and mobile Chromium, captured on 31 December 2026.
+The showcase set is rendered at twice the CSS resolution for publication.
 
 - **Interface, 3D scene arrangement, and project text:** AstroLab School
   contributors, licensed under CC BY-SA 4.0.
 - **Planet, Moon, Sun, and ring textures visible in the scenes:** Solar System
   Scope (INOVE), *Solar Textures*, licensed under CC BY 4.0. Original source:
   <https://www.solarsystemscope.com/textures/>.
-- **Orbit lab and Moon phases drawings:** original AstroLab School Canvas 2D
-  visualizations, which also use the Earth, Moon, and planet textures above.
+- **Orbit lab, Moon phases, and Eclipses drawings:** original AstroLab School
+  Canvas 2D visualizations, which also use the Earth, Moon, and planet textures
+  above.
 - **Reference data shown in the fact card:** NASA NSSDCA planetary, Sun, and
   Moon fact sheets.
 
 The JPEG files are compressed screenshots of the canvases and interface; no
-content was removed or edited beyond browser rendering and JPEG encoding.
+content was removed or edited beyond browser rendering, JPEG encoding, and
+downscaling of the 2× showcase captures.
+
+`showcase/social-preview.jpg` is a publication cover built from
+`showcase/hero-overview.jpg` plus original AstroLab School title, tagline, and
+dark background artwork. Its layout and typography are released under
+CC BY-SA 4.0. All screenshots show the real application; no interface mockups
+are used.
 
 When reusing a screenshot, retain the credits above and the links to the
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and
