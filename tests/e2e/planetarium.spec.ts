@@ -473,7 +473,7 @@ test.describe('AstroLab School mini-lessons', () => {
     await expect(page.locator('.lesson-progress-value')).toContainText(
       /0\s+of\s+\d+\s+lessons?\s+complete/,
     );
-    await expect(page.locator('.lesson-card')).toHaveCount(5);
+    await expect(page.locator('.lesson-card')).toHaveCount(10);
 
     await page
       .getByRole('button', { name: /Why does the Moon change shape\?/ })
@@ -592,7 +592,7 @@ test.describe('AstroLab School mini-lessons', () => {
 
     await page.goto('/#lessons');
     await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
-    await expect(page.locator('.lesson-card')).toHaveCount(5);
+    await expect(page.locator('.lesson-card')).toHaveCount(10);
 
     // Solar eclipse lesson from the hub.
     await page
@@ -672,6 +672,86 @@ test.describe('AstroLab School mini-lessons', () => {
     ).toEqual({ preset: 'comet', sectors: false, motion: false });
     await expect(page.locator('#orbit-sectors')).not.toBeChecked();
     await expect(page.getByRole('button', { name: 'Resume orbit simulation' })).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
+  test('opens the Kepler third law and planetarium lessons with their tasks ready', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#lessons');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(page.locator('.lesson-card')).toHaveCount(10);
+
+    const openTask = async (lessonId: string, labLabel: string): Promise<void> => {
+      await page.evaluate((id) => window.__astrolab?.openLesson(id), lessonId);
+      await page.getByRole('button', { name: 'Start with the idea' }).click();
+      await page.getByRole('button', { name: 'Try it in the lab' }).click();
+      await page.getByRole('button', { name: `Open ${labLabel}`, exact: true }).click();
+    };
+    const labState = () =>
+      page.evaluate(() => {
+        const state = window.__astrolab?.getState();
+        return {
+          mode: state?.mode,
+          selected: state?.selected,
+          preset: state?.orbitPresetId,
+          sectors: state?.orbitShowSectors,
+          motion: state?.motionOn,
+        };
+      });
+
+    // Kepler's third law: paused Earth preset with the T² = a³ check ready.
+    await openTask('kepler-third-law', 'Orbit lab');
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+      .toBe('orbit-lab');
+    expect(await labState()).toMatchObject({
+      preset: 'earth',
+      sectors: false,
+      motion: false,
+    });
+    await expect(page.locator('#orbit-kepler')).toHaveText('1.000 = 1.000');
+
+    // A tour and the scale lesson open the planetarium paused on the overview.
+    for (const lessonId of ['solar-system-tour', 'solar-system-scale']) {
+      await openTask(lessonId, 'Planetarium');
+      await expect
+        .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+        .toBe('planetarium');
+      expect(await labState()).toMatchObject({
+        selected: 'overview',
+        motion: false,
+      });
+      await expect(
+        page.getByRole('heading', { level: 2, name: 'The Solar System' }),
+      ).toBeVisible();
+    }
+
+    // Earth's day/year lesson opens focused on Earth with motion running.
+    await openTask('earth-day-year-tilt', 'Planetarium');
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().selected))
+      .toBe('earth');
+    expect(await labState()).toMatchObject({ mode: 'planetarium', motion: true });
+    await expect(page.getByRole('heading', { level: 2, name: 'Earth' })).toBeVisible();
+    await expect(page.locator('#info-facts')).toContainText('Rotation period');
+    await expect(page.locator('#info-facts')).toContainText('23.4°');
+
+    // The planet-family lesson opens paused on Jupiter.
+    await openTask('rocky-and-giant-planets', 'Planetarium');
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().selected))
+      .toBe('jupiter');
+    expect(await labState()).toMatchObject({ motion: false });
+    await expect(page.getByRole('heading', { level: 2, name: 'Jupiter' })).toBeVisible();
 
     expect(errors).toEqual([]);
   });

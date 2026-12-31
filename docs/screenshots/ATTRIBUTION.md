@@ -2,9 +2,9 @@
 
 The images in this folder and its `showcase/` subfolder are screenshots of the
 AstroLab School v0.3.1 application (the 3D planetarium, Orbit lab, Moon phases,
-and Eclipses) and the Lessons preview with five mini-lessons in desktop and
-mobile Chromium, captured on 31 December 2026. The showcase set is rendered at
-twice the CSS resolution for publication.
+and Eclipses) and the complete ten-lesson Lessons set in desktop and mobile
+Chromium, captured on 31 December 2026. The showcase set is rendered at twice
+the CSS resolution for publication.
 
 - **Interface, 3D scene arrangement, and project text:** AstroLab School
   contributors, licensed under CC BY-SA 4.0.

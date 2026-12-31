@@ -8,10 +8,10 @@ The application is intended to run in any modern browser, with no installation a
 
 > **Project status:** **v0.3.1 Solar System labs** is implemented on `main`. The
 > planetarium, Orbit lab, Moon phases, and Eclipses labs are playable locally;
-> the first five mini-lessons are available in the new **Lessons** tab as a
-> preview. The project is not yet publicly deployed. The **v0.2** roadmap scope
-> is complete; the remaining five mini-lessons, three quizzes, and progress
-> features are planned for v0.3 and v1.0.
+> the full set of ten mini-lessons is available in the new **Lessons** tab.
+> The project is not yet publicly deployed. The **v0.2** roadmap scope is
+> complete; three unit quizzes and expanded progress features are planned for
+> the rest of v0.3 and v1.0.
 
 ![AstroLab School v0.3: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
 
@@ -146,15 +146,16 @@ Deep link: add `#eclipses` to the local preview URL.
 ![The first mini-lesson, with the Idea step open](docs/screenshots/showcase/lesson-idea.jpg)
 
 - **Follow a short guided path** — each mini-lesson moves through four steps:
-  **Goal**, **Idea**, **Try it**, and **Check**. Five lessons are available
-  now: **Why does the Moon change shape?**, **When the Moon covers the Sun**,
-  **Why not every full moon?**, **Orbits are ellipses**, and **Equal areas,
-  unequal speeds**. Five more are on the way.
+  **Goal**, **Idea**, **Try it**, and **Check**. All ten lessons are available
+  now: Moon phases, solar and lunar eclipses, all three of Kepler's laws, a
+  tour of the Solar System and its scale, Earth's day, year, and tilt, and
+  rocky versus giant planets.
 - **Try the idea in a lab** — every lesson opens a lab with its task ready. The
   Moon lesson starts in Moon lab paused at First Quarter, the eclipse lessons
-  start in Solar and Lunar mode, and the Kepler lessons use the Orbit lab's
-  Comet preset and equal-area wedges. Learners return through the **Lessons**
-  tab, and the lesson remembers the step they were on.
+  start in Solar and Lunar mode, the Kepler lessons use Orbit lab presets and
+  equal-area wedges, and the planetarium lessons open on the overview, Earth,
+  or Jupiter with motion paused or running as needed. Learners return through
+  the **Lessons** tab, and the lesson remembers the step they were on.
 - **Check what you noticed** — three low-stakes questions give immediate
   feedback and an explanation. A wrong answer can be tried again, and the
   lesson is marked complete once all three checks are solved.
@@ -276,21 +277,21 @@ pnpm exec playwright install chromium   # first browser-test run only
 pnpm test:e2e
 ```
 
-The unit suite currently includes **66 checks**: the reference dataset, fact
+The unit suite currently includes **67 checks**: the reference dataset, fact
 formatting, illustrative motion, the seeded generator, ambient harmony, a
 Kepler-equation solver, Kepler's third law, the vis-viva speed law, equal-area
 sector comparison, the Moon phase model, the real-time pace helpers, and the
 eclipse angular geometry (umbra, overlap area, solar/lunar classification,
 eclipse season), plus mini-lesson content, answer validation, and browser-local
-progress. The Playwright suite runs **18
+progress. The Playwright suite runs **20
 scenarios** in desktop and mobile Chromium: the 3D scene and direct picking,
 deep links, the music toggle and audio state, Orbit lab presets/sliders/live
 readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, the
 Simulation / Real time switch, and the Eclipse lab's solar/lunar views, node
 and inclination sliders, eclipse-season status, and local pause control. It
 also walks through the first mini-lesson: hub → lesson steps → Moon lab task →
-checks → saved progress after a reload, and verifies that the eclipse and
-Kepler lessons open their labs with the expected setup.
+checks → saved progress after a reload, and verifies that the eclipse, Kepler,
+and planetarium lessons open their labs with the expected setup.
 
 ## Under the hood
 
@@ -347,7 +348,7 @@ browser tab, on any device, without installation, accounts, ads, or tracking.
 |---|---|---|---|
 | **v0.1** | 3D planetarium, camera controls, star field | 3 weeks | Implemented on `main` |
 | **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks | Implemented on `main` (completed in release 0.3.0) |
-| **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | In progress: Lessons framework and first five mini-lessons on `main` |
+| **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | In progress: Lessons framework and all ten mini-lessons on `main` |
 | **v1.0** | Gamification, progress, mobile layout | 4 weeks | Planned |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list of goals and scientific

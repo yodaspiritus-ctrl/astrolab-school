@@ -32,12 +32,25 @@ and versions follow [Semantic Versioning](https://semver.org/).
     perihelion and aphelion labels, and eccentricity.
   - **Equal areas, unequal speeds** — Kepler's second law with the Comet preset
     and equal-area wedges switched on; the lab runs so speed can be observed.
+- Five lessons complete the ten-lesson curriculum:
+  - **Farther out, a longer year** — Kepler's third law, T² = a³, using the
+    paused Earth preset and the Orbit lab's check readout.
+  - **A tour of the Solar System** — planet order and groups on the paused
+    planetarium overview.
+  - **A day, a year, and a tilt** — rotation, orbit, and Earth's 23.4° axial
+    tilt; the planetarium opens focused on Earth with motion running unless
+    reduced motion is requested.
+  - **Rocky worlds and gas giants** — comparing diameters and planet families
+    on the paused planetarium view of Jupiter.
+  - **How big is the Solar System?** — astronomical units and why the model
+    compresses distance.
+- The Lessons hub now shows all ten lesson cards with progress out of ten, and
+  each task card describes how its lab will open.
 - Five-tab mode navigation now uses short visible labels (`3D`, `Orbit`,
   `Moon`, `Eclipses`, `Lessons`) on narrow phones while keeping full
   accessible names and desktop labels.
 
-The remaining five mini-lessons and three quizzes are still in progress for the
-next milestone.
+The three unit quizzes are still in progress for the next milestone.
 
 ## [0.3.1] — 2026-12-31
 

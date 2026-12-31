@@ -23,6 +23,17 @@ describe('mini-lesson content', () => {
     expect(MINI_LESSONS.length).toBeLessThanOrEqual(PLANNED_LESSON_COUNT);
   });
 
+  it('completes the ten-lesson curriculum and uses all four labs', () => {
+    expect(MINI_LESSONS).toHaveLength(10);
+    expect(MINI_LESSONS.map((lesson) => lesson.number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+    ]);
+    expect(new Set(MINI_LESSONS.map((lesson) => lesson.id)).size).toBe(10);
+    expect(new Set(MINI_LESSONS.map((lesson) => lesson.lab))).toEqual(
+      new Set(['moon-phases', 'eclipses', 'orbit-lab', 'planetarium']),
+    );
+  });
+
   it('contains the Moon phases lesson with a complete four-step path', () => {
     const lesson = findMiniLesson('moon-phases');
     expect(lesson).toBeDefined();
