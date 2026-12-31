@@ -1,7 +1,7 @@
 # Publication images
 
 High-resolution captures of the AstroLab School interface for the README,
-presentations, and social posts: the v0.8.0 Solar System labs with the layered
+presentations, and social posts: the v0.8.1 Solar System labs with the layered
 starry sky, the four-language interface, and the complete Lessons section with
 glass windows, an animated asteroid sky, the unified progress dashboard,
 achievement badges, all ten mini-lessons, and three unit quizzes. Most desktop

@@ -6,13 +6,23 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.1] — 2027-01-01
+
+### Changed
+
+- **Asteroids no longer draw a trail.** The gradient streak behind each rock
+  was removed; the bodies now move as plain silhouettes over the star field.
+- **Three distinct asteroid types.** The scene shows a small icy shard
+  (9 px), a warm-gray cratered rock (18 px), and a large dark boulder (32 px).
+  Each has its own outline, shading, craters, and drift speed; the larger
+  bodies move more slowly for a sense of depth.
+
 ## [0.8.0] — 2026-12-31
 
 ### Added
 
 - **Animated sky behind the Lessons window.** The hub, lesson player, and
-  quiz screens share a scene of three drifting asteroids with soft trails over
-  a star field. The objects are small DOM elements moved by CSS transforms, so
+  quiz screens share a scene of three drifting asteroids over a star field. The objects are small DOM elements moved by CSS transforms, so
   they are composited without a JavaScript draw loop. The animation pauses
   when the Lessons tab is inactive, another browser tab hides the page, or
   `prefers-reduced-motion` is set; under reduced motion the objects stay

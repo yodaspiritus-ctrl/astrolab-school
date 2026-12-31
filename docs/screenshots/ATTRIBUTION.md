@@ -1,7 +1,7 @@
 # Screenshot Attribution
 
 The images in the `showcase/` subfolder are screenshots of the AstroLab School
-v0.8.0 application (the 3D planetarium, Orbit lab, Moon phases, Eclipses, and
+v0.8.1 application (the 3D planetarium, Orbit lab, Moon phases, Eclipses, and
 Lessons) with the complete ten-lesson course, three unit quizzes, the progress
 dashboard, achievement badges, and the glass lesson windows, in English,
 Spanish, Russian, and Turkish, captured on 31 December 2026. The showcase set

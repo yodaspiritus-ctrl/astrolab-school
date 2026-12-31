@@ -127,6 +127,7 @@ We believe that:
 | **v0.6** | Progress dashboard, daily streaks, confirmed reset | 1 week |
 | **v0.7** | Achievement badges and unlock notices | 1 week |
 | **v0.8** | Glass lesson windows, animated sky, responsive header fixes | 1 week |
+| **v0.8.1** | Three distinct asteroid types without trails | 1 day |
 | **v1.0** | Further gamification, mobile and accessibility polish | 4 weeks |
 
 ## For partners: why support AstroLab School

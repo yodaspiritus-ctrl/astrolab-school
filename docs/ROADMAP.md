@@ -10,8 +10,9 @@ Turkish versions of the interface and learning content. Release 0.6.0 starts
 the v1.0 work with a unified progress dashboard, daily practice streaks, and a
 confirmed local reset; release 0.7.0 adds ten achievement badges derived from
 that progress; release 0.8.0 gives the lesson and quiz screens a glass shell
-with an animated asteroid sky behind it and fixes header
-overlaps at medium widths. The application has not yet been publicly deployed.
+with an animated asteroid sky behind it and fixes header overlaps at medium
+widths, and release 0.8.1 refines the scene with three distinct asteroid types
+without trails. The application has not yet been publicly deployed.
 Timelines are planning estimates, not commitments. Progress is tracked through
 issues and milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md)
 for what is currently implemented.
@@ -26,6 +27,7 @@ for what is currently implemented.
 | **v0.6** | Progress dashboard, daily streaks, confirmed reset | 1 week | Implemented on `main` (release 0.6.0) |
 | **v0.7** | Achievement badges and unlock notices | 1 week | Implemented on `main` (release 0.7.0) |
 | **v0.8** | Glass lesson windows, animated sky, responsive header fixes | 1 week | Implemented on `main` (release 0.8.0) |
+| **v0.8.1** | Three distinct asteroid types without trails | 1 day | Implemented on `main` (release 0.8.1) |
 | **v1.0** | Further gamification, mobile and accessibility polish | 4 weeks | Planned |
 
 ## Short-term goals (6–12 months)
@@ -157,8 +159,9 @@ lesson or quiz that unlocks a badge shows an unlock notice.
   lesson player, and quiz screens, with a light DOM scene behind the scrollable
   panel. Cards and text panels are translucent over the moving scene but remain
   denser where text sits.
-- **Asteroids** — three small rocks with soft trails cross the window over a
-  star field. CSS transforms move them without a JavaScript draw loop.
+- **Asteroids** — three distinct bodies cross the window over a star field: a
+  small icy shard, a medium cratered rock, and a large slow boulder, with no
+  trails behind them. CSS transforms move them without a JavaScript draw loop.
   Animation runs only while Lessons is active, pauses in a hidden tab, and
   holds a still frame under `prefers-reduced-motion`.
 - **Header breathing room** — the version pill is hidden below 1401 px, the

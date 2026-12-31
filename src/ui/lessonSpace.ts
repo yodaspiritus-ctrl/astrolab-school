@@ -85,24 +85,29 @@ export class LessonSpace {
     applyStarField(stars, random);
     this.root.appendChild(stars);
 
-    const palette = ['160, 232, 255', '255, 214, 150', '206, 190, 255'];
+    // Three clearly different bodies: a small shard, a medium cratered rock,
+    // and a large slow boulder. Larger bodies drift more slowly, which reads as
+    // being farther away; none of them carry a trail.
+    const kinds = [
+      { name: 'small', size: 9, duration: 18 + random() * 4 },
+      { name: 'medium', size: 18, duration: 24 + random() * 4 },
+      { name: 'large', size: 32, duration: 31 + random() * 4 },
+    ];
     // Stagger the three objects along their paths so at least one is usually
     // crossing the window instead of all three leaving it at once.
     const phases = [0.12, 0.55, 0.82];
-    for (let index = 0; index < 3; index += 1) {
+    for (let index = 0; index < kinds.length; index += 1) {
+      const kind = kinds[index];
+      if (!kind) continue;
       const reverse = index % 2 === 1;
-      const size = 10 + random() * 8;
-      const duration = 22 + random() * 8;
       const rock = makeElement(
-        `lesson-rock${reverse ? ' is-reverse' : ''}`,
+        `lesson-rock lesson-rock--${kind.name}${reverse ? ' is-reverse' : ''}`,
         {
-          '--size': `${size.toFixed(1)}px`,
-          '--trail': `${(60 + random() * 80).toFixed(0)}px`,
-          '--dur': `${duration.toFixed(2)}s`,
-          '--delay': `${(-(phases[index] ?? 0) * duration).toFixed(2)}s`,
-          '--y': `${(4 + random() * 84).toFixed(1)}%`,
+          '--size': `${kind.size}px`,
+          '--dur': `${kind.duration.toFixed(2)}s`,
+          '--delay': `${(-(phases[index] ?? 0) * kind.duration).toFixed(2)}s`,
+          '--y': `${(4 + random() * 80).toFixed(1)}%`,
           '--rise': `${(-6 + random() * 12).toFixed(1)}vh`,
-          '--rgb': palette[index % palette.length] ?? palette[0],
         },
       );
       rock.appendChild(makeElement('lesson-rock-body', {}));

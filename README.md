@@ -6,7 +6,7 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.8.0 Glass & motion** is implemented on `main`. All
+> **Project status:** **v0.8.1 Glass & motion** is implemented on `main`. All
 > four labs are playable locally, and the **Lessons** tab includes the full
 > ten-lesson course and three unit quizzes in **English, Spanish, Russian, and
 > Turkish**, with a unified progress summary, daily streaks, a confirmed reset,
@@ -15,7 +15,7 @@ The application is intended to run in any modern browser, with no installation a
 > is not yet publicly deployed. The **v0.3** roadmap scope is complete;
 > further gamification and mobile polish are planned for v1.0.
 
-![AstroLab School v0.8.0: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
+![AstroLab School v0.8.1: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
 
 *The 3D planetarium. Sizes, distances, positions, and motion are schematic; the
 open fact card uses NASA reference data.*
@@ -66,7 +66,7 @@ Astronomy is one of the most visual subjects in school, yet it is often taught t
 
 As a result, topics from Moon phases to Kepler's laws can become a list of facts to memorize instead of a living picture of the world. AstroLab School aims to make that picture interactive and accessible.
 
-## What you can do in v0.8.0
+## What you can do in v0.8.1
 
 Use the tabs under the header to move between the four labs and the guided **Lessons** section.
 
@@ -288,10 +288,10 @@ laboratory captions are available in **English, Spanish, Russian, and Turkish**.
   Canvas 2D API, so they remain available even if WebGL 2 cannot start.
 - **A living sky behind the lessons** — the Lessons hub, lesson player, and
   quiz screens share one glass window. Behind its translucent cards and
-  panels, small asteroids drift across with soft trails over a star field.
-  Glass surfaces stay dense where text sits, so contrast holds; the animation
-  pauses when another tab is open and becomes a still frame when reduced motion
-  is requested.
+  panels, three asteroids of different sizes and shapes drift across a star
+  field without trails. Glass surfaces stay dense where text sits, so contrast
+  holds; the animation pauses when another tab is open and becomes a still
+  frame when reduced motion is requested.
 - **Share a view** — the URL hash remembers the selected world or lab
   (`#earth`, `#orbit-lab`, `#moon-phases`, and so on).
 
@@ -469,6 +469,7 @@ on any device, without installation, accounts, ads, or tracking.
 | **v0.6** | Progress dashboard, daily streaks, confirmed reset | 1 week | Implemented on `main` (release 0.6.0) |
 | **v0.7** | Achievement badges and unlock notices | 1 week | Implemented on `main` (release 0.7.0) |
 | **v0.8** | Glass lesson windows, animated sky, responsive header fixes | 1 week | Implemented on `main` (release 0.8.0) |
+| **v0.8.1** | Three distinct asteroid types without trails | 1 day | Implemented on `main` (release 0.8.1) |
 | **v1.0** | Further gamification, mobile and accessibility polish | 4 weeks | Planned |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list of goals and scientific

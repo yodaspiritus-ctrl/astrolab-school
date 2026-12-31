@@ -1412,6 +1412,15 @@ test.describe('AstroLab School lesson ambience', () => {
     await expect(page.locator('#lesson-frame')).toBeVisible();
     await expect(page.locator('#lesson-space')).toBeVisible();
     await expect(page.locator('.lesson-rock')).toHaveCount(3);
+    await expect(page.locator('.lesson-rock--small')).toHaveCount(1);
+    await expect(page.locator('.lesson-rock--medium')).toHaveCount(1);
+    await expect(page.locator('.lesson-rock--large')).toHaveCount(1);
+    const sizes = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('.lesson-rock'))
+        .map((rock) => rock.offsetWidth)
+        .sort((a, b) => a - b),
+    );
+    expect(sizes).toEqual([9, 18, 32]);
     await expect
       .poll(() => page.evaluate(() => window.__astrolab?.getState().lessonSpaceActive))
       .toBe(true);

@@ -1824,17 +1824,8 @@ a:focus-visible {
   position: absolute;
   top: var(--y, 40%);
   left: 0;
-  display: flex;
-  align-items: center;
-  width: calc(var(--size, 14px) + var(--trail, 90px));
+  width: var(--size, 14px);
   height: var(--size, 14px);
-  border-radius: 999px;
-  background: linear-gradient(
-    to left,
-    rgba(var(--rgb, 160, 232, 255), 0.6),
-    rgba(var(--rgb, 160, 232, 255), 0.22) 45%,
-    rgba(var(--rgb, 160, 232, 255), 0)
-  );
   will-change: transform;
   animation: lesson-drift-right var(--dur, 24s) linear var(--delay, 0s) infinite;
 }
@@ -1844,15 +1835,35 @@ a:focus-visible {
 }
 
 .lesson-rock-body {
-  flex: none;
-  width: var(--size, 14px);
-  height: var(--size, 14px);
-  margin-left: auto;
+  width: 100%;
+  height: 100%;
+}
+
+/* Small shard: a sharp, icy fragment with almost no visible craters. */
+.lesson-rock--small .lesson-rock-body {
   background:
-    radial-gradient(circle at 32% 36%, rgba(10, 16, 28, 0.5) 0 18%, transparent 20%),
-    radial-gradient(circle at 64% 62%, rgba(10, 16, 28, 0.42) 0 13%, transparent 15%),
-    linear-gradient(145deg, #e2e9f8, #7b89a4 48%, #202a40 100%);
-  clip-path: polygon(28% 4%, 68% 10%, 94% 36%, 92% 72%, 64% 96%, 24% 90%, 6% 58%, 12% 24%);
+    radial-gradient(circle at 34% 32%, rgba(255, 255, 255, 0.42) 0 12%, transparent 14%),
+    linear-gradient(150deg, #e4eefb 0%, #94a6c0 46%, #2a3550 100%);
+  clip-path: polygon(52% 0%, 96% 28%, 88% 74%, 44% 100%, 6% 66%, 14% 18%);
+}
+
+/* Medium rock: a warm-gray rounded lump with two craters. */
+.lesson-rock--medium .lesson-rock-body {
+  background:
+    radial-gradient(circle at 34% 36%, rgba(12, 18, 30, 0.46) 0 15%, transparent 17%),
+    radial-gradient(circle at 66% 62%, rgba(12, 18, 30, 0.38) 0 11%, transparent 13%),
+    linear-gradient(145deg, #f4e3c9, #b99886 45%, #3a2f3e 100%);
+  clip-path: polygon(22% 6%, 62% 2%, 92% 28%, 96% 66%, 70% 96%, 28% 94%, 4% 62%, 8% 26%);
+}
+
+/* Large boulder: a dark potato with three craters and a warmer rim light. */
+.lesson-rock--large .lesson-rock-body {
+  background:
+    radial-gradient(circle at 28% 34%, rgba(10, 12, 20, 0.5) 0 9%, transparent 11%),
+    radial-gradient(circle at 62% 58%, rgba(10, 12, 20, 0.44) 0 7%, transparent 9%),
+    radial-gradient(circle at 76% 28%, rgba(10, 12, 20, 0.4) 0 5%, transparent 7%),
+    linear-gradient(145deg, #f0e6ff, #a08cc4 46%, #2c2246 100%);
+  clip-path: polygon(26% 4%, 68% 6%, 94% 30%, 98% 66%, 76% 92%, 40% 98%, 10% 80%, 2% 44%, 10% 18%);
 }
 
 .lesson-space.is-paused .lesson-rock {
