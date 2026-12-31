@@ -448,9 +448,7 @@ test.describe('AstroLab School v0.2 Solar System labs', () => {
       .not.toBe(realDayEnd);
     expect(errors).toEqual([]);
   });
-
 });
-
 test.describe('AstroLab School mini-lessons', () => {
   test('guides a learner through the Moon lesson, into the lab, and saves progress', async ({
     page,
@@ -756,6 +754,138 @@ test.describe('AstroLab School mini-lessons', () => {
     expect(errors).toEqual([]);
   });
 
+});
+
+test.describe('AstroLab School unit quizzes', () => {
+  test('takes a unit quiz, reviews answers, retries, and keeps the best score', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#lessons');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(page.locator('.lesson-card')).toHaveCount(10);
+    await expect(page.locator('.quiz-card')).toHaveCount(3);
+    await expect(page.locator('.quiz-section')).toContainText('0 of 3 tried');
+    await expect(page.locator('[data-quiz-id="moon-and-eclipses"]')).toHaveAttribute(
+      'aria-label',
+      'Quiz 1: Moon and eclipses — Not tried yet',
+    );
+
+    await page.locator('[data-quiz-id="moon-and-eclipses"]').click();
+    await expect(page).toHaveURL(/#quiz-moon-and-eclipses$/);
+    await expect(page.locator('#quiz-title')).toHaveText('Moon and eclipses');
+    await expect(page.locator('.quiz-question')).toHaveCount(5);
+    const submit = page.locator('[data-action="submit-quiz"]');
+    await expect(submit).toBeDisabled();
+    await expect(page.locator('[data-quiz-progress]')).toHaveText('Answered 0 of 5');
+
+    const option = (question: number, answer: number) =>
+      page.locator(
+        `[data-action="quiz-answer"][data-question-index="${question}"][data-option-index="${answer}"]`,
+      );
+
+    // An answer can be changed before the quiz is checked.
+    await option(0, 2).click();
+    await expect(option(0, 2)).toHaveAttribute('aria-pressed', 'true');
+    await option(0, 1).click();
+    await expect(option(0, 1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(option(0, 2)).toHaveAttribute('aria-pressed', 'false');
+
+    // First attempt: four correct answers and one mistake.
+    for (const [question, answer] of [
+      [1, 0],
+      [2, 2],
+      [3, 1],
+      [4, 0],
+    ]) {
+      await option(question!, answer!).click();
+    }
+    await expect(page.locator('[data-quiz-progress]')).toHaveText('All 5 answered');
+    await expect(submit).toBeEnabled();
+    await submit.click();
+    await expect(page.locator('.quiz-score strong')).toHaveText('4');
+    await expect(page.locator('.quiz-results-title')).toHaveText('So close!');
+    await expect(page.locator('.quiz-review-item.is-wrong')).toHaveCount(1);
+    await expect(page.locator('.quiz-review-item.is-correct')).toHaveCount(4);
+    await expect(page.locator('.quiz-review-answer--correct')).toContainText(
+      'Correct answer',
+    );
+    await expect(page.locator('.quiz-result-note')).toContainText('Best score: 4 of 5');
+    await expect(page.locator('.quiz-result-note')).toContainText('1 attempt');
+
+    // Try again starts a blank attempt but keeps the saved score.
+    await page.locator('[data-action="retry-quiz"]').click();
+    await expect(page.locator('.quiz-questions')).toBeVisible();
+    await expect(submit).toBeDisabled();
+    await expect(page.locator('.quiz-option.is-selected')).toHaveCount(0);
+    await expect(page.locator('[data-quiz-progress]')).toHaveText('Answered 0 of 5');
+
+    for (const [question, answer] of [
+      [0, 1],
+      [1, 0],
+      [2, 2],
+      [3, 1],
+      [4, 1],
+    ]) {
+      await option(question!, answer!).click();
+    }
+    await submit.click();
+    await expect(page.locator('.quiz-score strong')).toHaveText('5');
+    await expect(page.locator('.quiz-results-title')).toHaveText('Perfect score!');
+    await expect(page.locator('.quiz-result-note')).toContainText('Best score: 5 of 5');
+    await expect(page.locator('.quiz-result-note')).toContainText('2 attempts');
+    await expect(page.locator('.quiz-review-item.is-wrong')).toHaveCount(0);
+
+    await page
+      .locator('.lesson-stage--quiz .lesson-actions [data-action="open-hub"]')
+      .click();
+    await expect(page).toHaveURL(/#lessons$/);
+    await expect(page.locator('.quiz-section')).toContainText('1 of 3 tried');
+    const quizCard = page.locator('[data-quiz-id="moon-and-eclipses"]');
+    await expect(quizCard).toHaveAttribute(
+      'aria-label',
+      'Quiz 1: Moon and eclipses — Best: 5 of 5 — perfect',
+    );
+    await expect(quizCard.locator('.quiz-status')).toHaveText('Best: 5 of 5 — perfect');
+    await expect(
+      page.locator('[data-quiz-id="orbits-and-kepler"] .quiz-status'),
+    ).toHaveText('Not tried yet');
+
+    // Best score and attempt count persist after a reload.
+    await page.reload();
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(quizCard.locator('.quiz-status')).toHaveText('Best: 5 of 5 — perfect');
+    await expect(page.locator('.quiz-section')).toContainText('1 of 3 tried');
+
+    // A deep link to an attempted quiz reopens its results.
+    await page.goto('/#quiz-moon-and-eclipses');
+    await page.reload();
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(page.locator('.quiz-result')).toBeVisible();
+    await expect(page.locator('.quiz-score strong')).toHaveText('5');
+
+    // An unattempted quiz deep link opens a blank quiz.
+    await page.goto('/#quiz-orbits-and-kepler');
+    await page.reload();
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect(page.locator('.quiz-questions')).toBeVisible();
+    await expect(page.locator('#quiz-title')).toHaveText('Orbits and Kepler');
+    await expect(submit).toBeDisabled();
+
+    // Taking quizzes does not change lesson completion.
+    await page.locator('.lesson-back').click();
+    await expect(page.locator('.lesson-progress-value')).toContainText(
+      /0\s+of\s+10\s+lessons?\s+complete/,
+    );
+
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe('AstroLab School solar and lunar eclipses', () => {

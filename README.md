@@ -6,14 +6,13 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.3.1 Solar System labs** is implemented on `main`. The
-> planetarium, Orbit lab, Moon phases, and Eclipses labs are playable locally;
-> the full set of ten mini-lessons is available in the new **Lessons** tab.
-> The project is not yet publicly deployed. The **v0.2** roadmap scope is
-> complete; three unit quizzes and expanded progress features are planned for
-> the rest of v0.3 and v1.0.
+> **Project status:** **v0.4.0 Lessons and quizzes** is implemented on
+> `main`. All four labs are playable locally, and the **Lessons** tab includes
+> the full ten-lesson course and three unit quizzes. The project is not yet
+> publicly deployed. The **v0.3** roadmap scope is complete; gamification,
+> expanded progress features, and mobile polish are planned for v1.0.
 
-![AstroLab School v0.3: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
+![AstroLab School v0.4: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
 
 *The 3D planetarium. Sizes, distances, positions, and motion are schematic; the
 open fact card uses NASA reference data.*
@@ -64,7 +63,7 @@ Astronomy is one of the most visual subjects in school, yet it is often taught t
 
 As a result, topics from Moon phases to Kepler's laws can become a list of facts to memorize instead of a living picture of the world. AstroLab School aims to make that picture interactive and accessible.
 
-## What you can do in v0.3
+## What you can do in v0.4
 
 Use the tabs under the header to move between the four labs and the guided **Lessons** section.
 
@@ -163,8 +162,29 @@ Deep link: add `#eclipses` to the local preview URL.
   browser using `localStorage`. There is no account, no tracking, and nothing
   leaves the device.
 
-Deep links: add `#lessons` to open the lesson hub, or
-`#lesson-moon-phases` to open the first lesson directly.
+Deep links: add `#lessons` to open the lesson hub, `#lesson-moon-phases` to
+open the first lesson, or `#quiz-moon-and-eclipses` to open a unit quiz
+directly.
+
+### Unit quizzes
+
+![A unit quiz result with a 4 of 5 score, review items, and explanations](docs/screenshots/showcase/quiz-results.jpg)
+
+- **Review each block** — three five-question quizzes follow the ten lessons:
+  **Moon and eclipses** (lessons 1–3), **Orbits and Kepler** (lessons 4–6),
+  and **The Solar System** (lessons 7–10). Each hub card shows the best score
+  and a **Start quiz** or **Review quiz** action.
+- **Answer at your own pace** — choose one answer per question and change any
+  choice before checking. **Check answers** stays disabled until all five
+  questions are answered, and there is no timer or penalty.
+- **Learn from the result** — every quiz ends with a score, a
+  question-by-question review, the correct answer for each mistake, and an
+  explanation. **Try again** starts a fresh attempt while keeping the best
+  score and attempt count.
+- **Keep quiz progress separate** — best scores, attempts, and last answers
+  are stored only in the browser under `astrolab-school.quiz-progress.v1`,
+  separate from lesson progress. There is no account, tracking, or network
+  request.
 
 ### Across all labs
 
@@ -277,13 +297,13 @@ pnpm exec playwright install chromium   # first browser-test run only
 pnpm test:e2e
 ```
 
-The unit suite currently includes **67 checks**: the reference dataset, fact
+The unit suite currently includes **75 checks**: the reference dataset, fact
 formatting, illustrative motion, the seeded generator, ambient harmony, a
 Kepler-equation solver, Kepler's third law, the vis-viva speed law, equal-area
 sector comparison, the Moon phase model, the real-time pace helpers, and the
 eclipse angular geometry (umbra, overlap area, solar/lunar classification,
-eclipse season), plus mini-lesson content, answer validation, and browser-local
-progress. The Playwright suite runs **20
+eclipse season), plus mini-lesson and quiz content, answer validation, quiz
+scoring, and browser-local progress for both. The Playwright suite runs **22
 scenarios** in desktop and mobile Chromium: the 3D scene and direct picking,
 deep links, the music toggle and audio state, Orbit lab presets/sliders/live
 readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, the
@@ -291,7 +311,9 @@ Simulation / Real time switch, and the Eclipse lab's solar/lunar views, node
 and inclination sliders, eclipse-season status, and local pause control. It
 also walks through the first mini-lesson: hub → lesson steps → Moon lab task →
 checks → saved progress after a reload, and verifies that the eclipse, Kepler,
-and planetarium lessons open their labs with the expected setup.
+and planetarium lessons open their labs with the expected setup. It also takes
+a unit quiz through changing an answer, a nearly perfect attempt, retrying for
+a perfect score, persisting the best score, and reopening quizzes by deep link.
 
 ## Under the hood
 
@@ -307,7 +329,8 @@ The main modules are:
 | [`src/data/bodies.ts`](src/data/bodies.ts) | NASA reference values and schematic planetarium parameters |
 | [`src/data/orbitPresets.ts`](src/data/orbitPresets.ts) | Orbit lab presets and their comparison data |
 | [`src/data/lessons.ts`](src/data/lessons.ts) | Authored mini-lesson content and the curriculum target |
-| [`src/domain/`](src/domain) | Fact formatting, illustrative motion, Kepler solver, Moon-phase model, eclipse geometry, real-time pace helpers, lesson progress, seeded PRNG |
+| [`src/data/quizzes.ts`](src/data/quizzes.ts) | Three unit quizzes with questions, options, and explanations |
+| [`src/domain/`](src/domain) | Fact formatting, illustrative motion, Kepler solver, Moon-phase model, eclipse geometry, real-time pace helpers, lesson and quiz progress, seeded PRNG |
 | [`src/scene/Planetarium.ts`](src/scene/Planetarium.ts) | Three.js scene, labels, camera choreography, picking, animation |
 | [`src/scene/OrbitLab.ts`](src/scene/OrbitLab.ts) | Canvas 2D orbit diagram, Kepler motion, velocity arrow, equal-area wedges |
 | [`src/scene/MoonPhases.ts`](src/scene/MoonPhases.ts) | Canvas 2D Earth–Moon geometry and Earth-view phase inset |
@@ -317,13 +340,14 @@ The main modules are:
 | [`src/scene/sunGlow.ts`](src/scene/sunGlow.ts) | Procedural solar halo |
 | [`src/audio/ambientMusic.ts`](src/audio/ambientMusic.ts) | Generative Web Audio space-ambient soundtrack |
 | [`src/ui/app.ts`](src/ui/app.ts) | Lab modes, controls, readouts, URL state, loading/fallback states |
-| [`src/ui/LessonsView.ts`](src/ui/LessonsView.ts) | Lesson hub, four-step player, checks, and local progress |
+| [`src/ui/LessonsView.ts`](src/ui/LessonsView.ts) | Lesson and quiz hub, four-step player, checks, review screens, and local progress |
 | [`tests/unit/`](tests/unit) | Vitest checks for data and pure helpers |
 | [`tests/e2e/`](tests/e2e) | Playwright browser scenarios |
 
-The later product vision includes the full ten-lesson curriculum, quizzes, and
-optional local progress and badges. Everything is intended to stay in one
-browser tab, on any device, without installation, accounts, ads, or tracking.
+The later product vision includes optional badges and expanded local progress
+on top of the completed ten-lesson curriculum and three unit quizzes.
+Everything is intended to stay in one browser tab, on any device, without
+installation, accounts, ads, or tracking.
 
 ## Who it is for
 
@@ -348,7 +372,7 @@ browser tab, on any device, without installation, accounts, ads, or tracking.
 |---|---|---|---|
 | **v0.1** | 3D planetarium, camera controls, star field | 3 weeks | Implemented on `main` |
 | **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks | Implemented on `main` (completed in release 0.3.0) |
-| **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | In progress: Lessons framework and all ten mini-lessons on `main` |
+| **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | Implemented on `main` (completed in release 0.4.0) |
 | **v1.0** | Gamification, progress, mobile layout | 4 weeks | Planned |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list of goals and scientific
@@ -388,8 +412,8 @@ astrolab-school/
 │   └── textures/             CC BY 4.0 planet, ring, and moon maps
 ├── src/
 │   ├── audio/               Generative Web Audio ambient soundtrack
-│   ├── data/                NASA reference data, scene definitions, orbit presets, lessons
-│   ├── domain/              Fact formatting, motion, Kepler orbits, Moon phases, eclipses, lesson progress
+│   ├── data/                NASA reference data, scene definitions, orbit presets, lessons, quizzes
+│   ├── domain/              Fact formatting, motion, Kepler orbits, Moon phases, eclipses, lesson and quiz progress
 │   ├── scene/               Three.js planetarium and Canvas 2D labs
 │   ├── ui/                  Accessible interface state, lesson player, rendering
 │   ├── main.ts              Browser entry point

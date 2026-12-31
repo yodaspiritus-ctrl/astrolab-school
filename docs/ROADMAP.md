@@ -2,12 +2,12 @@
 
 This roadmap describes the intended direction of AstroLab School. The
 planetarium, Orbit lab, Moon phases, and Eclipses labs are on `main`; the v0.2
-visual scope is complete (release 0.3.0). Work on v0.3 has started: the
-Lessons framework and all ten mini-lessons are on `main`, while the three unit
-quizzes and final review remain in progress. The application has not yet been
-publicly deployed. Timelines are planning estimates, not commitments. Progress
-is tracked through issues and milestones in this repository. See
-[CHANGELOG.md](../CHANGELOG.md) for what is currently implemented.
+visual scope is complete (release 0.3.0). The v0.3 learning scope is also
+complete (release 0.4.0): all ten mini-lessons and three unit quizzes are on
+`main`. The application has not yet been publicly deployed. Timelines are
+planning estimates, not commitments. Progress is tracked through issues and
+milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md) for what is
+currently implemented.
 
 ## Release milestones
 
@@ -15,7 +15,7 @@ is tracked through issues and milestones in this repository. See
 |---|---|---|---|
 | **v0.1** | 3D planetarium, OrbitControls, star field | 3 weeks | Implemented on `main` |
 | **v0.2** | Orbit simulator, Moon phases, eclipses | 3 weeks | Implemented on `main` (release 0.3.0) |
-| **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | In progress: Lessons framework and all ten mini-lessons on `main` |
+| **v0.3** | 10 mini-lessons and 3 quizzes | 4 weeks | Implemented on `main` (release 0.4.0) |
 | **v1.0** | Gamification, progress, mobile layout | 4 weeks | Planned |
 
 ## Short-term goals (6–12 months)
@@ -93,6 +93,22 @@ The Orbit lab and Moon phases labs are implemented on `main`:
   uses one physical second per elapsed second and continues from the current
   illustrative state rather than performing a live ephemeris lookup.
 
-The next milestone, v0.3, adds the first ten mini-lessons and three quizzes. The
-Lessons framework and all ten mini-lessons are on `main`; the three unit quizzes
-and final review are still in progress.
+## Third implementation milestone (v0.3, complete)
+
+The v0.3 learning scope is implemented on `main` as release 0.4.0:
+
+- **Lessons** — a hub and four-step lesson player (Goal → Idea → Try it →
+  Check) covering all ten mini-lessons: Moon phases, solar and lunar eclipses,
+  Kepler's three laws, a tour of the Solar System, Earth's day, year, and
+  tilt, rocky and giant planets, and the scale of the Solar System. Every
+  lesson opens a lab with its task ready and ends with three low-stakes
+  checks.
+- **Unit quizzes** — three five-question quizzes grouped by lesson blocks
+  (Moon and eclipses, Orbits and Kepler, The Solar System), with a review of
+  each answer, explanations, retries, and a best score.
+- **Private browser-local progress** — lesson completion and quiz best scores
+  are stored under separate `localStorage` keys with validation and graceful
+  fallback. No account, network request, or personal data is involved.
+
+The next milestone, v1.0, adds gamification, expanded progress features, and
+further mobile and accessibility polish.

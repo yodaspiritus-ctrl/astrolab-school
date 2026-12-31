@@ -7,6 +7,7 @@ import {
   type OrbitPresetId,
 } from '../data/orbitPresets';
 import { MINI_LESSONS, findMiniLesson } from '../data/lessons';
+import { MINI_QUIZZES, findMiniQuiz } from '../data/quizzes';
 import type { MiniLesson } from '../domain/lessons';
 import { getFacts, type Fact } from '../domain/facts';
 import {
@@ -98,6 +99,8 @@ interface DebugState {
   readonly lessonId: string | null;
   readonly lessonStep: string;
   readonly lessonsCompleted: number;
+  readonly quizId: string | null;
+  readonly quizzesAttempted: number;
 }
 
 interface AstrolabDebugApi {
@@ -111,6 +114,7 @@ interface AstrolabDebugApi {
   projectBody: (id: BodyId) => { x: number; y: number } | null;
   openLesson: (lessonId: string) => void;
   openLessonHub: () => void;
+  openQuiz: (quizId: string) => void;
   getState: () => DebugState;
 }
 
@@ -241,6 +245,9 @@ export function createAstroLabApp(): void {
   const initialLessonId = initialHash.startsWith('lesson-')
     ? initialHash.slice('lesson-'.length)
     : null;
+  const initialQuizId = initialHash.startsWith('quiz-')
+    ? initialHash.slice('quiz-'.length)
+    : null;
   if (
     initialHash === 'orbit-lab' ||
     initialHash === 'moon-phases' ||
@@ -250,6 +257,8 @@ export function createAstroLabApp(): void {
   } else if (initialHash === 'lessons') {
     state.mode = 'lessons';
   } else if (initialLessonId && findMiniLesson(initialLessonId)) {
+    state.mode = 'lessons';
+  } else if (initialQuizId && findMiniQuiz(initialQuizId)) {
     state.mode = 'lessons';
   } else if (
     initialHash === 'planetarium' ||
@@ -268,7 +277,7 @@ export function createAstroLabApp(): void {
   let eclipseLab: EclipseLab | null = null;
   const initializingLabs = new Set<ModeId>();
   const ambientMusic = new AmbientMusic();
-  const lessonsView = new LessonsView(lessonPanel, MINI_LESSONS, {
+  const lessonsView = new LessonsView(lessonPanel, MINI_LESSONS, MINI_QUIZZES, {
     onOpenLab: (lesson) => openLessonLab(lesson),
     onStateChange: () => updateLocation(),
     onAnnounce: (message) => {
@@ -278,6 +287,8 @@ export function createAstroLabApp(): void {
   if (state.mode === 'lessons') {
     if (initialLessonId && findMiniLesson(initialLessonId)) {
       lessonsView.openLesson(initialLessonId, 'goal', { silent: true });
+    } else if (initialQuizId && findMiniQuiz(initialQuizId)) {
+      lessonsView.openQuiz(initialQuizId, { silent: true });
     } else {
       lessonsView.openHub({ silent: true });
     }
@@ -769,8 +780,13 @@ export function createAstroLabApp(): void {
   function updateLocation(): void {
     const url = new URL(window.location.href);
     if (state.mode === 'lessons') {
+      const quizId = lessonsView.currentQuizId;
       const lessonId = lessonsView.currentLessonId;
-      url.hash = lessonId ? `lesson-${lessonId}` : 'lessons';
+      url.hash = quizId
+        ? `quiz-${quizId}`
+        : lessonId
+          ? `lesson-${lessonId}`
+          : 'lessons';
     } else if (state.mode !== 'planetarium') {
       url.hash = state.mode;
     } else {
@@ -818,6 +834,11 @@ export function createAstroLabApp(): void {
 
   function modeStatusMessage(): string {
     if (state.mode === 'lessons') {
+      const quizId = lessonsView.currentQuizId;
+      if (quizId) {
+        const quiz = findMiniQuiz(quizId);
+        return quiz ? `Quiz: ${quiz.title}` : 'Mini-lessons ready.';
+      }
       const lessonId = lessonsView.currentLessonId;
       const lesson = lessonId ? findMiniLesson(lessonId) : undefined;
       return lesson ? `Lesson: ${lesson.title}` : 'Mini-lessons ready.';
@@ -927,6 +948,16 @@ export function createAstroLabApp(): void {
   function openLessonHubView(): void {
     state.mode = 'lessons';
     lessonsView.openHub({ silent: true });
+    applyMode();
+    updateLocation();
+    void ensureModeLab('lessons');
+    if (state.loadingDone) sceneStatus.textContent = modeStatusMessage();
+  }
+
+  function openQuizView(quizId: string): void {
+    if (!findMiniQuiz(quizId)) return;
+    state.mode = 'lessons';
+    lessonsView.openQuiz(quizId, { silent: true });
     applyMode();
     updateLocation();
     void ensureModeLab('lessons');
@@ -1051,6 +1082,7 @@ export function createAstroLabApp(): void {
     projectBody: (id) => planetarium?.debugProjectBody(id) ?? null,
     openLesson: (lessonId) => openLessonView(lessonId),
     openLessonHub: () => openLessonHubView(),
+    openQuiz: (quizId) => openQuizView(quizId),
     getState: () => ({
       selected: state.selected,
       mode: state.mode,
@@ -1073,6 +1105,8 @@ export function createAstroLabApp(): void {
       lessonId: lessonsView.currentLessonId,
       lessonStep: lessonsView.currentStep,
       lessonsCompleted: lessonsView.completedCount,
+      quizId: lessonsView.currentQuizId,
+      quizzesAttempted: lessonsView.quizzesAttempted,
     }),
   };
 

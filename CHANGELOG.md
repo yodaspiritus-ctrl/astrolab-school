@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-31
+
 ### Added
 
 - **Lessons** tab, a fifth top-level mode with its own hub and lesson player.
@@ -49,8 +51,22 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Five-tab mode navigation now uses short visible labels (`3D`, `Orbit`,
   `Moon`, `Eclipses`, `Lessons`) on narrow phones while keeping full
   accessible names and desktop labels.
-
-The three unit quizzes are still in progress for the next milestone.
+- **Three unit quizzes** at the end of the course, each with five questions and
+  explanations:
+  - **Moon and eclipses** covers lessons 1–3: phases, solar eclipses, and why
+    eclipses do not happen at every full moon.
+  - **Orbits and Kepler** covers lessons 4–6: ellipses, equal areas, and
+    T² = a³.
+  - **The Solar System** covers lessons 7–10: planet order and groups, Earth's
+    day, year, and tilt, and the scale of the Solar System.
+- Quiz questions can be changed before checking; the check button stays
+  disabled until all five answers are selected. Results show the score, a
+  question-by-question review with the correct answer for any mistake, and the
+  explanation.
+- Quiz progress is stored separately from lesson progress under
+  `astrolab-school.quiz-progress.v1`, keeping the best score, attempt count,
+  and last answers in the browser. Deep links: `#quiz-moon-and-eclipses`,
+  `#quiz-orbits-and-kepler`, and `#quiz-solar-system`.
 
 ## [0.3.1] — 2026-12-31
 

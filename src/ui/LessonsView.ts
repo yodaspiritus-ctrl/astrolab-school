@@ -3,6 +3,7 @@ import type {
   LessonStepId,
   MiniLesson,
 } from '../domain/lessons';
+import type { QuizProgressState, UnitQuiz } from '../domain/quizzes';
 import { PLANNED_LESSON_COUNT } from '../data/lessons';
 import {
   completedLessonCount,
@@ -15,8 +16,21 @@ import {
   serializeLessonProgress,
   solvedQuestionCount,
 } from '../domain/lessons';
+import {
+  answersAreComplete,
+  attemptedQuizCount,
+  emptyQuizProgress,
+  parseQuizProgress,
+  quizAttemptCount,
+  quizBestScore,
+  quizLastAnswers,
+  recordQuizAttempt,
+  scoreQuiz,
+  serializeQuizProgress,
+} from '../domain/quizzes';
 
 export const LESSON_STORAGE_KEY = 'astrolab-school.lesson-progress.v1';
+export const QUIZ_STORAGE_KEY = 'astrolab-school.quiz-progress.v1';
 
 const LESSON_STEPS: readonly { readonly id: LessonStepId; readonly label: string }[] = [
   { id: 'goal', label: 'Goal' },
@@ -65,13 +79,19 @@ export class LessonsView {
   private wrongOption: number | null = null;
   private labOpened = false;
   private progress: LessonProgressState;
+  private quizId: string | null = null;
+  private quizPhase: 'questions' | 'results' = 'questions';
+  private quizAnswers: Array<number | null> = [];
+  private quizProgress: QuizProgressState;
 
   constructor(
     private readonly root: HTMLElement,
     private readonly lessons: readonly MiniLesson[],
+    private readonly quizzes: readonly UnitQuiz[],
     private readonly options: LessonsViewOptions,
   ) {
     this.progress = this.loadProgress();
+    this.quizProgress = this.loadQuizProgress();
     this.root.addEventListener('click', this.handleClick);
   }
 
@@ -83,8 +103,16 @@ export class LessonsView {
     return this.step;
   }
 
+  get currentQuizId(): string | null {
+    return this.quizId;
+  }
+
   get completedCount(): number {
     return completedLessonCount(this.lessons, this.progress);
+  }
+
+  get quizzesAttempted(): number {
+    return attemptedQuizCount(this.quizzes, this.quizProgress);
   }
 
   get totalCount(): number {
@@ -98,6 +126,9 @@ export class LessonsView {
 
   openHub(options: { silent?: boolean } = {}): void {
     this.lessonId = null;
+    this.quizId = null;
+    this.quizPhase = 'questions';
+    this.quizAnswers = [];
     this.step = 'goal';
     this.questionIndex = 0;
     this.showSummary = false;
@@ -117,6 +148,9 @@ export class LessonsView {
     const lesson = this.lessons.find((item) => item.id === lessonId);
     if (!lesson) return;
     this.lessonId = lesson.id;
+    this.quizId = null;
+    this.quizPhase = 'questions';
+    this.quizAnswers = [];
     this.step = step;
     this.questionIndex = 0;
     this.showSummary = false;
@@ -125,6 +159,30 @@ export class LessonsView {
     this.labOpened = false;
     this.root.scrollTop = 0;
     this.render('#lesson-title');
+    if (!options.silent) this.options.onStateChange();
+  }
+
+  openQuiz(quizId: string, options: { silent?: boolean } = {}): void {
+    const quiz = this.quizzes.find((item) => item.id === quizId);
+    if (!quiz) return;
+    this.lessonId = null;
+    this.step = 'goal';
+    this.questionIndex = 0;
+    this.showSummary = false;
+    this.reviewMode = false;
+    this.wrongOption = null;
+    this.labOpened = false;
+    this.quizId = quiz.id;
+    const lastAnswers = quizLastAnswers(quiz, this.quizProgress);
+    if (lastAnswers) {
+      this.quizPhase = 'results';
+      this.quizAnswers = [...lastAnswers];
+    } else {
+      this.quizPhase = 'questions';
+      this.quizAnswers = quiz.questions.map(() => null);
+    }
+    this.root.scrollTop = 0;
+    this.render('#quiz-title');
     if (!options.silent) this.options.onStateChange();
   }
 
@@ -149,14 +207,43 @@ export class LessonsView {
     }
   }
 
+  private loadQuizProgress(): QuizProgressState {
+    try {
+      return parseQuizProgress(window.localStorage.getItem(QUIZ_STORAGE_KEY));
+    } catch {
+      return emptyQuizProgress();
+    }
+  }
+
+  private persistQuizProgress(): void {
+    try {
+      window.localStorage.setItem(
+        QUIZ_STORAGE_KEY,
+        serializeQuizProgress(this.quizProgress),
+      );
+    } catch {
+      // Private browsing or blocked storage: quiz progress stays in memory.
+    }
+  }
+
   /* ------------------------------------------------------------- rendering */
 
   private currentLesson(): MiniLesson | undefined {
     return this.lessons.find((lesson) => lesson.id === this.lessonId);
   }
 
+  private currentQuiz(): UnitQuiz | undefined {
+    return this.quizzes.find((quiz) => quiz.id === this.quizId);
+  }
+
   private render(focusSelector?: string): void {
-    this.root.innerHTML = this.lessonId === null ? this.hubMarkup() : this.lessonMarkup();
+    if (this.quizId !== null) {
+      this.root.innerHTML = this.quizMarkup();
+    } else if (this.lessonId === null) {
+      this.root.innerHTML = this.hubMarkup();
+    } else {
+      this.root.innerHTML = this.lessonMarkup();
+    }
     if (focusSelector) {
       this.root
         .querySelector<HTMLElement>(focusSelector)
@@ -211,6 +298,41 @@ export class LessonsView {
       })
       .join('');
 
+    const sortedQuizzes = [...this.quizzes].sort((a, b) => a.number - b.number);
+    const attemptedQuizzes = attemptedQuizCount(this.quizzes, this.quizProgress);
+    const quizCards = sortedQuizzes
+      .map((quiz) => {
+        const attempts = quizAttemptCount(quiz, this.quizProgress);
+        const best = quizBestScore(quiz, this.quizProgress);
+        const attempted = attempts > 0;
+        const perfect = attempted && best === quiz.questions.length;
+        const status = !attempted
+          ? 'Not tried yet'
+          : perfect
+            ? `Best: ${best} of ${quiz.questions.length} — perfect`
+            : `Best: ${best} of ${quiz.questions.length}`;
+        const action = attempted ? 'Review quiz' : 'Start quiz';
+        return `
+          <li class="quiz-card${attempted ? ' is-attempted' : ''}${perfect ? ' is-complete' : ''}">
+            <button
+              class="quiz-card-button"
+              type="button"
+              data-action="open-quiz"
+              data-quiz-id="${escapeHtml(quiz.id)}"
+              aria-label="Quiz ${quiz.number}: ${escapeHtml(quiz.title)} — ${escapeHtml(status)}"
+            >
+              <span class="quiz-card-kicker">Quiz ${padNumber(quiz.number)} · ${escapeHtml(quiz.lessonRange)} · ${quiz.questions.length} questions</span>
+              <span class="quiz-card-title">${escapeHtml(quiz.title)}</span>
+              <span class="quiz-card-summary">${escapeHtml(quiz.subtitle)}</span>
+              <span class="quiz-card-footer">
+                <span class="quiz-status${perfect ? ' is-complete' : attempted ? ' is-progress' : ''}">${escapeHtml(status)}</span>
+                <span class="quiz-card-action">${action} <span aria-hidden="true">→</span></span>
+              </span>
+            </button>
+          </li>`;
+      })
+      .join('');
+
     const flow = LESSON_STEPS.map(
       (item, index) => `
         <li class="lesson-flow-step">
@@ -223,18 +345,29 @@ export class LessonsView {
       <div class="lesson-shell">
         <header class="lesson-hero">
           <div class="lesson-hero-copy">
-            <p class="lesson-eyebrow">Mini-lessons</p>
+            <p class="lesson-eyebrow">Learning hub</p>
             <h2 id="lesson-hub-title" class="lesson-heading" tabindex="-1">Astronomy, one idea at a time</h2>
-            <p class="lesson-lede">Short guided lessons you can finish in a few minutes. Read the idea, try it in a lab, then check what you noticed.</p>
+            <p class="lesson-lede">Short guided lessons you can finish in a few minutes — then check what stuck with a unit quiz. Read the idea, try it in a lab, and test yourself without pressure.</p>
           </div>
           <div class="lesson-progress-card" role="group" aria-label="Lesson progress">
-            <span class="lesson-progress-label">Your progress</span>
+            <span class="lesson-progress-label">Lesson progress</span>
             <div class="lesson-progress-value"><strong>${completed}</strong> <span>of ${total} ${total === 1 ? 'lesson' : 'lessons'} complete</span></div>
             <div class="lesson-progress-track" aria-hidden="true"><span style="width: ${percent}%"></span></div>
           </div>
         </header>
         <ol class="lesson-flow" aria-label="Every lesson follows four steps">${flow}</ol>
+        <div class="lesson-section-head">
+          <h3 class="lesson-section-title">Mini-lessons</h3>
+          <span class="lesson-section-note">${total} lessons · four steps each</span>
+        </div>
         <ol class="lesson-list">${cards}</ol>
+        <section class="quiz-section" aria-labelledby="quiz-hub-title">
+          <div class="lesson-section-head">
+            <h3 id="quiz-hub-title" class="lesson-section-title">Unit quizzes</h3>
+            <span class="lesson-section-note">${attemptedQuizzes} of ${sortedQuizzes.length} tried · retry anytime</span>
+          </div>
+          <ul class="quiz-list">${quizCards}</ul>
+        </section>
         <p class="lesson-footnote">${moreLessons}Progress is stored only in this browser — no account and no tracking.</p>
       </div>`;
   }
@@ -463,6 +596,130 @@ export class LessonsView {
       </div>`;
   }
 
+  private quizMarkup(): string {
+    const quiz = this.currentQuiz();
+    if (!quiz) return this.hubMarkup();
+    const phase = this.quizPhase;
+    const steps = [
+      { number: 1, label: 'Answer', state: phase === 'questions' ? 'is-current' : 'is-done' },
+      { number: 2, label: 'Results', state: phase === 'results' ? 'is-current' : '' },
+    ]
+      .map((item) => {
+        const current = item.state === 'is-current' ? ' aria-current="step"' : '';
+        return `<li class="lesson-step ${item.state}"${current}><span class="lesson-step-number" aria-hidden="true">${item.number}</span>${item.label}</li>`;
+      })
+      .join('');
+
+    return `
+      <div class="lesson-shell lesson-detail lesson-detail--quiz">
+        <button class="lesson-back" type="button" data-action="open-hub">
+          <span aria-hidden="true">←</span> All lessons
+        </button>
+        <header class="lesson-hero lesson-hero--lesson">
+          <p class="lesson-eyebrow">Quiz ${padNumber(quiz.number)} · ${escapeHtml(quiz.lessonRange)} · ${quiz.questions.length} questions</p>
+          <h2 id="quiz-title" class="lesson-heading" tabindex="-1">${escapeHtml(quiz.title)}</h2>
+          <p class="lesson-lede">${escapeHtml(quiz.subtitle)}</p>
+          <ol class="lesson-steps" aria-label="Quiz steps">${steps}</ol>
+        </header>
+        <article class="lesson-stage lesson-stage--quiz" aria-label="Unit quiz">
+          ${phase === 'questions' ? this.quizQuestionsMarkup(quiz) : this.quizResultsMarkup(quiz)}
+        </article>
+      </div>`;
+  }
+
+  private quizQuestionsMarkup(quiz: UnitQuiz): string {
+    const total = quiz.questions.length;
+    const answered = this.quizAnswers.filter((answer) => answer !== null).length;
+    const questions = quiz.questions
+      .map((question, questionIndex) => {
+        const selected = this.quizAnswers[questionIndex];
+        const options = question.options
+          .map((option, optionIndex) => {
+            const isSelected = selected === optionIndex;
+            return `
+              <button
+                class="lesson-option quiz-option${isSelected ? ' is-selected' : ''}"
+                type="button"
+                data-action="quiz-answer"
+                data-question-index="${questionIndex}"
+                data-option-index="${optionIndex}"
+                aria-pressed="${isSelected}"
+              >
+                <span class="lesson-option-letter" aria-hidden="true">${OPTION_LETTERS[optionIndex] ?? optionIndex + 1}</span>
+                <span class="lesson-option-text">${escapeHtml(option)}</span>
+                <span class="quiz-option-mark" aria-hidden="true"></span>
+              </button>`;
+          })
+          .join('');
+        return `
+          <li class="quiz-question">
+            <h4 class="quiz-question-title">Question ${questionIndex + 1} of ${total}</h4>
+            <p class="quiz-question-prompt">${escapeHtml(question.prompt)}</p>
+            <div class="lesson-options" role="group" aria-label="Answer options for question ${questionIndex + 1}">${options}</div>
+          </li>`;
+      })
+      .join('');
+
+    return `
+      <div class="quiz-intro">
+        <p class="lesson-step-kicker">Unit quiz</p>
+        <h3 class="lesson-step-title" tabindex="-1">Choose one answer for each question</h3>
+        <p class="lesson-copy">Take your time. You can change any answer before you check the quiz. There is no timer and no penalty — try again as often as you like.</p>
+      </div>
+      <ol class="quiz-questions">${questions}</ol>
+      <div class="lesson-actions quiz-actions">
+        <span class="quiz-answer-progress" data-quiz-progress aria-live="polite">${answered === total ? `All ${total} answered` : `Answered ${answered} of ${total}`}</span>
+        <button class="lesson-primary" type="button" data-action="submit-quiz" ${answered === total ? '' : 'disabled'}>Check answers <span aria-hidden="true">→</span></button>
+      </div>`;
+  }
+
+  private quizResultsMarkup(quiz: UnitQuiz): string {
+    const total = quiz.questions.length;
+    const answers = this.quizAnswers.map((answer) => answer ?? -1);
+    const score = scoreQuiz(quiz, answers);
+    const best = quizBestScore(quiz, this.quizProgress) ?? score;
+    const attempts = quizAttemptCount(quiz, this.quizProgress);
+    const heading =
+      score === total
+        ? 'Perfect score!'
+        : score >= total - 1
+          ? 'So close!'
+          : score >= Math.ceil(total / 2)
+            ? 'Good effort — review and try again'
+            : 'Keep practising — review and try again';
+    const reviews = quiz.questions
+      .map((question, questionIndex) => {
+        const chosen = answers[questionIndex] ?? -1;
+        const correct = chosen === question.correctIndex;
+        const chosenText = question.options[chosen] ?? 'No answer selected';
+        const correctText = question.options[question.correctIndex] ?? '';
+        return `
+          <li class="quiz-review-item${correct ? ' is-correct' : ' is-wrong'}">
+            <span class="quiz-review-mark" aria-hidden="true">${correct ? '✓' : '×'}</span>
+            <div class="quiz-review-body">
+              <h4 class="quiz-review-question">${questionIndex + 1}. ${escapeHtml(question.prompt)}</h4>
+              <p class="quiz-review-answer"><span class="quiz-review-label">Your answer</span> ${escapeHtml(chosenText)}</p>
+              ${correct ? '' : `<p class="quiz-review-answer quiz-review-answer--correct"><span class="quiz-review-label">Correct answer</span> ${escapeHtml(correctText)}</p>`}
+              <p class="quiz-review-explanation">${escapeHtml(question.explanation)}</p>
+            </div>
+          </li>`;
+      })
+      .join('');
+
+    return `
+      <div class="quiz-result">
+        <p class="lesson-step-kicker">Your result</p>
+        <div class="quiz-score" role="status"><strong>${score}</strong><span>of ${total} correct</span></div>
+        <h3 class="quiz-results-title" tabindex="-1">${heading}</h3>
+        <p class="quiz-result-note">Best score: ${best} of ${total} · ${attempts} attempt${attempts === 1 ? '' : 's'} saved in this browser.</p>
+      </div>
+      <ol class="quiz-review">${reviews}</ol>
+      <div class="lesson-actions">
+        <button class="lesson-secondary" type="button" data-action="open-hub"><span aria-hidden="true">←</span> Back to lessons</button>
+        <button class="lesson-primary" type="button" data-action="retry-quiz">Try again <span aria-hidden="true">→</span></button>
+      </div>`;
+  }
+
   /* --------------------------------------------------------------- actions */
 
   private readonly handleClick = (event: MouseEvent): void => {
@@ -516,6 +773,25 @@ export class LessonsView {
       this.options.onAnnounce(
         'Reviewing question 1. All answers were already completed.',
       );
+      return;
+    }
+    if (action === 'open-quiz') {
+      const quizId = target.dataset.quizId;
+      if (quizId) this.openQuiz(quizId);
+      return;
+    }
+    if (action === 'quiz-answer') {
+      const questionIndex = Number(target.dataset.questionIndex);
+      const optionIndex = Number(target.dataset.optionIndex);
+      this.selectQuizOption(questionIndex, optionIndex);
+      return;
+    }
+    if (action === 'submit-quiz') {
+      this.submitQuiz();
+      return;
+    }
+    if (action === 'retry-quiz') {
+      this.retryQuiz();
     }
   };
 
@@ -623,5 +899,67 @@ export class LessonsView {
       this.render('.lesson-complete-title');
       this.options.onAnnounce('Lesson complete. All checks passed.');
     }
+  }
+
+  private selectQuizOption(questionIndex: number, optionIndex: number): void {
+    const quiz = this.currentQuiz();
+    if (!quiz || this.quizPhase !== 'questions') return;
+    if (!Number.isInteger(questionIndex) || !Number.isInteger(optionIndex)) return;
+    const question = quiz.questions[questionIndex];
+    if (!question || optionIndex < 0 || optionIndex >= question.options.length) return;
+    this.quizAnswers[questionIndex] = optionIndex;
+    for (const option of this.root.querySelectorAll<HTMLElement>(
+      `[data-action="quiz-answer"][data-question-index="${questionIndex}"]`,
+    )) {
+      const isSelected = Number(option.dataset.optionIndex) === optionIndex;
+      option.classList.toggle('is-selected', isSelected);
+      option.setAttribute('aria-pressed', String(isSelected));
+    }
+    this.updateQuizSubmitState();
+    this.options.onAnnounce(
+      `Question ${questionIndex + 1}: answer ${OPTION_LETTERS[optionIndex] ?? optionIndex + 1} selected.`,
+    );
+  }
+
+  private updateQuizSubmitState(): void {
+    const quiz = this.currentQuiz();
+    if (!quiz) return;
+    const total = quiz.questions.length;
+    const answered = this.quizAnswers.filter((answer) => answer !== null).length;
+    const progress = this.root.querySelector<HTMLElement>('[data-quiz-progress]');
+    if (progress) {
+      progress.textContent =
+        answered === total ? `All ${total} answered` : `Answered ${answered} of ${total}`;
+    }
+    const submit = this.root.querySelector<HTMLButtonElement>('[data-action="submit-quiz"]');
+    if (submit) submit.disabled = answered < total;
+  }
+
+  private submitQuiz(): void {
+    const quiz = this.currentQuiz();
+    if (!quiz || this.quizPhase !== 'questions') return;
+    const answers = this.quizAnswers.map((answer) => answer ?? -1);
+    if (!answersAreComplete(quiz, answers)) return;
+    const nextProgress = recordQuizAttempt(this.quizProgress, quiz, answers);
+    if (nextProgress !== this.quizProgress) {
+      this.quizProgress = nextProgress;
+      this.persistQuizProgress();
+    }
+    this.quizPhase = 'results';
+    this.root.scrollTop = 0;
+    this.render('.quiz-results-title');
+    this.options.onAnnounce(
+      `Quiz checked. ${scoreQuiz(quiz, answers)} of ${quiz.questions.length} correct.`,
+    );
+  }
+
+  private retryQuiz(): void {
+    const quiz = this.currentQuiz();
+    if (!quiz) return;
+    this.quizPhase = 'questions';
+    this.quizAnswers = quiz.questions.map(() => null);
+    this.root.scrollTop = 0;
+    this.render('.lesson-step-title');
+    this.options.onAnnounce('Quiz reset. Choose an answer for question 1.');
   }
 }

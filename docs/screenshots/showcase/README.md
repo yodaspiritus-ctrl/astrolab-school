@@ -1,12 +1,13 @@
 # Publication images
 
 High-resolution captures of the AstroLab School interface for the README,
-presentations, and social posts: the v0.3.1 Solar System labs plus the first
-v0.3 Lessons set with all ten mini-lessons. Most desktop images are 2880×1800
-(2× of a 1440×900 viewport); the lesson Idea and Check images use a 1440×1000
-viewport (2880×2000), and the full ten-card lesson hub uses a 1440×1300
-viewport (2880×2600). Mobile images are 780×1688 (2× of 390×844). Every
-screenshot shows the real application.
+presentations, and social posts: the v0.4.0 Solar System labs plus the complete
+Lessons section with all ten mini-lessons and three unit quizzes. Most desktop
+images are 2880×1800 (2× of a 1440×900 viewport); the lesson Idea and Check
+images and the quiz questions use a 1440×1000 viewport (2880×2000), the quiz
+results use a 1440×1200 viewport (2880×2400), and the full lesson-and-quiz hub
+uses a 1440×1500 viewport (2880×3000). Mobile images are 780×1688 (2× of
+390×844). Every screenshot shows the real application.
 
 ![AstroLab School social preview](social-preview.jpg)
 
@@ -19,10 +20,12 @@ screenshot shows the real application.
 | [`experiment-orbit.jpg`](experiment-orbit.jpg) | 2880×1800 | Orbit lab with the comet preset and equal-area wedges enabled |
 | [`observe-moon.jpg`](observe-moon.jpg) | 2880×1800 | Moon phases at First Quarter, including the view from Earth |
 | [`explain-eclipses.jpg`](explain-eclipses.jpg) | 2880×1800 | The solar eclipse view with the node line, tilted orbit, and shadow cones |
-| [`lesson-hub.jpg`](lesson-hub.jpg) | 2880×2600 | The Lessons hub with course progress, the four-step flow, and all ten lesson cards |
+| [`lesson-hub.jpg`](lesson-hub.jpg) | 2880×3000 | The Lessons hub with course progress, the four-step flow, all ten lesson cards, and the three unit quizzes |
 | [`lesson-idea.jpg`](lesson-idea.jpg) | 2880×2000 | The Moon lesson at its Idea step, with three short explanations and the key idea |
 | [`lesson-try.jpg`](lesson-try.jpg) | 2880×1800 | The Try it step, with the task instructions and the button that opens the Moon lab |
 | [`lesson-check.jpg`](lesson-check.jpg) | 2880×2000 | A check question after a wrong answer, showing the low-stakes feedback and retry |
+| [`quiz-questions.jpg`](quiz-questions.jpg) | 2880×2000 | A unit quiz with answers selected before checking |
+| [`quiz-results.jpg`](quiz-results.jpg) | 2880×2400 | A quiz result with a 4 of 5 score, review items, the correct answer, and an explanation |
 | [`mobile-overview.jpg`](mobile-overview.jpg) | 780×1688 | The 3D overview with the collapsed bottom sheet |
 | [`mobile-orbit.jpg`](mobile-orbit.jpg) | 780×1688 | Orbit lab on a phone |
 | [`mobile-moon.jpg`](mobile-moon.jpg) | 780×1688 | Moon phases on a phone |
