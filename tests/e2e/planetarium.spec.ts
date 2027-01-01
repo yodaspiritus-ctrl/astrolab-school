@@ -1428,6 +1428,7 @@ test.describe('AstroLab School accessibility', () => {
           const worldNavigation = named('.world-nav');
           const infoPanel = named('#info-panel');
           const photoToggle = named('#photo-mode-toggle');
+          const vrToggle = named('#vr-mode-toggle');
 
           for (const [name, element] of [
             ['brand', brand],
@@ -1459,16 +1460,20 @@ test.describe('AstroLab School accessibility', () => {
           if (timeNavigation && panel && overlaps(box(timeNavigation), box(panel))) {
             problems.push('time navigation overlaps the lab panel');
           }
-          if (photoToggle) {
-            const rect = box(photoToggle);
+          for (const [name, toggle] of [
+            ['photo toggle', photoToggle],
+            ['VR toggle', vrToggle],
+          ] as const) {
+            if (!toggle) continue;
+            const rect = box(toggle);
             if (rect.left < -0.5 || rect.right > viewportWidth + 0.5) {
-              problems.push('photo toggle overflows horizontally');
+              problems.push(`${name} overflows horizontally`);
             }
             if (worldNavigation && overlaps(rect, box(worldNavigation))) {
-              problems.push('photo toggle overlaps the world navigation');
+              problems.push(`${name} overlaps the world navigation`);
             }
             if (infoPanel && overlaps(rect, box(infoPanel))) {
-              problems.push('photo toggle overlaps the info panel');
+              problems.push(`${name} overlaps the info panel`);
             }
           }
           if (document.documentElement.scrollWidth > viewportWidth + 1) {
@@ -1866,7 +1871,7 @@ test.describe('AstroLab School 2D star fields', () => {
 });
 
 test.describe('AstroLab School photo mode', () => {
-  test('toggles the photo button and enters at maximum wheel zoom', async ({ page }) => {
+  test('toggles the photo switch and enters at maximum wheel zoom', async ({ page }) => {
     test.setTimeout(180_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -1881,9 +1886,12 @@ test.describe('AstroLab School photo mode', () => {
       .toBe(true);
 
     const photo = page.locator('#photo-mode-toggle');
-    await expect(photo).toBeVisible();
-    await expect(photo).toHaveAttribute('aria-pressed', 'false');
-    await expect(photo).toHaveAccessibleName('Enter photo mode');
+    const photoSwitch = page.getByRole('switch', { name: 'Photo mode', exact: true });
+    const controls = page.locator('#scene-controls');
+    await expect(photoSwitch).toBeVisible();
+    await expect(photoSwitch).toHaveAttribute('aria-checked', 'false');
+    await expect(page.locator('#photo-toggle-label')).toHaveText('Photo mode');
+    await expect(page.locator('#vr-mode-toggle')).toBeVisible();
     const buttonBox = await photo.boundingBox();
     expect(buttonBox?.width).toBeGreaterThanOrEqual(44);
     expect(buttonBox?.height).toBeGreaterThanOrEqual(44);
@@ -1902,8 +1910,10 @@ test.describe('AstroLab School photo mode', () => {
       };
       return {
         photo: rect('#photo-mode-toggle'),
+        vr: rect('#vr-mode-toggle'),
         world: rect('.world-nav'),
         info: rect('#info-panel'),
+        width: window.innerWidth,
       };
     });
     const overlaps = (
@@ -1918,8 +1928,15 @@ test.describe('AstroLab School photo mode', () => {
           first.top < second.bottom - 0.5 &&
           first.bottom > second.top + 0.5,
       );
-    expect(overlaps(layout.photo, layout.world)).toBe(false);
-    expect(overlaps(layout.photo, layout.info)).toBe(false);
+    for (const control of [layout.photo, layout.vr]) {
+      expect(control).not.toBeNull();
+      expect(overlaps(control, layout.world)).toBe(false);
+      expect(overlaps(control, layout.info)).toBe(false);
+      if (control) {
+        expect(control.left).toBeGreaterThanOrEqual(-0.5);
+        expect(control.right).toBeLessThanOrEqual(layout.width + 0.5);
+      }
+    }
 
     const hiddenUi = [
       '.topbar',
@@ -1929,12 +1946,12 @@ test.describe('AstroLab School photo mode', () => {
       '#info-panel',
     ];
 
-    await photo.click();
+    await photoSwitch.click();
     await expect
       .poll(() => page.evaluate(() => window.__astrolab?.getState().photoMode))
       .toBe(true);
-    await expect(photo).toHaveAttribute('aria-pressed', 'true');
-    await expect(photo).toHaveAccessibleName('Exit photo mode');
+    await expect(photoSwitch).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('#photo-toggle-label')).toHaveText('Photo mode');
     for (const selector of hiddenUi) {
       await expect(page.locator(selector)).toHaveAttribute('inert', '');
       await expect(page.locator(selector)).toBeHidden();
@@ -1942,16 +1959,16 @@ test.describe('AstroLab School photo mode', () => {
     await expect(page.locator('.skip-link')).toHaveAttribute('inert', '');
     await expect(page.locator('.label-layer')).toBeHidden();
 
-    await expect(photo).toHaveCSS('opacity', '0', { timeout: 5_000 });
+    // The whole scene-control cluster fades away and returns on pointer input.
+    await expect(controls).toHaveCSS('opacity', '0', { timeout: 5_000 });
     await page.mouse.move(40, 40);
-    await expect(photo).toHaveCSS('opacity', '1', { timeout: 2_000 });
+    await expect(controls).toHaveCSS('opacity', '1', { timeout: 2_000 });
 
-    await photo.click();
+    await photoSwitch.click();
     await expect
       .poll(() => page.evaluate(() => window.__astrolab?.getState().photoMode))
       .toBe(false);
-    await expect(photo).toHaveAttribute('aria-pressed', 'false');
-    await expect(photo).toHaveAccessibleName('Enter photo mode');
+    await expect(photoSwitch).toHaveAttribute('aria-checked', 'false');
     for (const selector of hiddenUi) {
       await expect(page.locator(selector)).not.toHaveAttribute('inert', '');
       await expect(page.locator(selector)).toBeVisible();
@@ -1959,7 +1976,7 @@ test.describe('AstroLab School photo mode', () => {
     await expect(page.locator('.skip-link')).not.toHaveAttribute('inert', '');
     await expect(page.locator('.label-layer')).toBeVisible();
 
-    await photo.click();
+    await photoSwitch.click();
     await expect
       .poll(() => page.evaluate(() => window.__astrolab?.getState().photoMode))
       .toBe(true);
@@ -1967,7 +1984,7 @@ test.describe('AstroLab School photo mode', () => {
     await expect
       .poll(() => page.evaluate(() => window.__astrolab?.getState().photoMode))
       .toBe(false);
-    await expect(photo).toHaveAttribute('aria-pressed', 'false');
+    await expect(photoSwitch).toHaveAttribute('aria-checked', 'false');
 
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('Playwright viewport is missing');
@@ -1982,7 +1999,7 @@ test.describe('AstroLab School photo mode', () => {
       if (enteredByWheel) break;
     }
     expect(enteredByWheel).toBe(true);
-    await expect(photo).toHaveAttribute('aria-pressed', 'true');
+    await expect(photoSwitch).toHaveAttribute('aria-checked', 'true');
     await expect(page.locator('.topbar')).toBeHidden();
     await page.keyboard.press('Escape');
     await expect
@@ -1994,16 +2011,17 @@ test.describe('AstroLab School photo mode', () => {
       .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
       .toBe('orbit-lab');
     await expect(photo).toBeHidden();
+    await expect(page.locator('#vr-mode-toggle')).toBeHidden();
 
     expect(errors).toEqual([]);
   });
 });
 
 test.describe('AstroLab School nearby constellations', () => {
-  test('highlights the Big Dipper on hover or tap and names it quietly', async ({
+  test('breathes, highlights the Big Dipper, and opens its info panel', async ({
     page,
   }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(180_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -2018,15 +2036,44 @@ test.describe('AstroLab School nearby constellations', () => {
 
     const constellations = () =>
       page.evaluate(() => window.__astrolab?.getConstellationState() ?? null);
+    const opacityOf = async (id: string): Promise<number | null> => {
+      const state = await constellations();
+      return state?.constellations.find((item) => item.id === id)?.lineOpacity ?? null;
+    };
     await expect
       .poll(async () => (await constellations())?.constellations.map((item) => item.id))
-      .toEqual(['ur-major', 'cassiopeia', 'orion']);
+      .toEqual([
+        'ur-major',
+        'cassiopeia',
+        'orion',
+        'leo',
+        'cygnus',
+        'lyra',
+        'canis-major',
+        'scorpius',
+      ]);
     const initial = await constellations();
     expect(initial?.hovered).toBeNull();
+    expect(initial?.pinned).toBeNull();
+    expect(initial?.timeSeconds ?? 0).toBeGreaterThan(0);
     for (const item of initial?.constellations ?? []) {
       expect(item.labelVisible).toBe(false);
       expect(item.lineOpacity).toBeLessThan(0.25);
     }
+
+    // The baseline figures breathe between nearly absent and visible.
+    const firstOrion = await opacityOf('orion');
+    await expect
+      .poll(
+        async () => {
+          const value = await opacityOf('orion');
+          return firstOrion === null || value === null
+            ? 0
+            : Math.abs(value - firstOrion);
+        },
+        { timeout: 8_000 },
+      )
+      .toBeGreaterThan(0.015);
 
     // Pick whichever Dipper star is actually hittable through the overlays.
     const target = await page.evaluate(() => {
@@ -2045,13 +2092,21 @@ test.describe('AstroLab School nearby constellations', () => {
     if (!target) return;
 
     const touch = test.info().project.name.startsWith('mobile');
+    const photoSwitch = page.getByRole('switch', { name: 'Photo mode', exact: true });
+    const label = page.locator('.constellation-label');
+    const panel = page.locator('#constellation-panel');
+    const infoPanel = page.locator('#info-panel');
+
     if (touch) {
       await page.touchscreen.tap(target.x, target.y);
     } else {
       await page.mouse.move(target.x, target.y);
     }
     await expect
-      .poll(async () => (await constellations())?.hovered)
+      .poll(async () => {
+        const state = await constellations();
+        return state ? (touch ? state.pinned : state.hovered) : null;
+      })
       .toBe('ur-major');
     await expect
       .poll(async () => {
@@ -2066,7 +2121,6 @@ test.describe('AstroLab School nearby constellations', () => {
       })
       .toBeGreaterThan(0.5);
 
-    const label = page.locator('.constellation-label');
     await expect(label).toBeVisible();
     await expect(label).toHaveText('Ursa Major');
     await expect
@@ -2087,28 +2141,127 @@ test.describe('AstroLab School nearby constellations', () => {
     // Naming a constellation is not selecting a world.
     expect(await page.evaluate(() => window.__astrolab?.getState().selected)).toBe('overview');
 
-    if (touch) {
-      await page.touchscreen.tap(24, 250);
-    } else {
-      await page.mouse.move(20, 200);
-    }
-    await expect
-      .poll(async () => (await constellations())?.hovered)
-      .toBeNull();
-    await expect(label).toBeHidden();
-    await expect
-      .poll(async () => {
-        const state = await constellations();
-        return state?.constellations.find((item) => item.id === 'ur-major')?.lineOpacity ?? 1;
-      })
-      .toBeLessThan(0.3);
+    const expectPanelContent = async (): Promise<void> => {
+      await expect(panel).toBeVisible();
+      await expect(infoPanel).toBeHidden();
+      await expect(page.locator('#constellation-title')).toHaveText('Ursa Major');
+      await expect(page.locator('#constellation-facts .fact')).toHaveCount(4);
+      await expect(page.locator('#constellation-facts')).toContainText('Stars in figure');
+      await expect(page.locator('#constellation-facts')).toContainText('Alioth');
+      await expect(page.locator('#constellation-facts')).toContainText('80–123 light-years');
+      await expect(page.locator('#constellation-description')).not.toBeEmpty();
+      await expect(page.locator('#constellation-highlight')).not.toBeEmpty();
+      const closeBox = await page.locator('#constellation-close').boundingBox();
+      expect(closeBox?.width).toBeGreaterThanOrEqual(44);
+      expect(closeBox?.height).toBeGreaterThanOrEqual(44);
+    };
 
-    if (!touch) {
-      // Photo mode leaves only the universe: no name labels while it is active.
-      await page.locator('#photo-mode-toggle').click();
+    if (touch) {
+      expect(await page.evaluate(() => window.__astrolab?.getState().constellationId)).toBe(
+        'ur-major',
+      );
+      await expectPanelContent();
+
+      await page.locator('#constellation-close').click();
+      await expect(panel).toBeHidden();
+      await expect(infoPanel).toBeVisible();
+      await expect
+        .poll(async () => (await constellations())?.pinned)
+        .toBeNull();
+      await expect(label).toBeHidden();
+
+      await page.touchscreen.tap(target.x, target.y);
+      await expect(panel).toBeVisible();
+      await expect
+        .poll(async () => (await constellations())?.pinned)
+        .toBe('ur-major');
+      const empty = await page.evaluate(() => {
+        for (let y = 190; y <= 220; y += 5) {
+          for (const x of [20, window.innerWidth - 20]) {
+            if (document.elementFromPoint(x, y)?.classList.contains('planetarium-canvas')) {
+              return { x, y };
+            }
+          }
+        }
+        return null;
+      });
+      expect(empty).not.toBeNull();
+      if (empty) await page.touchscreen.tap(empty.x, empty.y);
+      await expect(panel).toBeHidden();
+      await expect
+        .poll(async () => (await constellations())?.pinned)
+        .toBeNull();
+      await expect(label).toBeHidden();
+    } else {
+      expect(await page.evaluate(() => window.__astrolab?.getState().constellationId)).toBeNull();
+      await expect(infoPanel).toBeVisible();
+
+      // Leaving the figure clears the hover-only highlight.
+      await page.mouse.move(20, 200);
+      await expect
+        .poll(async () => (await constellations())?.hovered)
+        .toBeNull();
+      await expect(label).toBeHidden();
+      await expect
+        .poll(async () => opacityOf('ur-major'))
+        .toBeLessThan(0.3);
+
+      // A click opens the info panel and pins the highlight.
+      await page.mouse.click(target.x, target.y);
+      await expect
+        .poll(() => page.evaluate(() => window.__astrolab?.getState().constellationId))
+        .toBe('ur-major');
+      await expect
+        .poll(async () => (await constellations())?.pinned)
+        .toBe('ur-major');
+      await expectPanelContent();
+
+      await page.mouse.move(20, 200);
+      await expect
+        .poll(async () => (await constellations())?.hovered)
+        .toBeNull();
+      await expect
+        .poll(async () => (await constellations())?.pinned)
+        .toBe('ur-major');
+      await expect(label).toBeVisible();
+
+      await page.locator('#constellation-close').click();
+      await expect(panel).toBeHidden();
+      await expect(infoPanel).toBeVisible();
+      await expect
+        .poll(async () => (await constellations())?.pinned)
+        .toBeNull();
+
+      await page.mouse.click(target.x, target.y);
+      await expect(panel).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(panel).toBeHidden();
+      await expect
+        .poll(() => page.evaluate(() => window.__astrolab?.getState().constellationId))
+        .toBeNull();
+
+      await page.mouse.click(target.x, target.y);
+      await expect(panel).toBeVisible();
+      await page.mouse.click(20, 300);
+      await expect(panel).toBeHidden();
+      await expect(infoPanel).toBeVisible();
+      await expect
+        .poll(async () => (await constellations())?.pinned)
+        .toBeNull();
+
+      // Photo mode closes the panel and keeps the sky calm until Escape.
+      await page.mouse.click(target.x, target.y);
+      await expect(panel).toBeVisible();
+      await photoSwitch.click();
       await expect
         .poll(() => page.evaluate(() => window.__astrolab?.getState().photoMode))
         .toBe(true);
+      await expect(panel).toBeHidden();
+      await expect
+        .poll(async () => (await constellations())?.pinned)
+        .toBeNull();
+      // The controls auto-hide in photo mode; moving the pointer reveals them
+      // again, but does not resurrect the constellation name.
       await page.mouse.move(target.x, target.y);
       await page.waitForTimeout(500);
       expect((await constellations())?.hovered).toBeNull();
@@ -2122,6 +2275,55 @@ test.describe('AstroLab School nearby constellations', () => {
         .poll(async () => (await constellations())?.hovered)
         .toBe('ur-major');
     }
+
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('AstroLab School VR notice', () => {
+  test('explains that VR mode needs an external device', async ({ page }) => {
+    test.setTimeout(90_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#planetarium');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().sceneReady))
+      .toBe(true);
+
+    const vr = page.getByRole('button', { name: 'VR mode', exact: true });
+    await expect(vr).toBeVisible();
+    const vrBox = await vr.boundingBox();
+    expect(vrBox?.width).toBeGreaterThanOrEqual(44);
+    expect(vrBox?.height).toBeGreaterThanOrEqual(44);
+
+    await vr.click();
+    const dialog = page.getByRole('dialog', { name: 'Connect a VR headset' });
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('#vr-dialog-message')).toContainText(
+      'external VR headset',
+    );
+    await expect(page.locator('#vr-dialog-message')).toContainText(
+      'does not start a VR session',
+    );
+    await expect(page.locator('#vr-dialog-close')).toBeFocused();
+    await page.locator('#vr-dialog-close').click();
+    await expect(dialog).toBeHidden();
+
+    await vr.click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+
+    await page.locator('.mode-button[data-mode="orbit-lab"]').click();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+      .toBe('orbit-lab');
+    await expect(vr).toBeHidden();
 
     expect(errors).toEqual([]);
   });

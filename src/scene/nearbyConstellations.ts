@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import {
   buildNearbySkyLayout,
+  constellationLineOpacity,
   type NearbySkyConstellation,
   type NearbySkyLayout,
   type NearbySkyStar,
@@ -50,7 +51,7 @@ const STAR_FRAGMENT_SHADER = /* glsl */ `
 
 const LINE_BASE_COLOR = 0xa8c0ff;
 const LINE_HOVER_COLOR = 0xffd7a0;
-const LINE_BASE_OPACITY = 0.16;
+const LINE_REDUCED_MOTION_OPACITY = 0.16;
 const LINE_HOVER_OPACITY = 0.72;
 const LABEL_OFFSET = 14;
 const GLOW_COLOR = new THREE.Color(1, 0.84, 0.58);
@@ -84,6 +85,8 @@ export interface NearbyConstellationGeometry {
 
 export interface NearbyConstellationDebugState {
   readonly hovered: string | null;
+  readonly pinned: string | null;
+  readonly timeSeconds: number;
   readonly constellations: readonly {
     readonly id: string;
     readonly lineOpacity: number;
@@ -97,7 +100,9 @@ export interface NearbyConstellations {
   readonly group: THREE.Group;
   readonly geometries: readonly NearbyConstellationGeometry[];
   readonly hovered: string | null;
+  readonly pinned: string | null;
   setHovered(id: string | null): void;
+  setPinned(id: string | null): void;
   /** Advance the twinkle clock and hover fades; the flag pauses the sky clock. */
   update(deltaSeconds: number, animateSky: boolean): void;
   debugState(): NearbyConstellationDebugState;
@@ -109,6 +114,7 @@ interface ConstellationView {
   readonly glow: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
   readonly label: CSS2DObject;
   readonly labelElement: HTMLSpanElement;
+  readonly pulsePhase: number;
   lineOpacity: number;
   glowOpacity: number;
 }
@@ -226,12 +232,13 @@ export function createNearbyConstellations(
   const views = new Map<string, ConstellationView>();
   const geometries: NearbyConstellationGeometry[] = [];
 
-  for (const constellation of layout.constellations) {
+  for (const [index, constellation] of layout.constellations.entries()) {
     const view = createConstellationView(
       constellation,
       group,
       worldUpInLocal,
       options.pixelRatio,
+      0.4 + index * 1.3,
     );
     views.set(view.data.constellation.id, view);
     group.add(view.line);
@@ -260,16 +267,15 @@ export function createNearbyConstellations(
   }
 
   let hoveredId: string | null = null;
+  let pinnedId: string | null = null;
   let timeSeconds = 0;
 
   function setHovered(id: string | null): void {
-    const next = id !== null && views.has(id) ? id : null;
-    if (next === hoveredId) return;
-    hoveredId = next;
-    for (const view of views.values()) {
-      const active = view.data.constellation.id === hoveredId;
-      view.line.material.color.setHex(active ? LINE_HOVER_COLOR : LINE_BASE_COLOR);
-    }
+    hoveredId = id !== null && views.has(id) ? id : null;
+  }
+
+  function setPinned(id: string | null): void {
+    pinnedId = id !== null && views.has(id) ? id : null;
   }
 
   function update(deltaSeconds: number, animateSky: boolean): void {
@@ -280,10 +286,19 @@ export function createNearbyConstellations(
     }
     const step = options.reducedMotion ? 1 : 1 - Math.exp(-delta * 14);
     for (const view of views.values()) {
-      const active = view.data.constellation.id === hoveredId;
-      const targetLine = active ? LINE_HOVER_OPACITY : LINE_BASE_OPACITY;
+      const id = view.data.constellation.id;
+      const active = id === hoveredId || id === pinnedId;
+      const targetLine = active
+        ? LINE_HOVER_OPACITY
+        : options.reducedMotion
+          ? LINE_REDUCED_MOTION_OPACITY
+          : constellationLineOpacity(timeSeconds, view.pulsePhase);
       view.lineOpacity += (targetLine - view.lineOpacity) * step;
       view.line.material.opacity = view.lineOpacity;
+      const color = active ? LINE_HOVER_COLOR : LINE_BASE_COLOR;
+      if (view.line.material.color.getHex() !== color) {
+        view.line.material.color.setHex(color);
+      }
 
       const targetGlow = active ? 1 : 0;
       view.glowOpacity += (targetGlow - view.glowOpacity) * step;
@@ -298,6 +313,8 @@ export function createNearbyConstellations(
   function debugState(): NearbyConstellationDebugState {
     return {
       hovered: hoveredId,
+      pinned: pinnedId,
+      timeSeconds,
       constellations: [...views.values()].map((view) => ({
         id: view.data.constellation.id,
         lineOpacity: view.lineOpacity,
@@ -314,7 +331,11 @@ export function createNearbyConstellations(
     get hovered() {
       return hoveredId;
     },
+    get pinned() {
+      return pinnedId;
+    },
     setHovered,
+    setPinned,
     update,
     debugState,
   };
@@ -362,6 +383,7 @@ function createConstellationView(
   group: THREE.Group,
   worldUpInLocal: THREE.Vector3,
   pixelRatio: number,
+  pulsePhase: number,
 ): ConstellationView {
   const id = data.constellation.id;
 
@@ -384,7 +406,7 @@ function createConstellationView(
   const lineMaterial = new THREE.LineBasicMaterial({
     color: LINE_BASE_COLOR,
     transparent: true,
-    opacity: LINE_BASE_OPACITY,
+    opacity: LINE_REDUCED_MOTION_OPACITY,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     toneMapped: false,
@@ -439,7 +461,8 @@ function createConstellationView(
     glow,
     label,
     labelElement,
-    lineOpacity: LINE_BASE_OPACITY,
+    pulsePhase,
+    lineOpacity: LINE_REDUCED_MOTION_OPACITY,
     glowOpacity: 0,
   };
 }

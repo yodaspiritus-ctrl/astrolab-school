@@ -24,6 +24,29 @@ const NEARBY_SKY_FAR_LY = 2000;
 
 const TAU = Math.PI * 2;
 
+/** Slow breathing rhythm shared by all constellation figures. */
+export const CONSTELLATION_PULSE_PERIOD_SECONDS = 9;
+export const CONSTELLATION_PULSE_MIN_OPACITY = 0.015;
+export const CONSTELLATION_PULSE_MAX_OPACITY = 0.2;
+
+/**
+ * Deterministic opacity for a constellation figure: it breathes slowly
+ * between nearly invisible and clearly outlined, then fades again.
+ */
+export function constellationLineOpacity(timeSeconds: number, phase: number): number {
+  const wave =
+    0.5 +
+    0.5 *
+      Math.sin(
+        (timeSeconds * TAU) / CONSTELLATION_PULSE_PERIOD_SECONDS + phase,
+      );
+  return (
+    CONSTELLATION_PULSE_MIN_OPACITY +
+    (CONSTELLATION_PULSE_MAX_OPACITY - CONSTELLATION_PULSE_MIN_OPACITY) *
+      wave
+  );
+}
+
 /** Smallest colour fraction a marker keeps so distant stars still read warm. */
 export const NEARBY_SKY_TINT: Record<NearbyStarTint, readonly [number, number, number]> = {
   blue: [0.72, 0.84, 1],
@@ -133,4 +156,46 @@ export function buildNearbySkyLayout(): NearbySkyLayout {
   });
 
   return { starById, constellations };
+}
+
+export interface ConstellationSummary {
+  readonly id: string;
+  readonly starCount: number;
+  readonly brightest: NearbyStar | null;
+  readonly distanceMinLy: number;
+  readonly distanceMaxLy: number;
+}
+
+/** Compact facts for the constellation info panel, derived from the catalog. */
+export function getConstellationSummary(id: string): ConstellationSummary | null {
+  const constellation = CONSTELLATIONS.find((item) => item.id === id);
+  if (!constellation) return null;
+  const stars = constellation.stars
+    .map((starId) => NEARBY_STARS.find((star) => star.id === starId))
+    .filter((star): star is NearbyStar => star !== undefined);
+  const first = stars[0];
+  if (!first) {
+    return {
+      id,
+      starCount: 0,
+      brightest: null,
+      distanceMinLy: 0,
+      distanceMaxLy: 0,
+    };
+  }
+  let brightest = first;
+  let distanceMinLy = first.distanceLy;
+  let distanceMaxLy = first.distanceLy;
+  for (const star of stars) {
+    if (star.magnitude < brightest.magnitude) brightest = star;
+    if (star.distanceLy < distanceMinLy) distanceMinLy = star.distanceLy;
+    if (star.distanceLy > distanceMaxLy) distanceMaxLy = star.distanceLy;
+  }
+  return {
+    id,
+    starCount: stars.length,
+    brightest,
+    distanceMinLy,
+    distanceMaxLy,
+  };
 }

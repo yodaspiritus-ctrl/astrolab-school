@@ -10,6 +10,7 @@ import { findMiniLesson } from '../data/lessons';
 import { findMiniQuiz } from '../data/quizzes';
 import type { MiniLesson } from '../domain/lessons';
 import { getFacts, type Fact } from '../domain/facts';
+import { getConstellationSummary } from '../domain/nearbySky';
 import {
   getLocalizedBodies,
   getLocalizedBody,
@@ -75,6 +76,8 @@ interface AppState {
   eclipseInclinationDeg: number;
   eclipseExpanded: boolean;
   timeMode: TimeMode;
+  /** Constellation whose info panel is open, or null for the world panel. */
+  constellationId: string | null;
 }
 
 interface DebugState {
@@ -106,6 +109,7 @@ interface DebugState {
   /** Active 2D lab's twinkle clock; null in Planetarium and Lessons. */
   readonly backdropTime: number | null;
   readonly photoMode: boolean;
+  readonly constellationId: string | null;
 }
 
 interface AstrolabDebugApi {
@@ -181,8 +185,29 @@ export function createAstroLabApp(): void {
   const languageSelect = requireElement<HTMLSelectElement>('language-select');
   languageSelect.value = getLocale();
   const interactionHint = requireElement<HTMLDivElement>('interaction-hint');
+  const sceneControls = requireElement<HTMLDivElement>('scene-controls');
   const photoToggle = requireElement<HTMLButtonElement>('photo-mode-toggle');
   const photoToggleLabel = requireElement<HTMLSpanElement>('photo-toggle-label');
+  const vrButton = requireElement<HTMLButtonElement>('vr-mode-toggle');
+  const vrDialog = requireElement<HTMLDialogElement>('vr-dialog');
+  const vrDialogTitle = requireElement<HTMLHeadingElement>('vr-dialog-title');
+  const vrDialogMessage = requireElement<HTMLParagraphElement>('vr-dialog-message');
+  const vrDialogClose = requireElement<HTMLButtonElement>('vr-dialog-close');
+  const constellationPanel = requireElement<HTMLElement>('constellation-panel');
+  const constellationKicker = requireElement<HTMLParagraphElement>('constellation-kicker');
+  const constellationTitle = requireElement<HTMLHeadingElement>('constellation-title');
+  const constellationTagline = requireElement<HTMLParagraphElement>('constellation-tagline');
+  const constellationDescription = requireElement<HTMLParagraphElement>(
+    'constellation-description',
+  );
+  const constellationFacts = requireElement<HTMLDListElement>('constellation-facts');
+  const constellationHighlightLabel = requireElement<HTMLSpanElement>(
+    'constellation-highlight-label',
+  );
+  const constellationHighlight = requireElement<HTMLParagraphElement>(
+    'constellation-highlight',
+  );
+  const constellationClose = requireElement<HTMLButtonElement>('constellation-close');
   const loadingScreen = requireElement<HTMLDivElement>('loading-screen');
   const fallback = requireElement<HTMLDivElement>('viewport-fallback');
   const sceneStatus = requireElement<HTMLDivElement>('scene-status');
@@ -197,6 +222,7 @@ export function createAstroLabApp(): void {
     timeNav,
     worldNav,
     infoPanel,
+    constellationPanel,
     interactionHint,
     ...(skipLink ? [skipLink] : []),
   ];
@@ -269,6 +295,7 @@ export function createAstroLabApp(): void {
     eclipseInclinationDeg: MOON_ORBIT_INCLINATION_DEG,
     eclipseExpanded: true,
     timeMode: 'simulation',
+    constellationId: null,
   };
 
   // Keep the leave duration aligned with the lesson-frame-leave keyframes in
@@ -418,8 +445,8 @@ export function createAstroLabApp(): void {
     }
   }
 
-  function renderFacts(facts: readonly Fact[]): void {
-    infoFacts.replaceChildren();
+  function renderFacts(target: HTMLDListElement, facts: readonly Fact[]): void {
+    target.replaceChildren();
     for (const fact of facts) {
       const wrapper = document.createElement('div');
       wrapper.className = 'fact';
@@ -428,7 +455,7 @@ export function createAstroLabApp(): void {
       const detail = document.createElement('dd');
       detail.textContent = fact.value;
       wrapper.append(term, detail);
-      infoFacts.append(wrapper);
+      target.append(wrapper);
     }
   }
 
@@ -474,7 +501,77 @@ export function createAstroLabApp(): void {
     infoHighlightLabel.textContent = highlightLabel;
     infoHighlight.textContent = highlight;
     infoPanel.style.setProperty('--body-accent', accent);
-    renderFacts(facts);
+    renderFacts(infoFacts, facts);
+  }
+
+  function formatDistanceLy(value: number): string {
+    return formatFixed(value, value < 10 ? 1 : 0);
+  }
+
+  function renderConstellationInfo(id: string): void {
+    const summary = getConstellationSummary(id);
+    constellationKicker.textContent = t('constellation.kicker');
+    constellationTitle.textContent = t(`constellation.${id}`);
+    constellationTagline.textContent = t(`constellation.${id}.tagline`);
+    constellationDescription.textContent = t(`constellation.${id}.description`);
+    constellationHighlightLabel.textContent = t('info.highlight');
+    constellationHighlight.textContent = t(`constellation.${id}.highlight`);
+    constellationPanel.setAttribute('aria-label', t('constellation.aria'));
+    constellationClose.setAttribute('aria-label', t('constellation.close'));
+    constellationClose.title = t('constellation.close');
+    const facts: Fact[] = [];
+    if (summary) {
+      facts.push(
+        {
+          label: t('constellation.fact.stars'),
+          value: formatFixed(summary.starCount, 0),
+        },
+        {
+          label: t('constellation.fact.brightest'),
+          value: summary.brightest?.proper ?? '—',
+        },
+        {
+          label: t('constellation.fact.distance'),
+          value: `${formatDistanceLy(summary.distanceMinLy)}–${formatDistanceLy(
+            summary.distanceMaxLy,
+          )} ${t('constellation.lightYears')}`,
+        },
+        {
+          label: t('constellation.fact.viewing'),
+          value: t(`constellation.${id}.viewing`),
+        },
+      );
+    }
+    renderFacts(constellationFacts, facts);
+    constellationPanel.scrollTop = 0;
+  }
+
+  function updateConstellationPanels(): void {
+    const inPlanetarium = state.mode === 'planetarium';
+    infoPanel.hidden = !inPlanetarium || state.constellationId !== null;
+    constellationPanel.hidden = !inPlanetarium || state.constellationId === null;
+  }
+
+  function closeConstellation(announce = false): void {
+    if (state.constellationId === null) {
+      updateConstellationPanels();
+      return;
+    }
+    state.constellationId = null;
+    planetarium?.setPinnedConstellation(null);
+    updateConstellationPanels();
+    if (announce) sceneStatus.textContent = t('constellation.closed');
+  }
+
+  function openConstellation(id: string): void {
+    if (state.mode !== 'planetarium') return;
+    state.constellationId = id;
+    renderConstellationInfo(id);
+    planetarium?.setPinnedConstellation(id);
+    updateConstellationPanels();
+    sceneStatus.textContent = t('constellation.opened', {
+      name: t(`constellation.${id}`),
+    });
   }
 
   function updateInfoExpanded(): void {
@@ -959,12 +1056,12 @@ export function createAstroLabApp(): void {
   }
 
   function updatePhotoModeButton(): void {
-    photoToggle.hidden = !photoModeAvailable();
-    photoToggle.setAttribute('aria-pressed', String(photoMode));
-    const action = t(photoMode ? 'photo.exit' : 'photo.enter');
-    photoToggle.setAttribute('aria-label', action);
-    photoToggle.title = photoMode ? `${action} (Esc)` : action;
-    photoToggleLabel.textContent = t(photoMode ? 'photo.exitShort' : 'photo.enterShort');
+    sceneControls.hidden = !photoModeAvailable();
+    photoToggle.setAttribute('aria-checked', String(photoMode));
+    const label = t('photo.label');
+    photoToggle.setAttribute('aria-label', label);
+    photoToggle.title = photoMode ? `${label} (Esc)` : label;
+    photoToggleLabel.textContent = label;
   }
 
   function revealPhotoModeUi(force = false): void {
@@ -993,6 +1090,7 @@ export function createAstroLabApp(): void {
     app.dataset.photo = active ? 'true' : 'false';
     planetarium?.setPhotoMode(active);
     if (active) {
+      closeConstellation();
       for (const element of photoHiddenElements) element.setAttribute('inert', '');
       if (focusWasInHiddenUi) photoToggle.focus({ preventScroll: true });
       revealPhotoModeUi(true);
@@ -1014,7 +1112,11 @@ export function createAstroLabApp(): void {
   function applyMode(): void {
     app.dataset.mode = state.mode;
     worldNav.hidden = state.mode !== 'planetarium';
-    infoPanel.hidden = state.mode !== 'planetarium';
+    if (state.mode !== 'planetarium' && state.constellationId !== null) {
+      state.constellationId = null;
+      planetarium?.setPinnedConstellation(null);
+    }
+    updateConstellationPanels();
     interactionHint.hidden = state.mode !== 'planetarium';
     orbitPanel.hidden = state.mode !== 'orbit-lab';
     moonPanel.hidden = state.mode !== 'moon-phases';
@@ -1095,6 +1197,7 @@ export function createAstroLabApp(): void {
   }
 
   function selectView(viewId: ViewId, writeLocation = true): void {
+    closeConstellation();
     state.selected = viewId;
     if (state.mode !== 'planetarium') {
       state.mode = 'planetarium';
@@ -1279,8 +1382,17 @@ export function createAstroLabApp(): void {
   photoToggle.addEventListener('click', () => {
     setPhotoMode(!photoMode);
   });
-  photoToggle.addEventListener('focus', () => {
+  sceneControls.addEventListener('focusin', () => {
     if (photoMode) revealPhotoModeUi(true);
+  });
+  constellationClose.addEventListener('click', () => closeConstellation(true));
+  vrButton.addEventListener('click', () => {
+    if (vrDialog.open) return;
+    vrDialog.showModal();
+  });
+  vrDialogClose.addEventListener('click', () => vrDialog.close());
+  vrDialog.addEventListener('click', (event) => {
+    if (event.target === vrDialog) vrDialog.close();
   });
   document.addEventListener(
     'pointermove',
@@ -1311,6 +1423,16 @@ export function createAstroLabApp(): void {
       return;
     }
     revealPhotoModeUi();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.key !== 'Escape' ||
+      state.constellationId === null ||
+      vrDialog.open
+    ) {
+      return;
+    }
+    closeConstellation(true);
   });
 
   orbitAInput.addEventListener('input', () => {
@@ -1357,6 +1479,12 @@ export function createAstroLabApp(): void {
   setTimeMode(state.timeMode, false);
   updateMusicButton();
   updateNavSelection();
+  vrButton.setAttribute('aria-label', t('vr.button'));
+  vrButton.title = t('vr.button');
+  vrDialogTitle.textContent = t('vr.title');
+  vrDialogMessage.textContent = t('vr.message');
+  vrDialogClose.textContent = t('vr.close');
+  constellationPanel.setAttribute('aria-label', t('constellation.aria'));
   renderInfo();
   applyMode();
 
@@ -1408,6 +1536,7 @@ export function createAstroLabApp(): void {
       lessonSpaceAnimating: lessonSpace.animating,
       backdropTime: activeBackdropTime(),
       photoMode,
+      constellationId: state.constellationId,
     }),
   };
 
@@ -1415,6 +1544,10 @@ export function createAstroLabApp(): void {
     const scene = new Planetarium(viewport, {
       reducedMotion: prefersReducedMotion,
       onPickBody: (bodyId) => selectView(bodyId),
+      onPickConstellation: (id) => {
+        if (id) openConstellation(id);
+        else closeConstellation();
+      },
       onPhotoModeRequest: () => setPhotoMode(true),
     });
     planetarium = scene;

@@ -26,6 +26,7 @@ import { createSunGlow } from './sunGlow';
 interface PlanetariumOptions {
   reducedMotion: boolean;
   onPickBody: (id: BodyId) => void;
+  onPickConstellation?: (id: string | null) => void;
   onPhotoModeRequest?: () => void;
 }
 
@@ -215,6 +216,11 @@ export class Planetarium {
   setPhotoMode(active: boolean): void {
     this.photoMode = active;
     if (active) this.setHoveredConstellation(null);
+  }
+
+  /** Keep a clicked constellation highlighted while its info panel is open. */
+  setPinnedConstellation(id: string | null): void {
+    this.constellations?.setPinned(id);
   }
 
   isRunning(): boolean {
@@ -573,12 +579,16 @@ export class Planetarium {
         this.options.onPickBody(picked);
         return;
       }
-      // Touch screens have no hover: a tap names the nearest constellation.
-      if (event.pointerType === 'touch') {
-        this.setHoveredConstellation(
-          this.pickConstellation(event.clientX, event.clientY, event.pointerType),
-        );
+      if (this.photoMode) return;
+      const constellation = this.pickConstellation(
+        event.clientX,
+        event.clientY,
+        event.pointerType,
+      );
+      if (event.pointerType === 'touch' || !constellation) {
+        this.setHoveredConstellation(null);
       }
+      this.options.onPickConstellation?.(constellation);
     };
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse' || event.buttons !== 0) return;

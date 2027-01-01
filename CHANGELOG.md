@@ -6,6 +6,67 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.0] — 2027-01-02
+
+### Added
+
+- **Five more real constellations.** Leo, Cygnus, Lyra, Canis Major, and
+  Scorpius join Ursa Major, Cassiopeia, and Orion. The catalog grows from 19
+  to **68 named stars**, with Hipparcos right ascension, declination, apparent
+  magnitude, and approximate distance. The new figures use the modern
+  Stellarium stick figures from the d3-celestial dataset, converted into
+  edges between catalog stars; the Big Dipper, Cassiopeia W, and Orion
+  hourglass keep their earlier shapes.
+- **Slowly breathing lines.** Every constellation figure now pulses between
+  almost invisible (opacity 0.015) and clearly outlined (0.20) on a nine-second
+  cycle, with a small phase offset per figure so the sky never flashes in
+  unison. The pulse pauses when scene motion is paused and falls back to a
+  steady visible line under reduced motion. Hovering or pinning a figure
+  overrides the pulse with the bright warm glow.
+- **Constellation fact cards.** Clicking a figure (or tapping it on a touch
+  screen) pins its glow and opens a dedicated card in place of the world
+  panel. The card shows a short description, the number of stars in the
+  figure, the brightest star, the distance range in light-years, the best
+  viewing season, and a "Did you know?" highlight, all localized in English,
+  Spanish, Russian, and Turkish. Close it with its 44 px button, `Escape`, or
+  a click on empty sky; selecting a world or entering photo mode also closes
+  it. The world fact card is restored afterwards.
+- **A labelled photo switch.** The photo control is now a **Photo mode**
+  button with an explicit on/off track and knob (`role="switch"`,
+  `aria-checked`), the camera icon, and the localized label
+  "Photo mode / Modo foto / Фоторежим / Foto modu". The automatic
+  maximum-zoom entry and `Escape` exit are unchanged.
+- **A VR mode notice.** A compact **VR** button next to the photo switch opens
+  a modal dialog explaining that VR mode needs an external VR headset
+  connected and that this web build does not start a VR session. The dialog
+  is localized, closes with its button or `Escape`, returns focus to the
+  button, and has no WebXR claims behind it.
+- **Showcase captures** of the constellation fact card and the VR notice join
+  the publication images.
+
+### Changed
+
+- **Mobile scene controls.** The VR and photo controls now sit as one cluster
+  above the horizontal world strip on screens up to 1080 px, and the world
+  strip uses the full width again. On larger screens the cluster stays in the
+  lower-right corner. It hides outside the Planetarium and fades with the
+  rest of the interface in photo mode, returning on pointer, touch, or
+  keyboard input.
+- The constellation overlay description mentions all eight figures.
+- The version label is now v0.13.0 Atlas / Atlas / Атлас / Atlas.
+
+### Tests
+
+- The unit suite grows from 112 to **114 checks** with the nine-second pulse
+  curve and derived constellation summaries, plus catalog integrity for the
+  68 stars and eight connected figures and localized panel text.
+- Playwright grows from 42 to **44 scenarios**. The photo scenario now uses
+  the labelled switch and checks `aria-checked`; the constellation scenario
+  checks eight figures, slow opacity changes, hover, click, the fact card
+  values, its close button, `Escape`, empty-sky dismissal, and photo mode;
+  the new VR scenario checks the notice, its close button, and `Escape`.
+  Accessibility checks also cover the VR button's size and overlap.
+
 ## [0.12.0] — 2027-01-01
 
 ### Added

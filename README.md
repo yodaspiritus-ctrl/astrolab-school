@@ -6,22 +6,24 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.12.0 Sky** is implemented on `main`. All four
+> **Project status:** **v0.13.0 Atlas** is implemented on `main`. All four
 > labs are playable locally, and the **Lessons** tab includes the full
 > ten-lesson course and three unit quizzes in **English, Spanish, Russian, and
 > Turkish**, with a unified progress summary, daily streaks, a confirmed reset,
 > and ten achievement badges. The 2D lab backgrounds and the Lessons sky now
 > twinkle, the glass Lessons frame fades and tilts into view, and the drifting
 > asteroids are slower. The Planetarium adds a photo mode that hides the entire
-> interface and enters automatically at maximum mouse-wheel zoom-out. A small
-> catalog of real nearby stars now sits around the Sun; the Big Dipper,
-> Cassiopeia, and Orion are drawn as faint figures and glow with a quiet
-> localized name on hover or tap. The interface also offers a localized skip
-> link, a main landmark, visible keyboard focus, and touch targets of at least
-> 44 px with layouts checked down to 320 px. The project is not yet publicly
-> deployed; **v1.0** is the public-launch and teacher-pilot milestone.
+> interface and enters automatically at maximum mouse-wheel zoom-out. A catalog
+> of real nearby stars now sits around the Sun; eight constellations are drawn
+> as slowly breathing three-dimensional figures that glow on hover or tap and
+> open a short fact card on click. The photo control is now a labelled on/off
+> switch, and a VR button explains that an external headset is required. The
+> interface also offers a localized skip link, a main landmark, visible
+> keyboard focus, and touch targets of at least 44 px with layouts checked down
+> to 320 px. The project is not yet publicly deployed; **v1.0** is the
+> public-launch and teacher-pilot milestone.
 
-![AstroLab School v0.12.0: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
+![AstroLab School v0.13.0: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
 
 *The 3D planetarium. Sizes, distances, positions, and motion are schematic; the
 open fact card uses NASA reference data.*
@@ -72,7 +74,7 @@ Astronomy is one of the most visual subjects in school, yet it is often taught t
 
 As a result, topics from Moon phases to Kepler's laws can become a list of facts to memorize instead of a living picture of the world. AstroLab School aims to make that picture interactive and accessible.
 
-## What you can do in v0.12.0
+## What you can do in v0.13.0
 
 Use the tabs under the header to move between the four labs and the guided **Lessons** section.
 
@@ -96,30 +98,53 @@ Use the tabs under the header to move between the four labs and the guided **Les
   soft galactic glow patches, and brighter nearby stars in cool blue-white to
   warm orange tones. Some stars twinkle slowly, and a faint distant meteor
   crosses the background every 8–20 seconds. The sky pauses with the scene.
-- **See real nearby constellations** — nineteen bright, named stars around
-  the Sun use their real right ascension, declination, apparent magnitude, and
-  approximate distance. The Big Dipper, Cassiopeia, and Orion are joined by
-  faint three-dimensional stick figures. Hover a figure on desktop, or tap it
+- **See real nearby constellations** — sixty-eight named stars around the Sun
+  use their real right ascension, declination, apparent magnitude, and
+  approximate distance. Eight well-known figures — Ursa Major (the Big
+  Dipper), Cassiopeia, Orion, Leo, Cygnus, Lyra, Canis Major, and Scorpius —
+  are joined by faint three-dimensional lines that slowly breathe between
+  almost invisible and clearly outlined. Hover a figure on desktop, or tap it
   on a touch screen, to brighten its lines and stars with a warm glow and
-  reveal its localized name. Distances are logarithmically compressed onto a
-  shell around the Solar System; directions and the relative placement of the
-  constellations are real, while the whole shell is turned so the Big Dipper
-  sits above the Solar System in the default view.
-- **Enter photo mode** — the camera button in the lower-right corner hides the
-  top bar, navigation, fact card, interaction hint, and scene labels, leaving
-  only the universe. Scrolling out until the camera reaches its farthest
-  distance enters photo mode automatically. Move the pointer, tap, or press a
-  key to reveal the exit button again; `Escape` returns to the full interface.
+  reveal its localized name. Click or tap a figure to pin its glow and open a
+  fact card with a short description, the number of stars in the figure, the
+  brightest star, the distance range, and the best season to look for it.
+  Close the card with its button, `Escape`, or a click on empty sky.
+  Distances are logarithmically compressed onto a shell around the Solar
+  System; directions and the relative placement of the constellations are
+  real, while the whole shell is turned so the Big Dipper sits above the Solar
+  System in the default view.
+- **Switch photo mode on or off** — the labelled **Photo mode** switch in the
+  lower-right corner hides the top bar, navigation, fact cards, interaction
+  hint, and scene labels, leaving only the universe. Scrolling out until the
+  camera reaches its farthest distance turns it on automatically. The switch
+  fades away with the rest of the scene controls and returns when the pointer
+  moves, the screen is tapped, or a key is pressed; `Escape` turns photo mode
+  off and returns the full interface.
+- **VR mode explains what it needs** — the **VR** button next to the photo
+  switch opens a small dialog explaining that VR mode requires an external VR
+  headset connected. No headset is connected yet, and this web build does not
+  start a VR session; the notice is an honest placeholder for a future WebXR
+  renderer.
 
 ![The Planetarium in photo mode with all interface elements hidden](docs/screenshots/showcase/photo-mode.jpg)
 
-*Photo mode leaves the 3D universe alone on screen; the camera button fades
-out and returns when the pointer moves or the screen is tapped.*
+*Photo mode leaves the 3D universe alone on screen; the switch and VR button
+fade out and return when the pointer moves or the screen is tapped.*
 
 ![The Big Dipper highlighted in the 3D planetarium](docs/screenshots/showcase/constellation-hover.jpg)
 
 *Hovering the Big Dipper brightens its stars and stick figure and reveals its
 name; leaving the figure or entering photo mode quiets the sky again.*
+
+![The constellation fact card for Ursa Major](docs/screenshots/showcase/constellation-panel.jpg)
+
+*Clicking a constellation pins its glow and opens a compact fact card; the
+world card returns when the constellation card is closed.*
+
+![The VR mode notice explaining that an external headset is required](docs/screenshots/showcase/vr-notice.jpg)
+
+*VR mode is a placeholder: the notice states that an external headset is
+needed and that the web build does not start a VR session yet.*
 
 ### Orbit lab
 
@@ -412,7 +437,7 @@ pnpm exec playwright install chromium   # first browser-test run only
 pnpm test:e2e
 ```
 
-The unit suite currently includes **112 checks**: the reference dataset, fact
+The unit suite currently includes **114 checks**: the reference dataset, fact
 formatting, illustrative motion, the seeded generator, ambient harmony, a
 Kepler-equation solver, Kepler's third law, the vis-viva speed law, equal-area
 sector comparison, the Moon phase model, the real-time pace helpers, and the
@@ -423,8 +448,10 @@ quiz scoring, browser-local progress for both, local-day activity and unified
 progress summaries, achievement evaluation, and dictionary parity and
 localized content integrity across English, Spanish, Russian, and Turkish.
 It also checks the nearby-star catalog's equatorial directions, monotonic
-distance compression, figure completeness, and localized constellation names.
-The Playwright suite runs **42 scenarios** in desktop and mobile Chromium:
+distance compression, connected figure completeness, the slow line-pulse
+curve, derived constellation summaries, and localized constellation names and
+panel text.
+The Playwright suite runs **44 scenarios** in desktop and mobile Chromium:
 the 3D scene and direct picking, deep links, the music toggle and audio state,
 Orbit lab presets/sliders/live
 readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, the
@@ -442,10 +469,13 @@ quizzes, fact cards, language persistence, and the shared URL state. It also
 checks that the lesson sky animates, pauses outside Lessons, and stays still
 under reduced motion. New checks cover the five twinkling lesson-star layers,
 the frame's entry and exit animations, and the twinkle clock across the three
-Canvas labs. A photo-mode check covers the overlay toggle, `Escape` exit, the
-auto-hiding exit button, and automatic entry at maximum wheel zoom-out. A
-nearby-sky check covers the Big Dipper highlight on hover and tap, its label,
-clearing the highlight, and its suppression in photo mode. The
+Canvas labs. A photo-mode check covers the labelled on/off switch, `Escape`
+exit, the auto-hiding scene controls, and automatic entry at maximum wheel
+zoom-out. A nearby-sky check covers the eight slow-breathing figures, the Big
+Dipper highlight on hover and tap, its label, the click-to-open fact card,
+its close button, `Escape` and empty-sky dismissal, and the suppression of
+hover in photo mode. A VR check covers the modal notice, its close button,
+and `Escape`. The
 accessibility scenarios verify the main landmark, the localized skip link and
 its keyboard focus handoff, and 44 px touch targets with no overlap at 390 and
 320 px.
@@ -465,6 +495,7 @@ The main modules are:
 | [`src/data/orbitPresets.ts`](src/data/orbitPresets.ts) | Orbit lab presets and their comparison data |
 | [`src/data/lessons.ts`](src/data/lessons.ts) | Authored mini-lesson content and the curriculum target |
 | [`src/data/quizzes.ts`](src/data/quizzes.ts) | Three unit quizzes with questions, options, and explanations |
+| [`src/data/nearbySky.ts`](src/data/nearbySky.ts) | Curated equatorial catalog of 68 nearby stars and the stick figures of eight constellations |
 | [`src/i18n/`](src/i18n) | Locale selection, UI dictionaries, translated lesson, quiz, and body overlays, and static-shell localization |
 | [`src/domain/`](src/domain) | Fact formatting, illustrative motion, Kepler solver, Moon-phase model, eclipse geometry, real-time pace helpers, star-layer generation, lesson and quiz progress, daily activity, unified progress summary, achievement evaluation, seeded PRNG |
 | [`src/scene/Planetarium.ts`](src/scene/Planetarium.ts) | Three.js scene, labels, camera choreography, picking, animation |
@@ -473,6 +504,7 @@ The main modules are:
 | [`src/scene/EclipseLab.ts`](src/scene/EclipseLab.ts) | Canvas 2D eclipse diagram: node line, inclined orbit, shadow cones |
 | [`src/scene/canvasSupport.ts`](src/scene/canvasSupport.ts) | Shared canvas backdrop, labels, layout safety area, sphere drawing |
 | [`src/scene/starfield.ts`](src/scene/starfield.ts) | Layered star shader, soft galactic glows, slow twinkle, and quiet distant meteors |
+| [`src/scene/nearbyConstellations.ts`](src/scene/nearbyConstellations.ts) | Nearby-star markers, breathing stick figures, hover and pinned glow, and localized labels |
 | [`src/scene/sunGlow.ts`](src/scene/sunGlow.ts) | Procedural solar halo |
 | [`src/audio/ambientMusic.ts`](src/audio/ambientMusic.ts) | Generative Web Audio space-ambient soundtrack |
 | [`src/ui/app.ts`](src/ui/app.ts) | Lab modes, controls, readouts, URL state, loading/fallback states |
@@ -522,6 +554,7 @@ installation, accounts, ads, or tracking.
 | **v0.10** | Twinkling star fields, lesson-frame transitions, slower asteroids | 1 day | Implemented on `main` (release 0.10.0) |
 | **v0.11** | Photo mode with maximum-zoom auto entry | 1 day | Implemented on `main` (release 0.11.0) |
 | **v0.12** | Nearby stars and three real constellations with hover labels | 1 day | Implemented on `main` (release 0.12.0) |
+| **v0.13** | Eight constellations, breathing lines, fact cards, photo switch, VR notice | 1 day | Implemented on `main` (release 0.13.0) |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list of goals and scientific

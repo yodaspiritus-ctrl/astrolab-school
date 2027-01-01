@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { CONSTELLATIONS, NEARBY_STARS } from '../../src/data/nearbySky';
 import {
+  CONSTELLATION_PULSE_MAX_OPACITY,
+  CONSTELLATION_PULSE_MIN_OPACITY,
+  CONSTELLATION_PULSE_PERIOD_SECONDS,
   NEARBY_SKY_RADIUS_MAX,
   NEARBY_SKY_RADIUS_MIN,
   buildNearbySkyLayout,
+  constellationLineOpacity,
   equatorialDirection,
+  getConstellationSummary,
   nearbySkyRadius,
 } from '../../src/domain/nearbySky';
 import en from '../../src/i18n/locales/en.json';
@@ -23,7 +28,7 @@ describe('nearby star catalog', () => {
       expect(star.decDeg).toBeLessThanOrEqual(90);
       expect(star.distanceLy).toBeGreaterThan(0);
       expect(star.magnitude).toBeGreaterThan(-2);
-      expect(star.magnitude).toBeLessThan(4);
+      expect(star.magnitude).toBeLessThan(5);
       expect(star.proper.trim().length).toBeGreaterThan(0);
     }
   });
@@ -45,10 +50,35 @@ describe('nearby star catalog', () => {
       // Every member must touch at least one edge, otherwise it is a stray dot.
       const touched = new Set(constellation.edges.flat());
       for (const starId of members) expect(touched.has(starId)).toBe(true);
+
+      // A figure must be one connected drawing, not several islands.
+      const graph = new Map<string, string[]>();
+      for (const starId of members) graph.set(starId, []);
+      for (const [fromId, toId] of constellation.edges) {
+        graph.get(fromId)?.push(toId);
+        graph.get(toId)?.push(fromId);
+      }
+      const start = constellation.stars[0];
+      expect(start).toBeDefined();
+      if (!start) continue;
+      const seen = new Set([start]);
+      const queue = [start];
+      while (queue.length > 0) {
+        const current = queue.shift();
+        for (const next of graph.get(current ?? '') ?? []) {
+          if (!seen.has(next)) {
+            seen.add(next);
+            queue.push(next);
+          }
+        }
+      }
+      expect(seen.size).toBe(members.size);
     }
   });
 
-  it('has the classic Big Dipper, Cassiopeia W, and Orion hourglass figures', () => {
+  it('has the eight recognizable constellation figures', () => {
+    expect(CONSTELLATIONS).toHaveLength(8);
+    expect(NEARBY_STARS).toHaveLength(68);
     const figure = (id: string) => CONSTELLATIONS.find((item) => item.id === id);
     expect(figure('ur-major')?.stars).toHaveLength(7);
     expect(figure('ur-major')?.edges).toHaveLength(7);
@@ -60,9 +90,24 @@ describe('nearby star catalog', () => {
     expect(figure('orion')?.edges).toHaveLength(8);
     expect(figure('orion')?.edges).toContainEqual(['betelgeuse', 'alnitak']);
     expect(figure('orion')?.edges).toContainEqual(['mintaka', 'rigel']);
+    expect(figure('leo')?.stars).toHaveLength(9);
+    expect(figure('leo')?.edges).toHaveLength(9);
+    expect(figure('leo')?.edges).toContainEqual(['chertan', 'regulus']);
+    expect(figure('cygnus')?.stars).toHaveLength(9);
+    expect(figure('cygnus')?.edges).toHaveLength(8);
+    expect(figure('cygnus')?.edges).toContainEqual(['deneb', 'sadr']);
+    expect(figure('lyra')?.stars).toHaveLength(6);
+    expect(figure('lyra')?.edges).toHaveLength(7);
+    expect(figure('lyra')?.edges).toContainEqual(['vega', 'nasr-alwaki']);
+    expect(figure('canis-major')?.stars).toHaveLength(11);
+    expect(figure('canis-major')?.edges).toHaveLength(11);
+    expect(figure('canis-major')?.edges).toContainEqual(['mirzam', 'sirius']);
+    expect(figure('scorpius')?.stars).toHaveLength(14);
+    expect(figure('scorpius')?.edges).toHaveLength(13);
+    expect(figure('scorpius')?.edges).toContainEqual(['alniyat', 'antares']);
   });
 
-  it('has localized names in all four interface languages', () => {
+  it('has localized names and panel text in all four interface languages', () => {
     const dictionaries: Record<string, string>[] = [
       en as Record<string, string>,
       es as Record<string, string>,
@@ -70,11 +115,88 @@ describe('nearby star catalog', () => {
       tr as Record<string, string>,
     ];
     for (const constellation of CONSTELLATIONS) {
-      const key = `constellation.${constellation.id}`;
+      const keys = [
+        `constellation.${constellation.id}`,
+        `constellation.${constellation.id}.tagline`,
+        `constellation.${constellation.id}.description`,
+        `constellation.${constellation.id}.viewing`,
+        `constellation.${constellation.id}.highlight`,
+      ];
       for (const dictionary of dictionaries) {
+        for (const key of keys) {
+          expect(dictionary[key]?.trim().length ?? 0).toBeGreaterThan(0);
+        }
+      }
+    }
+    const shared = [
+      'constellation.kicker',
+      'constellation.aria',
+      'constellation.close',
+      'constellation.fact.stars',
+      'constellation.fact.brightest',
+      'constellation.fact.distance',
+      'constellation.fact.viewing',
+      'constellation.lightYears',
+      'photo.label',
+      'vr.button',
+      'vr.title',
+      'vr.message',
+      'vr.close',
+    ];
+    for (const dictionary of dictionaries) {
+      for (const key of shared) {
         expect(dictionary[key]?.trim().length ?? 0).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe('constellation pulse and summaries', () => {
+  it('breathes slowly between nearly absent and visible', () => {
+    expect(CONSTELLATION_PULSE_PERIOD_SECONDS).toBe(9);
+    const samples = Array.from({ length: 45 }, (_, index) =>
+      constellationLineOpacity(index * 0.2, 0.7),
+    );
+    const minimum = Math.min(...samples);
+    const maximum = Math.max(...samples);
+    expect(minimum).toBeGreaterThanOrEqual(CONSTELLATION_PULSE_MIN_OPACITY - 1e-12);
+    expect(maximum).toBeLessThanOrEqual(CONSTELLATION_PULSE_MAX_OPACITY + 1e-12);
+    expect(minimum).toBeLessThan(CONSTELLATION_PULSE_MIN_OPACITY + 0.002);
+    expect(maximum).toBeGreaterThan(CONSTELLATION_PULSE_MAX_OPACITY - 0.002);
+    expect(constellationLineOpacity(0, 0.7)).toBeCloseTo(
+      constellationLineOpacity(CONSTELLATION_PULSE_PERIOD_SECONDS, 0.7),
+      10,
+    );
+    expect(constellationLineOpacity(0, 0.7)).not.toBeCloseTo(
+      constellationLineOpacity(0, 2.7),
+      3,
+    );
+  });
+
+  it('derives the right brightest star and distance range for each figure', () => {
+    const expected: Record<string, { stars: number; brightest: string }> = {
+      'ur-major': { stars: 7, brightest: 'Alioth' },
+      cassiopeia: { stars: 5, brightest: 'Gamma Cassiopeiae' },
+      orion: { stars: 7, brightest: 'Rigel' },
+      leo: { stars: 9, brightest: 'Regulus' },
+      cygnus: { stars: 9, brightest: 'Deneb' },
+      lyra: { stars: 6, brightest: 'Vega' },
+      'canis-major': { stars: 11, brightest: 'Sirius' },
+      scorpius: { stars: 14, brightest: 'Antares' },
+    };
+    for (const constellation of CONSTELLATIONS) {
+      const summary = getConstellationSummary(constellation.id);
+      expect(summary).not.toBeNull();
+      if (!summary) continue;
+      expect(summary.starCount).toBe(expected[constellation.id]?.stars);
+      expect(summary.brightest?.proper).toBe(expected[constellation.id]?.brightest);
+      expect(summary.distanceMinLy).toBeLessThanOrEqual(summary.distanceMaxLy);
+      expect(summary.distanceMaxLy).toBeGreaterThan(0);
+    }
+    const dipper = getConstellationSummary('ur-major');
+    expect(dipper?.distanceMinLy).toBeCloseTo(79.7, 5);
+    expect(dipper?.distanceMaxLy).toBeCloseTo(123, 5);
+    expect(getConstellationSummary('not-a-constellation')).toBeNull();
   });
 });
 

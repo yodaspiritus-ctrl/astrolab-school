@@ -19,8 +19,11 @@ the Lessons frame. Release 0.11.0 adds a photo mode that hides the interface
 and enters automatically at maximum mouse-wheel zoom-out. Release 0.12.0
 places a curated catalog of real nearby stars around the Solar System, with
 the Big Dipper, Cassiopeia, and Orion drawn as faint three-dimensional
-figures that light up on hover or tap. The application has not yet been
-publicly deployed.
+figures that light up on hover or tap. Release 0.13.0 grows the catalog to
+sixty-eight stars and eight constellations, makes the figures breathe slowly,
+adds click-to-open fact cards, replaces the photo button with a labelled
+on/off switch, and adds a VR notice that explains the external-headset
+requirement. The application has not yet been publicly deployed.
 Timelines are planning estimates, not commitments. Progress is tracked through
 issues and milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md)
 for what is currently implemented.
@@ -40,6 +43,7 @@ for what is currently implemented.
 | **v0.10** | Twinkling star fields, lesson-frame transitions, slower asteroids | 1 day | Implemented on `main` (release 0.10.0) |
 | **v0.11** | Photo mode with maximum-zoom auto entry | 1 day | Implemented on `main` (release 0.11.0) |
 | **v0.12** | Nearby stars and three real constellations with hover labels | 1 day | Implemented on `main` (release 0.12.0) |
+| **v0.13** | Eight constellations, breathing lines, fact cards, photo switch, VR notice | 1 day | Implemented on `main` (release 0.13.0) |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
 
 ## Short-term goals (6–12 months)
@@ -267,6 +271,27 @@ head tracking, controller input, in-world rather than DOM panels, and a
   catalog, not a live ephemeris: proper motion, precession, seasonal sky
   rotation, and observer location are not simulated. More constellations can
   be added by extending `src/data/nearbySky.ts`.
+
+## Atlas of constellations (release 0.13.0)
+
+- **More of the sky** — Leo, Cygnus, Lyra, Canis Major, and Scorpius join Ursa
+  Major, Cassiopeia, and Orion. Sixty-eight named stars now carry Hipparcos
+  coordinates and magnitudes; the new figures follow the modern Stellarium
+  lines from the d3-celestial dataset.
+- **Breathing figures** — each constellation's lines slowly pulse from almost
+  absent (opacity 0.015) to clearly visible (0.20) over nine seconds, with an
+  offset phase per figure. Pausing scene motion freezes the pulse; reduced
+  motion keeps a steady line. Hover and pin still win with the warm glow.
+- **Fact cards on click** — clicking or tapping a constellation pins its glow
+  and opens a card with a short description, star count, brightest star,
+  distance range, best viewing season, and a "Did you know?" highlight, in
+  all four languages. Close it with the button, `Escape`, or a click on
+  empty sky; the world card comes back afterwards.
+- **A labelled photo switch and an honest VR notice** — the photo control is
+  now a **Photo mode** switch with an on/off track, and a **VR** button opens
+  a localized dialog explaining that VR needs an external headset and that
+  the web build does not start a VR session. The notice is a placeholder, not
+  WebXR support.
 
 The next milestone, v1.0, is public launch with a teacher pilot and
 ready-to-teach methodological materials.

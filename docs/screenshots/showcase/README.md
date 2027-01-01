@@ -1,10 +1,10 @@
 # Publication images
 
 High-resolution captures of the AstroLab School interface for the README,
-presentations, and social posts: the v0.12.0 Solar System labs with twinkling
-layered star fields, the nearby Big Dipper, Cassiopeia, and Orion figures, the
-four-language interface, the photo-mode camera button and an interface-free
-photo-mode view, and the complete Lessons section
+presentations, and social posts: the v0.13.0 Solar System labs with twinkling
+layered star fields, the eight nearby constellation figures, the four-language
+interface, the labelled photo-mode switch, the VR notice, a constellation fact
+card, an interface-free photo-mode view, and the complete Lessons section
 with glass windows, an animated asteroid sky, the unified progress dashboard,
 achievement badges, all ten mini-lessons, and three unit quizzes. Most desktop
 images are 2880×1800 (2× of a 1440×900 viewport); the lesson Idea and Check
@@ -21,6 +21,8 @@ uses a 1440×1500 viewport (2880×3000). Mobile images are 780×1688 (2× of
 |---|---|---|
 | [`hero-overview.jpg`](hero-overview.jpg) | 2880×1800 | The 3D planetarium overview with the Solar System fact card |
 | [`constellation-hover.jpg`](constellation-hover.jpg) | 2880×1800 | The Big Dipper highlighted on hover, with its stars, stick figure, and quiet "Ursa Major" label |
+| [`constellation-panel.jpg`](constellation-panel.jpg) | 2880×1800 | The pinned Ursa Major figure with its localized fact card open |
+| [`vr-notice.jpg`](vr-notice.jpg) | 2880×1800 | The VR mode notice explaining that an external headset is required |
 | [`photo-mode.jpg`](photo-mode.jpg) | 2880×1800 | The planetarium in photo mode, with every interface element hidden |
 | [`explore-earth.jpg`](explore-earth.jpg) | 2880×1800 | Earth selected, with the camera focused on the world and its fact card open |
 | [`experiment-orbit.jpg`](experiment-orbit.jpg) | 2880×1800 | Orbit lab with the comet preset and equal-area wedges enabled |
