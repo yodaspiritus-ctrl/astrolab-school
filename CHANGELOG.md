@@ -6,6 +6,41 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] — 2027-01-01
+
+### Added
+
+- **Skip to main content.** A localized skip link is the first Tab stop on
+  every page. Activating it focuses `<main id="main-content">`, which now wraps
+  the mode navigation, labs, and lesson viewer. The link keeps the current
+  deep-link hash, so a keyboard jump never loses the open lab or lesson.
+- **Visible keyboard focus.** Buttons, links, selects, and inputs share a
+  high-contrast `:focus-visible` outline, including the controls inside the
+  Orbit lab, Moon phases, and Eclipses panels.
+- **44 px touch targets.** On screens up to 1100 px wide, mode buttons,
+  language and music controls, time toggles, world buttons, lab presets,
+  sliders, checkboxes, and lesson controls have at least a 44 px interactive
+  size. The checkbox itself grows to 24 px inside a 44 px label.
+
+### Changed
+
+- **Header and narrow-screen spacing.** The version pill now hides through
+  1480 px, the mode navigation uses its own row through 1100 px, and the time
+  navigation, lesson frame, and lab panels sit below it with clear gaps. This
+  removes the Russian header collision when the motion toggle is visible and
+  prevents the navigation from touching a panel at 1081–1100 px.
+- **Icon-only controls keep their names.** At phone widths the music and motion
+  buttons hide only their visual labels and retain their accessible names. At
+  360 px and below the brand reduces to its mark while the heading remains
+  available to assistive technology.
+- The skip link is translated in English, Spanish, Russian, and Turkish.
+
+### Tests
+
+- Playwright grows from 32 to **36 scenarios**. The new accessibility cases
+  check the main landmark, the localized skip link and its focus handoff, and
+  44 px touch targets with no overlap at 390 and 320 px.
+
 ## [0.8.1] — 2027-01-01
 
 ### Changed

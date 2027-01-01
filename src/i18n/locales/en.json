@@ -2,7 +2,7 @@
   "app.title": "AstroLab School · Interactive Astronomy",
   "app.description": "AstroLab School is a free, interactive astronomy lab for students: explore the Solar System in 3D, shape orbits with Kepler's laws, and see why the Moon changes shape.",
   "app.brand.subtitle": "Interactive Astronomy",
-  "app.version": "v0.8.1 · Glass",
+  "app.version": "v0.9.0 · Access",
   "language.label": "Language",
   "language.en": "English",
   "language.es": "Español",
@@ -384,5 +384,6 @@
   "achievement.streak-3.title": "Three-day streak",
   "achievement.streak-3.description": "Practise on three consecutive days.",
   "achievement.streak-7.title": "Week in orbit",
-  "achievement.streak-7.description": "Practise on seven consecutive days."
+  "achievement.streak-7.description": "Practise on seven consecutive days.",
+  "a11y.skipToContent": "Skip to main content"
 }

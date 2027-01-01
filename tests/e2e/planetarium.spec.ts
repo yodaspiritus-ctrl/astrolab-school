@@ -1278,6 +1278,205 @@ test.describe('AstroLab School languages', () => {
   });
 });
 
+test.describe('AstroLab School accessibility', () => {
+  test('offers a working, localized skip link to the main landmark', async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#lessons');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    const main = page.getByRole('main');
+    await expect(main).toHaveCount(1);
+    await expect(main).toHaveAttribute('id', 'main-content');
+
+    const skip = page.getByRole('link', { name: 'Skip to main content' });
+    await expect(skip).toHaveAttribute('href', '#main-content');
+    await page.keyboard.press('Tab');
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press('Enter');
+    await expect(main).toBeFocused();
+    await expect(page).toHaveURL(/#lessons$/);
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+      .toBe('lessons');
+
+    for (const item of [
+      { locale: 'es', label: 'Ir al contenido principal' },
+      { locale: 'ru', label: 'Перейти к основному содержимому' },
+      { locale: 'tr', label: 'Ana içeriğe atla' },
+    ]) {
+      await page.goto(`/?lang=${item.locale}#lessons`);
+      await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+      await expect(page.locator('html')).toHaveAttribute('lang', item.locale);
+      const localized = page.getByRole('link', { name: item.label });
+      await expect(localized).toHaveAttribute('href', '#main-content');
+      await page.keyboard.press('Tab');
+      await expect(localized).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(main).toBeFocused();
+      await expect(page).toHaveURL(/#lessons$/);
+    }
+
+    expect(errors).toEqual([]);
+  });
+
+  test('keeps touch targets at least 44px without mobile layout overlap', async ({
+    page,
+  }) => {
+    test.setTimeout(360_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/?lang=en#planetarium');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const [width, height] of [
+      [390, 844],
+      [320, 700],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      for (const mode of [
+        'planetarium',
+        'orbit-lab',
+        'moon-phases',
+        'eclipses',
+        'lessons',
+      ]) {
+        await page.locator(`.mode-button[data-mode="${mode}"]`).click();
+        await expect
+          .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+          .toBe(mode);
+        await expect
+          .poll(() =>
+            page.evaluate(() => {
+              const button = document.getElementById(
+                'toggle-motion',
+              ) as HTMLButtonElement | null;
+              return Boolean(button && (button.hidden || !button.disabled));
+            }),
+          )
+          .toBe(true);
+        await page.waitForTimeout(150);
+
+        const issues = await page.evaluate(() => {
+          const problems: string[] = [];
+          const viewportWidth = window.innerWidth;
+          const box = (element: Element) => {
+            const rect = element.getBoundingClientRect();
+            return {
+              left: rect.left,
+              right: rect.right,
+              top: rect.top,
+              bottom: rect.bottom,
+              width: rect.width,
+              height: rect.height,
+            };
+          };
+          const visible = (element: Element) => {
+            const style = getComputedStyle(element);
+            const rect = element.getBoundingClientRect();
+            return (
+              style.display !== 'none' &&
+              style.visibility !== 'hidden' &&
+              rect.width > 1 &&
+              rect.height > 1 &&
+              !element.closest('[hidden]')
+            );
+          };
+          const overlaps = (
+            first: ReturnType<typeof box>,
+            second: ReturnType<typeof box>,
+          ) =>
+            first.left < second.right - 0.5 &&
+            first.right > second.left + 0.5 &&
+            first.top < second.bottom - 0.5 &&
+            first.bottom > second.top + 0.5;
+          const named = (selector: string) => {
+            const element = document.querySelector(selector);
+            return element && visible(element) ? element : null;
+          };
+          const brand = named('.brand');
+          const actions = named('.topbar-actions');
+          const navigation = named('.mode-nav');
+          const timeNavigation = named('.time-nav');
+          const lessonFrame = named('.lesson-frame');
+          const panel = named('.lab-panel') ?? named('.info-panel');
+
+          for (const [name, element] of [
+            ['brand', brand],
+            ['actions', actions],
+            ['mode navigation', navigation],
+            ['time navigation', timeNavigation],
+          ] as const) {
+            if (!element) continue;
+            const rect = box(element);
+            if (rect.left < -0.5 || rect.right > viewportWidth + 0.5) {
+              problems.push(`${name} overflows horizontally`);
+            }
+          }
+          if (brand && actions && overlaps(box(brand), box(actions))) {
+            problems.push('brand overlaps the topbar actions');
+          }
+          if (brand && navigation && overlaps(box(brand), box(navigation))) {
+            problems.push('brand overlaps the mode navigation');
+          }
+          if (actions && navigation && overlaps(box(actions), box(navigation))) {
+            problems.push('topbar actions overlap the mode navigation');
+          }
+          if (navigation && timeNavigation && overlaps(box(navigation), box(timeNavigation))) {
+            problems.push('mode navigation overlaps the time navigation');
+          }
+          if (navigation && lessonFrame && overlaps(box(navigation), box(lessonFrame))) {
+            problems.push('mode navigation overlaps the lesson frame');
+          }
+          if (timeNavigation && panel && overlaps(box(timeNavigation), box(panel))) {
+            problems.push('time navigation overlaps the lab panel');
+          }
+          if (document.documentElement.scrollWidth > viewportWidth + 1) {
+            problems.push('page overflows horizontally');
+          }
+
+          for (const element of document.querySelectorAll('button, select, a, input')) {
+            if (!visible(element)) continue;
+            if (element.closest('.world-nav')) continue;
+            if (
+              element.matches('a') &&
+              getComputedStyle(element).display === 'inline'
+            ) {
+              continue;
+            }
+            const target = element.matches('input[type="checkbox"]')
+              ? element.closest('.lab-check') ?? element
+              : element;
+            const rect = box(target);
+            if (rect.width < 43.5 || rect.height < 43.5) {
+              problems.push(
+                `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''} is ${Math.round(rect.width)}×${Math.round(rect.height)}`,
+              );
+            }
+          }
+          return problems;
+        });
+
+        expect(issues, `${width}px ${mode}`).toEqual([]);
+      }
+    }
+
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('AstroLab School solar and lunar eclipses', () => {
   test('explores eclipses, the eclipse season, and why they do not happen every month', async ({
     page,

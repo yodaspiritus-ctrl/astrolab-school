@@ -11,8 +11,9 @@ the v1.0 work with a unified progress dashboard, daily practice streaks, and a
 confirmed local reset; release 0.7.0 adds ten achievement badges derived from
 that progress; release 0.8.0 gives the lesson and quiz screens a glass shell
 with an animated asteroid sky behind it and fixes header overlaps at medium
-widths, and release 0.8.1 refines the scene with three distinct asteroid types
-without trails. The application has not yet been publicly deployed.
+widths, release 0.8.1 refines the scene with three distinct asteroid types
+without trails, and release 0.9.0 adds keyboard, touch, and narrow-screen
+accessibility. The application has not yet been publicly deployed.
 Timelines are planning estimates, not commitments. Progress is tracked through
 issues and milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md)
 for what is currently implemented.
@@ -28,7 +29,8 @@ for what is currently implemented.
 | **v0.7** | Achievement badges and unlock notices | 1 week | Implemented on `main` (release 0.7.0) |
 | **v0.8** | Glass lesson windows, animated sky, responsive header fixes | 1 week | Implemented on `main` (release 0.8.0) |
 | **v0.8.1** | Three distinct asteroid types without trails | 1 day | Implemented on `main` (release 0.8.1) |
-| **v1.0** | Further gamification, mobile and accessibility polish | 4 weeks | Planned |
+| **v0.9** | Keyboard and touch accessibility, mobile layout fixes | 1 week | Implemented on `main` (release 0.9.0) |
+| **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
 
 ## Short-term goals (6–12 months)
 
@@ -164,10 +166,27 @@ lesson or quiz that unlocks a badge shows an unlock notice.
   trails behind them. CSS transforms move them without a JavaScript draw loop.
   Animation runs only while Lessons is active, pauses in a hidden tab, and
   holds a still frame under `prefers-reduced-motion`.
-- **Header breathing room** — the version pill is hidden below 1401 px, the
-  header compacts between 1081 and 1400 px, and the mode navigation moves to
-  its own row below 1060 px. The lesson window sits below it with a gap at
-  every supported width.
+- **Header breathing room** — release 0.8.0 hid the version pill below 1401 px,
+  compacted the header between 1081 and 1400 px, and moved the mode navigation
+  to its own row below 1060 px. Release 0.9.0 adjusts these thresholds.
 
-The next milestone, v1.0, adds further gamification, expands the progress
-features, and brings mobile and accessibility polish.
+## Keyboard, touch, and narrow-screen access (release 0.9.0)
+
+- **Skip to content** — a localized skip link is the first Tab stop. Enter
+  moves focus to the `<main id="main-content">` landmark without changing the
+  current deep-link hash. The landmark contains the mode navigation, labs, and
+  lesson viewer.
+- **Visible focus** — buttons, links, selects, and inputs use a high-contrast
+  focus-visible outline, including controls inside the lab panels.
+- **44 px touch targets** — on screens up to 1100 px wide, primary controls,
+  presets, sliders, and checkbox rows meet a 44 px interactive size. Checkbox
+  inputs grow to 24 px inside the larger clickable label.
+- **Narrow-screen layout** — the version pill hides through 1480 px, the mode
+  navigation uses its own row through 1100 px, and the time navigation, lesson
+  frame, and lab panels keep clear gaps. The layout was checked at 21 widths
+  from 320 to 1560 px in all four languages and five modes.
+- **Tests** — Playwright covers the main landmark, the localized skip link and
+  focus handoff, and 44 px touch targets without overlap at 390 and 320 px.
+
+The next milestone, v1.0, is public launch with a teacher pilot and
+ready-to-teach methodological materials.

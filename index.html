@@ -13,6 +13,7 @@
   </head>
   <body>
     <div id="app" class="app-shell">
+      <a class="skip-link" href="#main-content">Skip to main content</a>
       <div id="viewport" class="viewport"></div>
       <div class="scene-atmosphere" aria-hidden="true"></div>
 
@@ -25,7 +26,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <span class="version-pill">v0.8.1 · Glass</span>
+          <span class="version-pill">v0.9.0 · Access</span>
           <select
             id="language-select"
             class="language-select"
@@ -55,6 +56,7 @@
         </div>
       </header>
 
+      <main id="main-content" class="main-content" tabindex="-1">
       <nav id="mode-nav" class="mode-nav" aria-label="Explore modes">
         <button
           class="mode-button"
@@ -464,6 +466,7 @@
       </div>
 
       <div id="scene-status" class="sr-only" aria-live="polite"></div>
+      </main>
 
       <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
         <div class="loading-content">

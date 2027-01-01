@@ -2,10 +2,11 @@
 
 Public version for partner organizations.
 
-> **Implementation status:** The v0.1 3D planetarium and the v0.2 labs — Orbit
-> lab, Moon phases, and Eclipses — are implemented and playable locally. This
-> brief describes the product vision, including features planned for later
-> releases.
+> **Implementation status:** v0.9.0 is implemented and playable locally. The
+> four labs, ten mini-lessons, three unit quizzes, and four interface languages
+> are complete, together with progress, achievements, glass lesson windows,
+> and keyboard, touch, and mobile accessibility. Public deployment and teacher
+> pilots remain planned.
 
 ## In a nutshell
 
@@ -128,7 +129,8 @@ We believe that:
 | **v0.7** | Achievement badges and unlock notices | 1 week |
 | **v0.8** | Glass lesson windows, animated sky, responsive header fixes | 1 week |
 | **v0.8.1** | Three distinct asteroid types without trails | 1 day |
-| **v1.0** | Further gamification, mobile and accessibility polish | 4 weeks |
+| **v0.9** | Keyboard and touch accessibility, mobile layout fixes | 1 week |
+| **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks |
 
 ## For partners: why support AstroLab School
 

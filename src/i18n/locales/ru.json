@@ -2,7 +2,7 @@
   "app.title": "AstroLab School · Интерактивная астрономия",
   "app.description": "AstroLab School — это бесплатная интерактивная астрономическая лаборатория для школьников: исследуйте Солнечную систему в 3D, создавайте орбиты по законам Кеплера и узнайте, почему Луна меняет форму.",
   "app.brand.subtitle": "Интерактивная астрономия",
-  "app.version": "v0.8.1 · Стекло",
+  "app.version": "v0.9.0 · Доступ",
   "language.label": "Язык",
   "language.en": "английский",
   "language.es": "испанский",
@@ -384,5 +384,6 @@
   "achievement.streak-3.title": "Серия из трёх дней",
   "achievement.streak-3.description": "Занимайтесь три дня подряд.",
   "achievement.streak-7.title": "Неделя на орбите",
-  "achievement.streak-7.description": "Занимайтесь семь дней подряд."
+  "achievement.streak-7.description": "Занимайтесь семь дней подряд.",
+  "a11y.skipToContent": "Перейти к основному содержимому"
 }

@@ -179,6 +179,8 @@ export function createAstroLabApp(): void {
   const lessonPanel = requireElement<HTMLElement>('lesson-panel');
   const lessonFrame = requireElement<HTMLDivElement>('lesson-frame');
   const lessonSpaceRoot = requireElement<HTMLDivElement>('lesson-space');
+  const skipLink = document.querySelector<HTMLAnchorElement>('.skip-link');
+  const mainContent = document.querySelector<HTMLElement>('#main-content');
 
   const orbitPanel = requireElement<HTMLElement>('orbit-panel');
   const orbitToggle = requireElement<HTMLButtonElement>('orbit-toggle');
@@ -1094,6 +1096,15 @@ export function createAstroLabApp(): void {
 
   languageSelect.addEventListener('change', () => {
     if (isLocale(languageSelect.value)) changeLocale(languageSelect.value);
+  });
+
+  // The app uses the URL hash for mode and lesson routing. Move focus to the
+  // main landmark without replacing that hash, so a keyboard jump never loses
+  // the current deep link.
+  skipLink?.addEventListener('click', (event) => {
+    if (!mainContent) return;
+    event.preventDefault();
+    mainContent.focus({ preventScroll: true });
   });
 
   orbitAInput.addEventListener('input', () => {

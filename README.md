@@ -6,16 +6,17 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.8.1 Glass & motion** is implemented on `main`. All
-> four labs are playable locally, and the **Lessons** tab includes the full
+> **Project status:** **v0.9.0 Access** is implemented on `main`. All four
+> labs are playable locally, and the **Lessons** tab includes the full
 > ten-lesson course and three unit quizzes in **English, Spanish, Russian, and
 > Turkish**, with a unified progress summary, daily streaks, a confirmed reset,
-> and ten achievement badges. Lesson and quiz windows now sit on a glass
-> frame with an animated asteroid sky behind them. The project
-> is not yet publicly deployed. The **v0.3** roadmap scope is complete;
-> further gamification and mobile polish are planned for v1.0.
+> and ten achievement badges. Lesson and quiz windows sit on a glass frame with
+> an animated asteroid sky behind them. The interface now offers a localized
+> skip link, a main landmark, visible keyboard focus, and touch targets of at
+> least 44 px with layouts checked down to 320 px. The project is not yet
+> publicly deployed; **v1.0** is the public-launch and teacher-pilot milestone.
 
-![AstroLab School v0.8.1: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
+![AstroLab School v0.9.0: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
 
 *The 3D planetarium. Sizes, distances, positions, and motion are schematic; the
 open fact card uses NASA reference data.*
@@ -66,7 +67,7 @@ Astronomy is one of the most visual subjects in school, yet it is often taught t
 
 As a result, topics from Moon phases to Kepler's laws can become a list of facts to memorize instead of a living picture of the world. AstroLab School aims to make that picture interactive and accessible.
 
-## What you can do in v0.8.1
+## What you can do in v0.9.0
 
 Use the tabs under the header to move between the four labs and the guided **Lessons** section.
 
@@ -283,9 +284,11 @@ laboratory captions are available in **English, Spanish, Russian, and Turkish**.
   API: no audio files, downloads, or network requests. Music is off by default
   and starts only after you press the button.
 - **Use it on desktop and mobile** — panels collapse into a scrollable bottom
-  sheet, controls are keyboard accessible, touch targets are preserved, and
-  reduced-motion preferences are respected. Orbit lab and Moon phases use the
-  Canvas 2D API, so they remain available even if WebGL 2 cannot start.
+  sheet, controls are keyboard accessible with a visible focus ring, and a
+  skip link jumps straight to the main content. Touch targets are at least
+  44 px on narrow screens, and reduced-motion preferences are respected. Orbit
+  lab and Moon phases use the Canvas 2D API, so they remain available even if
+  WebGL 2 cannot start.
 - **A living sky behind the lessons** — the Lessons hub, lesson player, and
   quiz screens share one glass window. Behind its translucent cards and
   panels, three asteroids of different sizes and shapes drift across a star
@@ -389,7 +392,7 @@ mini-lesson and quiz content, answer validation, quiz scoring,
 browser-local progress for both, local-day activity and unified progress
 summaries, achievement evaluation, and dictionary parity and localized content
 integrity across English, Spanish, Russian, and Turkish. The Playwright suite
-runs **32 scenarios** in desktop and mobile Chromium: the 3D scene and direct picking,
+runs **36 scenarios** in desktop and mobile Chromium: the 3D scene and direct picking,
 deep links, the music toggle and audio state, Orbit lab presets/sliders/live
 readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, the
 Simulation / Real time switch, and the Eclipse lab's solar/lunar views, node
@@ -404,7 +407,9 @@ checks a seeded progress dashboard and its confirmed reset, and switches among
 all four languages while verifying translated hubs, achievements, lessons,
 quizzes, fact cards, language persistence, and the shared URL state. It also
 checks that the lesson sky animates, pauses outside Lessons, and stays still
-under reduced motion.
+under reduced motion. The accessibility scenarios verify the main landmark, the
+localized skip link and its keyboard focus handoff, and 44 px touch targets
+with no overlap at 390 and 320 px.
 
 ## Under the hood
 
@@ -437,10 +442,11 @@ The main modules are:
 | [`tests/unit/`](tests/unit) | Vitest checks for data and pure helpers |
 | [`tests/e2e/`](tests/e2e) | Playwright browser scenarios |
 
-The later product vision includes further gamification and mobile polish on top
-of the completed ten-lesson curriculum, three unit quizzes, the progress
-summary, and achievements. Everything is intended to stay in one browser tab,
-on any device, without installation, accounts, ads, or tracking.
+The curriculum, progress, achievements, and the keyboard and touch pass are in
+place. The next milestone is public deployment and a teacher pilot; longer-term
+plans add more lessons, languages, and classroom materials. Everything is
+intended to stay in one browser tab, on any device, without installation,
+accounts, ads, or tracking.
 
 ## Who it is for
 
@@ -456,7 +462,9 @@ on any device, without installation, accounts, ads, or tracking.
 - **Free knowledge.** Educational materials should be accessible regardless of school, city, family budget, or connection quality.
 - **Children are not a product.** No ads, no trackers, and no collection of students' personal data.
 - **Teachers are partners.** Educators and methodologists help co-create lessons alongside developers.
-- **Accessible by design.** The project aims for mobile support, strong contrast, keyboard navigation, and meaningful alternative text.
+- **Accessible by design.** v0.9.0 adds mobile layouts down to 320 px, 44 px
+  touch targets, visible keyboard focus, a skip link, a main landmark, and
+  meaningful alternative text; strong contrast remains a release requirement.
 - **Transparent work.** Roadmap, issues, and pull requests are kept in this repository.
 
 ## Roadmap
@@ -470,7 +478,8 @@ on any device, without installation, accounts, ads, or tracking.
 | **v0.7** | Achievement badges and unlock notices | 1 week | Implemented on `main` (release 0.7.0) |
 | **v0.8** | Glass lesson windows, animated sky, responsive header fixes | 1 week | Implemented on `main` (release 0.8.0) |
 | **v0.8.1** | Three distinct asteroid types without trails | 1 day | Implemented on `main` (release 0.8.1) |
-| **v1.0** | Further gamification, mobile and accessibility polish | 4 weeks | Planned |
+| **v0.9** | Keyboard and touch accessibility, mobile layout fixes | 1 week | Implemented on `main` (release 0.9.0) |
+| **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list of goals and scientific
 scope. Estimates are plans, not delivery commitments.

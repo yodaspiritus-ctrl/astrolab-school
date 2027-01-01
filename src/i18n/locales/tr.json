@@ -2,7 +2,7 @@
   "app.title": "AstroLab School · İnteraktif Astronomi",
   "app.description": "AstroLab School, öğrenciler için ücretsiz ve etkileşimli bir astronomi laboratuvarıdır: Güneş Sistemi'ni 3 boyutlu keşfedin, Kepler yasalarıyla yörüngeleri şekillendirin ve Ay'ın neden şekil değiştirdiğini görün.",
   "app.brand.subtitle": "İnteraktif Astronomi",
-  "app.version": "v0.8.1 · Cam",
+  "app.version": "v0.9.0 · Erişim",
   "language.label": "Dil",
   "language.en": "İngilizce",
   "language.es": "İspanyolca",
@@ -384,5 +384,6 @@
   "achievement.streak-3.title": "Üç günlük seri",
   "achievement.streak-3.description": "Üç gün üst üste çalış.",
   "achievement.streak-7.title": "Yörüngede bir hafta",
-  "achievement.streak-7.description": "Yedi gün üst üste çalış."
+  "achievement.streak-7.description": "Yedi gün üst üste çalış.",
+  "a11y.skipToContent": "Ana içeriğe atla"
 }
