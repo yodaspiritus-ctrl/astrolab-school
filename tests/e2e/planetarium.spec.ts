@@ -1998,3 +1998,131 @@ test.describe('AstroLab School photo mode', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('AstroLab School nearby constellations', () => {
+  test('highlights the Big Dipper on hover or tap and names it quietly', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#planetarium');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().sceneReady))
+      .toBe(true);
+
+    const constellations = () =>
+      page.evaluate(() => window.__astrolab?.getConstellationState() ?? null);
+    await expect
+      .poll(async () => (await constellations())?.constellations.map((item) => item.id))
+      .toEqual(['ur-major', 'cassiopeia', 'orion']);
+    const initial = await constellations();
+    expect(initial?.hovered).toBeNull();
+    for (const item of initial?.constellations ?? []) {
+      expect(item.labelVisible).toBe(false);
+      expect(item.lineOpacity).toBeLessThan(0.25);
+    }
+
+    // Pick whichever Dipper star is actually hittable through the overlays.
+    const target = await page.evaluate(() => {
+      const ids = ['merak', 'dubhe', 'phecda', 'megrez', 'alioth', 'mizar', 'alkaid'];
+      for (const id of ids) {
+        const point = window.__astrolab?.projectNearbyStar(id);
+        if (!point) continue;
+        const element = document.elementFromPoint(point.x, point.y);
+        if (element?.classList.contains('planetarium-canvas')) {
+          return { id, x: point.x, y: point.y };
+        }
+      }
+      return null;
+    });
+    expect(target).not.toBeNull();
+    if (!target) return;
+
+    const touch = test.info().project.name.startsWith('mobile');
+    if (touch) {
+      await page.touchscreen.tap(target.x, target.y);
+    } else {
+      await page.mouse.move(target.x, target.y);
+    }
+    await expect
+      .poll(async () => (await constellations())?.hovered)
+      .toBe('ur-major');
+    await expect
+      .poll(async () => {
+        const state = await constellations();
+        return state?.constellations.find((item) => item.id === 'ur-major')?.lineOpacity ?? 0;
+      })
+      .toBeGreaterThan(0.5);
+    await expect
+      .poll(async () => {
+        const state = await constellations();
+        return state?.constellations.find((item) => item.id === 'ur-major')?.glowOpacity ?? 0;
+      })
+      .toBeGreaterThan(0.5);
+
+    const label = page.locator('.constellation-label');
+    await expect(label).toBeVisible();
+    await expect(label).toHaveText('Ursa Major');
+    await expect
+      .poll(async () => {
+        const state = await constellations();
+        return state?.constellations.find((item) => item.id === 'ur-major')?.labelVisible;
+      })
+      .toBe(true);
+    const labelBox = await label.boundingBox();
+    const viewport = page.viewportSize();
+    expect(labelBox).not.toBeNull();
+    if (labelBox && viewport) {
+      expect(labelBox.x).toBeGreaterThanOrEqual(0);
+      expect(labelBox.x + labelBox.width).toBeLessThanOrEqual(viewport.width + 1);
+      expect(labelBox.y).toBeGreaterThanOrEqual(0);
+      expect(labelBox.y + labelBox.height).toBeLessThanOrEqual(viewport.height + 1);
+    }
+    // Naming a constellation is not selecting a world.
+    expect(await page.evaluate(() => window.__astrolab?.getState().selected)).toBe('overview');
+
+    if (touch) {
+      await page.touchscreen.tap(24, 250);
+    } else {
+      await page.mouse.move(20, 200);
+    }
+    await expect
+      .poll(async () => (await constellations())?.hovered)
+      .toBeNull();
+    await expect(label).toBeHidden();
+    await expect
+      .poll(async () => {
+        const state = await constellations();
+        return state?.constellations.find((item) => item.id === 'ur-major')?.lineOpacity ?? 1;
+      })
+      .toBeLessThan(0.3);
+
+    if (!touch) {
+      // Photo mode leaves only the universe: no name labels while it is active.
+      await page.locator('#photo-mode-toggle').click();
+      await expect
+        .poll(() => page.evaluate(() => window.__astrolab?.getState().photoMode))
+        .toBe(true);
+      await page.mouse.move(target.x, target.y);
+      await page.waitForTimeout(500);
+      expect((await constellations())?.hovered).toBeNull();
+      await expect(label).toBeHidden();
+      await page.keyboard.press('Escape');
+      await expect
+        .poll(() => page.evaluate(() => window.__astrolab?.getState().photoMode))
+        .toBe(false);
+      await page.mouse.move(target.x + 1, target.y + 1);
+      await expect
+        .poll(async () => (await constellations())?.hovered)
+        .toBe('ur-major');
+    }
+
+    expect(errors).toEqual([]);
+  });
+});

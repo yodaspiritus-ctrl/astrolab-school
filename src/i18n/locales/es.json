@@ -2,7 +2,7 @@
   "app.title": "AstroLab School · Astronomía interactiva",
   "app.description": "AstroLab School es un laboratorio de astronomía interactivo y gratuito para estudiantes: explora el Sistema Solar en 3D, da forma a las órbitas con las leyes de Kepler y descubre por qué la Luna cambia de forma.",
   "app.brand.subtitle": "Astronomía interactiva",
-  "app.version": "v0.11.0 · Foto",
+  "app.version": "v0.12.0 · Cielo",
   "language.label": "Idioma",
   "language.en": "ingles",
   "language.es": "Español",
@@ -338,7 +338,7 @@
   "moon.phase.waningCrescent": "Luna menguante",
   "eclipse.nodePhaseAligned": "Nodos alineados con el Sol",
   "eclipse.nodePhaseFar": "Nodos lejos del Sol",
-  "planetarium.aria": "Modelo 3D interactivo del Sistema Solar. Arrastra o usa las teclas de flecha para orbitar la cámara, desplázate o usa más y menos para hacer zoom, y usa la lista de mundos para enfocar un cuerpo celeste.",
+  "planetarium.aria": "Modelo 3D interactivo del Sistema Solar. Arrastra o usa las teclas de flecha para orbitar la cámara, desplázate o usa más y menos para hacer zoom, y usa la lista de mundos para enfocar un cuerpo celeste. Pasa el cursor sobre las estrellas cercanas para resaltar las constelaciones Osa Mayor, Casiopea y Orión.",
   "orbit.aria": "Diagrama de laboratorio de órbita: un planeta orbita una elipse con el Sol en uno de sus focos. El radio y la velocidad cambian alrededor de la órbita.",
   "lesson.announce.checkUnderstanding": "Comprueba lo que has entendido. Pregunta {current} de {total}.",
   "progress.kicker": "Progreso de aprendizaje",
@@ -391,5 +391,8 @@
   "photo.enterShort": "Foto",
   "photo.exitShort": "Salir",
   "photo.entered": "Modo foto activado. Pulsa Escape o usa el botón de foto para salir.",
-  "photo.exited": "Modo foto desactivado."
+  "photo.exited": "Modo foto desactivado.",
+  "constellation.ur-major": "Osa Mayor",
+  "constellation.cassiopeia": "Casiopea",
+  "constellation.orion": "Orión"
 }

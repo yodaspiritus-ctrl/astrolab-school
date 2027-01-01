@@ -16,6 +16,11 @@ import {
 import { getLocalizedBodyName } from '../i18n/content';
 import { t } from '../i18n/translate';
 import { createStarField, type StarField } from './starfield';
+import {
+  createNearbyConstellations,
+  type NearbyConstellationDebugState,
+  type NearbyConstellations,
+} from './nearbyConstellations';
 import { createSunGlow } from './sunGlow';
 
 interface PlanetariumOptions {
@@ -51,6 +56,13 @@ const RING_INNER_RADIUS = 1.25;
 const RING_OUTER_RADIUS = 2.3;
 const ORBIT_DEFAULT_OPACITY = 0.2;
 const ORBIT_SELECTED_OPACITY = 0.62;
+const OVERVIEW_ELEVATION_DEG = 24;
+/**
+ * The near-star shell is turned so the Big Dipper sits above the default
+ * Solar System view instead of directly behind the Sun. Relative directions
+ * inside the sky stay exact; only the whole shell's orientation is chosen.
+ */
+const NEARBY_SKY_FRAMING_TILT_DEG = 16;
 
 function textureUrl(fileName: string): string {
   return `${import.meta.env.BASE_URL}textures/${fileName}`;
@@ -58,6 +70,28 @@ function textureUrl(fileName: string): string {
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function pointToSegmentDistance(
+  pointX: number,
+  pointY: number,
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+): number {
+  const dx = endX - startX;
+  const dy = endY - startY;
+  const lengthSquared = dx * dx + dy * dy;
+  if (lengthSquared === 0) return Math.hypot(pointX - startX, pointY - startY);
+  const progress = Math.max(
+    0,
+    Math.min(1, ((pointX - startX) * dx + (pointY - startY) * dy) / lengthSquared),
+  );
+  return Math.hypot(
+    pointX - (startX + progress * dx),
+    pointY - (startY + progress * dy),
+  );
 }
 
 function forEachMaterial(
@@ -85,6 +119,9 @@ export class Planetarium {
   private labelRenderer!: CSS2DRenderer;
   private controls!: OrbitControls;
   private starField!: StarField;
+  private constellations!: NearbyConstellations;
+  private hoveredConstellation: string | null = null;
+  private photoMode = false;
   private readonly loader = new THREE.TextureLoader();
   private readonly bodyViews = new Map<BodyId, BodyView>();
   private readonly worldPositions = new Map<BodyId, THREE.Vector3>();
@@ -169,8 +206,15 @@ export class Planetarium {
       this.resize();
       this.startLoop();
     } else {
+      this.setHoveredConstellation(null);
       this.stopLoop();
     }
+  }
+
+  /** Photo mode keeps the sky calm: no constellation hover labels. */
+  setPhotoMode(active: boolean): void {
+    this.photoMode = active;
+    if (active) this.setHoveredConstellation(null);
   }
 
   isRunning(): boolean {
@@ -243,6 +287,12 @@ export class Planetarium {
 
     this.starField = createStarField(Math.min(window.devicePixelRatio || 1, 2));
     this.scene.add(this.starField.group);
+    this.constellations = createNearbyConstellations({
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      reducedMotion: this.options.reducedMotion,
+      framingDirection: this.getNearbySkyFramingDirection(),
+    });
+    this.scene.add(this.constellations.group);
 
     // A gentle ambient fill keeps the night sides readable in a classroom,
     // while the Sun remains the dominant light source.
@@ -507,6 +557,7 @@ export class Planetarium {
   private bindEvents(): void {
     const canvas = this.renderer.domElement;
     const onPointerDown = (event: PointerEvent) => {
+      this.setHoveredConstellation(null);
       this.pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
       canvas.style.cursor = 'grabbing';
     };
@@ -518,16 +569,42 @@ export class Planetarium {
       const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
       if (moved > 6) return;
       const picked = this.pickBody(event.clientX, event.clientY, event.pointerType);
-      if (picked) this.options.onPickBody(picked);
+      if (picked) {
+        this.options.onPickBody(picked);
+        return;
+      }
+      // Touch screens have no hover: a tap names the nearest constellation.
+      if (event.pointerType === 'touch') {
+        this.setHoveredConstellation(
+          this.pickConstellation(event.clientX, event.clientY, event.pointerType),
+        );
+      }
     };
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
       const picked = this.pickBody(event.clientX, event.clientY, event.pointerType);
       canvas.style.cursor = picked ? 'pointer' : 'grab';
+      if (this.photoMode) return;
+      if (picked) {
+        this.setHoveredConstellation(null);
+        return;
+      }
+      this.setHoveredConstellation(
+        this.pickConstellation(event.clientX, event.clientY, event.pointerType),
+      );
     };
     const onPointerCancel = () => {
       this.pointerStart = null;
       canvas.style.cursor = 'grab';
+    };
+    const onPointerLeave = (event: PointerEvent) => {
+      // A touch pointer leaves the canvas right after its tap. Keep the
+      // tapped constellation named until the next tap; only a mouse leaving
+      // the canvas should clear a hover.
+      if (event.pointerType !== 'mouse') return;
+      this.pointerStart = null;
+      canvas.style.cursor = 'grab';
+      this.setHoveredConstellation(null);
     };
     const onContextLost = (event: Event) => {
       event.preventDefault();
@@ -571,7 +648,7 @@ export class Planetarium {
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointercancel', onPointerCancel);
-    canvas.addEventListener('pointerleave', onPointerCancel);
+    canvas.addEventListener('pointerleave', onPointerLeave);
     canvas.addEventListener('webglcontextlost', onContextLost);
     canvas.addEventListener('keydown', onKeyDown);
     this.cleanup.push(() => {
@@ -579,7 +656,7 @@ export class Planetarium {
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointercancel', onPointerCancel);
-      canvas.removeEventListener('pointerleave', onPointerCancel);
+      canvas.removeEventListener('pointerleave', onPointerLeave);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('keydown', onKeyDown);
     });
@@ -640,6 +717,7 @@ export class Planetarium {
       this.elapsedSeconds += delta;
     }
     this.starField.update(this.running ? delta : 0, this.camera);
+    this.constellations.update(delta, this.running);
     this.updateBodies(this.running ? delta : 0);
     this.updateCamera(now);
     this.checkPhotoZoomOut(now);
@@ -853,7 +931,7 @@ export class Planetarium {
     const halfHorizontalFov = Math.atan(
       Math.tan(halfVerticalFov) * this.camera.aspect,
     );
-    const elevation = degToRad(24);
+    const elevation = degToRad(OVERVIEW_ELEVATION_DEG);
     const horizontalDistance =
       (maxOrbit / Math.tan(halfHorizontalFov)) * 1.1 * widthExpansion;
     const verticalDistance =
@@ -961,6 +1039,81 @@ export class Planetarium {
     return picked;
   }
 
+  private setHoveredConstellation(id: string | null): void {
+    const next = this.photoMode ? null : id;
+    if (this.hoveredConstellation === next) return;
+    this.hoveredConstellation = next;
+    this.constellations?.setHovered(next);
+  }
+
+  private projectToViewport(position: THREE.Vector3): { x: number; y: number } | null {
+    this.projection.copy(position).project(this.camera);
+    if (
+      !Number.isFinite(this.projection.x) ||
+      !Number.isFinite(this.projection.y) ||
+      this.projection.z < -1 ||
+      this.projection.z > 1
+    ) {
+      return null;
+    }
+    return {
+      x: (this.projection.x * 0.5 + 0.5) * this.width,
+      y: (-this.projection.y * 0.5 + 0.5) * this.height,
+    };
+  }
+
+  private pickConstellation(
+    clientX: number,
+    clientY: number,
+    pointerType: string,
+  ): string | null {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const pointerX = clientX - rect.left;
+    const pointerY = clientY - rect.top;
+    let best = pointerType === 'touch' ? 34 : 16;
+    let picked: string | null = null;
+    for (const geometry of this.constellations.geometries) {
+      for (const member of geometry.members) {
+        const point = this.projectToViewport(member.worldPosition);
+        if (!point) continue;
+        const distance = Math.hypot(pointerX - point.x, pointerY - point.y);
+        if (distance <= best) {
+          best = distance;
+          picked = geometry.id;
+        }
+      }
+      for (const [from, to] of geometry.edges) {
+        const start = this.projectToViewport(from);
+        const end = this.projectToViewport(to);
+        if (!start || !end) continue;
+        const distance = pointToSegmentDistance(
+          pointerX,
+          pointerY,
+          start.x,
+          start.y,
+          end.x,
+          end.y,
+        );
+        if (distance <= best) {
+          best = distance;
+          picked = geometry.id;
+        }
+      }
+    }
+    return picked;
+  }
+
+  private getNearbySkyFramingDirection(): THREE.Vector3 {
+    const elevation = degToRad(OVERVIEW_ELEVATION_DEG);
+    const view = new THREE.Vector3(0, -Math.sin(elevation), -Math.cos(elevation));
+    const screenUp = new THREE.Vector3(0, Math.cos(elevation), -Math.sin(elevation));
+    const tilt = degToRad(NEARBY_SKY_FRAMING_TILT_DEG);
+    return view
+      .multiplyScalar(Math.cos(tilt))
+      .addScaledVector(screenUp, Math.sin(tilt))
+      .normalize();
+  }
+
   private renderFrame(): void {
     this.renderer.render(this.scene, this.camera);
     // Clear the previous frame's overlap hiding before CSS2DRenderer decides
@@ -990,5 +1143,23 @@ export class Planetarium {
 
   debugStarFieldState() {
     return this.starField.debugState();
+  }
+
+  /** Test hooks for the nearby-star constellation layer. */
+  debugProjectConstellation(id: string): { x: number; y: number } | null {
+    const geometry = this.constellations.geometries.find((item) => item.id === id);
+    return geometry ? this.projectToViewport(geometry.centroid) : null;
+  }
+
+  debugProjectNearbyStar(starId: string): { x: number; y: number } | null {
+    for (const geometry of this.constellations.geometries) {
+      const member = geometry.members.find((item) => item.id === starId);
+      if (member) return this.projectToViewport(member.worldPosition);
+    }
+    return null;
+  }
+
+  debugConstellationState(): NearbyConstellationDebugState | null {
+    return this.constellations ? this.constellations.debugState() : null;
   }
 }

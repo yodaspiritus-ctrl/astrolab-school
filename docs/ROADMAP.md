@@ -16,8 +16,11 @@ without trails, and release 0.9.0 adds keyboard, touch, and narrow-screen
 accessibility. Release 0.10.0 deepens the visual atmosphere with twinkling
 star fields on every screen, slower asteroids, and a cinematic entrance for
 the Lessons frame. Release 0.11.0 adds a photo mode that hides the interface
-and enters automatically at maximum mouse-wheel zoom-out. The application has
-not yet been publicly deployed.
+and enters automatically at maximum mouse-wheel zoom-out. Release 0.12.0
+places a curated catalog of real nearby stars around the Solar System, with
+the Big Dipper, Cassiopeia, and Orion drawn as faint three-dimensional
+figures that light up on hover or tap. The application has not yet been
+publicly deployed.
 Timelines are planning estimates, not commitments. Progress is tracked through
 issues and milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md)
 for what is currently implemented.
@@ -36,6 +39,7 @@ for what is currently implemented.
 | **v0.9** | Keyboard and touch accessibility, mobile layout fixes | 1 week | Implemented on `main` (release 0.9.0) |
 | **v0.10** | Twinkling star fields, lesson-frame transitions, slower asteroids | 1 day | Implemented on `main` (release 0.10.0) |
 | **v0.11** | Photo mode with maximum-zoom auto entry | 1 day | Implemented on `main` (release 0.11.0) |
+| **v0.12** | Nearby stars and three real constellations with hover labels | 1 day | Implemented on `main` (release 0.12.0) |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
 
 ## Short-term goals (6–12 months)
@@ -241,6 +245,28 @@ wall mode would mainly need large-display calibration and control placement.
 A VR experience is a different renderer and input problem: stereo views,
 head tracking, controller input, in-world rather than DOM panels, and a
 72–120 fps comfort budget. None of those VR pieces are implemented.
+
+## Nearby constellations (release 0.12.0)
+
+- **Real star directions** — nineteen named bright stars are placed around the
+  Sun from their equatorial right ascension and declination. Apparent
+  magnitude sets each marker's size, and a logarithmic curve compresses
+  distances from about 4.2 to 2000 light-years onto a shell between the
+  outermost orbit and the procedural backdrop. Distances are schematic; the
+  directions and the order of the distances are real.
+- **Three readable figures** — Ursa Major (the Big Dipper), Cassiopeia, and
+  Orion use the familiar stick figures: the bowl-and-handle Dipper, the W,
+  and the hourglass with its three-star belt.
+- **Hover and tap rather than selection** — moving the mouse over a figure, or
+  tapping it on a touch screen, brightens its lines and stars with a warm
+  glow and shows a small localized name above it. The highlight clears when
+  the pointer leaves, an empty place is tapped, or the camera mode changes.
+- **Framing and limits** — the whole sky shell is turned so the Big Dipper is
+  visible above the Solar System in the default overview; Cassiopeia and
+  Orion can be found by orbiting the camera. This is a curated educational
+  catalog, not a live ephemeris: proper motion, precession, seasonal sky
+  rotation, and observer location are not simulated. More constellations can
+  be added by extending `src/data/nearbySky.ts`.
 
 The next milestone, v1.0, is public launch with a teacher pilot and
 ready-to-teach methodological materials.

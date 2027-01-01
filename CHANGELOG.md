@@ -6,6 +6,51 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.12.0] — 2027-01-01
+
+### Added
+
+- **A real nearby-star layer.** Nineteen named bright stars now surround the
+  Solar System at their real right ascension and declination, with apparent
+  magnitudes for their marker sizes and an approximate distance that drives a
+  logarithmic depth compression. Stars sit on a shell between the outermost
+  orbit and the procedural backdrop.
+- **Three recognizable constellations.** Ursa Major (the Big Dipper),
+  Cassiopeia, and Orion are connected by faint three-dimensional stick
+  figures: seven stars for the Dipper, five for the W, and seven for the
+  Orion hourglass.
+- **Quiet hover and tap highlighting.** Hovering a figure with a mouse, or
+  tapping it on a touch screen, brightens its lines and star markers with a
+  warm glow and fades in a small localized name label above the figure. The
+  highlight clears when the pointer leaves, another place is tapped, or the
+  camera changes mode. Naming a constellation never selects a planet.
+- **Photo mode stays calm.** The constellation layer ignores hover while photo
+  mode is active, so the interface-free view shows only the universe.
+- **Localization and accessibility.** Constellation names are available in
+  English, Spanish, Russian, and Turkish, and the Planetarium canvas
+  description mentions the three constellations.
+- **A showcase capture** of the highlighted Big Dipper joins the publication
+  images.
+
+### Changed
+
+- **Framing.** The whole equatorial shell is rotated so the Big Dipper sits
+  above the Solar System in the default overview. Directions inside the sky
+  and the relative placement of the constellations remain real; only the
+  shell's orientation is chosen for presentation. Cassiopeia and Orion are
+  revealed by orbiting the camera.
+- The version label is now v0.12.0 Sky / Cielo / Небо / Gökyüzü.
+
+### Tests
+
+- The unit suite grows from 104 to **112 checks** with equatorial coordinate
+  conversion, monotonic distance compression, catalog integrity, figure
+  completeness, and localized constellation names.
+- Playwright grows from 40 to **42 scenarios**. The desktop and mobile cases
+  verify that the Big Dipper highlights on hover or tap, that its label stays
+  inside the viewport, that the highlight clears, and that photo mode
+  suppresses constellation hover.
+
 ## [0.11.0] — 2027-01-01
 
 ### Added

@@ -2,7 +2,7 @@
   "app.title": "AstroLab School · İnteraktif Astronomi",
   "app.description": "AstroLab School, öğrenciler için ücretsiz ve etkileşimli bir astronomi laboratuvarıdır: Güneş Sistemi'ni 3 boyutlu keşfedin, Kepler yasalarıyla yörüngeleri şekillendirin ve Ay'ın neden şekil değiştirdiğini görün.",
   "app.brand.subtitle": "İnteraktif Astronomi",
-  "app.version": "v0.11.0 · Foto",
+  "app.version": "v0.12.0 · Gökyüzü",
   "language.label": "Dil",
   "language.en": "İngilizce",
   "language.es": "İspanyolca",
@@ -338,7 +338,7 @@
   "moon.phase.waningCrescent": "Küçülen Hilal",
   "eclipse.nodePhaseAligned": "Düğümler Güneş ile hizalı",
   "eclipse.nodePhaseFar": "Düğümler Güneş'ten uzak",
-  "planetarium.aria": "Güneş Sistemi'nin etkileşimli 3 boyutlu modeli. Kamerayı döndürmek için sürükleyin veya ok tuşlarını kullanın, yakınlaştırmak için kaydırın ya da artı ve eksi tuşlarını kullanın ve bir gök cismine odaklanmak için dünya listesini kullanın.",
+  "planetarium.aria": "Güneş Sistemi'nin etkileşimli 3 boyutlu modeli. Kamerayı döndürmek için sürükleyin veya ok tuşlarını kullanın, yakınlaştırmak için kaydırın ya da artı ve eksi tuşlarını kullanın ve bir gök cismine odaklanmak için dünya listesini kullanın. Yakındaki yıldızların üzerine gelerek Büyük Ayı, Kasiyope ve Orion takımyıldızlarını vurgulayın.",
   "orbit.aria": "Yörünge laboratuvarı diyagramı: bir gezegen, odak noktası Güneş olan bir elips üzerinde dolanır. Yarıçap ve hız yörünge boyunca değişir.",
   "lesson.announce.checkUnderstanding": "Anladıklarını kontrol et. Soru {current}/{total}.",
   "progress.kicker": "Öğrenme ilerlemesi",
@@ -391,5 +391,8 @@
   "photo.enterShort": "Foto",
   "photo.exitShort": "Çıkış",
   "photo.entered": "Foto modu açık. Çıkmak için Escape'e basın veya foto düğmesini kullanın.",
-  "photo.exited": "Foto modu kapalı."
+  "photo.exited": "Foto modu kapalı.",
+  "constellation.ur-major": "Büyük Ayı",
+  "constellation.cassiopeia": "Kasiyope",
+  "constellation.orion": "Orion"
 }

@@ -4117,3 +4117,36 @@ input:focus-visible {
     display: none;
   }
 }
+
+/* ---------- v0.12: nearby constellations ---------- */
+
+.constellation-label {
+  display: inline-block;
+  padding: 0.28rem 0.64rem;
+  border: 1px solid rgba(255, 208, 138, 0.22);
+  border-radius: 999px;
+  color: #ffe7c4;
+  background: rgba(5, 9, 22, 0.42);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+  font-size: 0.62rem;
+  font-weight: 650;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+  animation: constellation-label-in 0.32s ease both;
+}
+
+@keyframes constellation-label-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.28em;
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.18em;
+  }
+}

@@ -2,7 +2,7 @@
   "app.title": "AstroLab School · Interactive Astronomy",
   "app.description": "AstroLab School is a free, interactive astronomy lab for students: explore the Solar System in 3D, shape orbits with Kepler's laws, and see why the Moon changes shape.",
   "app.brand.subtitle": "Interactive Astronomy",
-  "app.version": "v0.11.0 · Photo",
+  "app.version": "v0.12.0 · Sky",
   "language.label": "Language",
   "language.en": "English",
   "language.es": "Español",
@@ -338,7 +338,7 @@
   "moon.phase.waningCrescent": "Waning Crescent",
   "eclipse.nodePhaseAligned": "Nodes aligned with the Sun",
   "eclipse.nodePhaseFar": "Nodes far from the Sun",
-  "planetarium.aria": "Interactive 3D model of the Solar System. Drag or use arrow keys to orbit the camera, scroll or use plus and minus to zoom, and use the world list to focus on a celestial body.",
+  "planetarium.aria": "Interactive 3D model of the Solar System. Drag or use arrow keys to orbit the camera, scroll or use plus and minus to zoom, and use the world list to focus on a celestial body. Hover over the nearby stars to highlight the Ursa Major, Cassiopeia, and Orion constellations.",
   "orbit.aria": "Orbit lab diagram: a planet orbits an ellipse with the Sun at one focus. Radius and speed change around the orbit.",
   "lesson.announce.checkUnderstanding": "Check your understanding. Question {current} of {total}.",
   "progress.kicker": "Learning progress",
@@ -391,5 +391,8 @@
   "photo.enterShort": "Photo",
   "photo.exitShort": "Exit",
   "photo.entered": "Photo mode on. Press Escape or use the photo button to exit.",
-  "photo.exited": "Photo mode off."
+  "photo.exited": "Photo mode off.",
+  "constellation.ur-major": "Ursa Major",
+  "constellation.cassiopeia": "Cassiopeia",
+  "constellation.orion": "Orion"
 }

@@ -43,6 +43,7 @@ import type { TimeMode } from '../domain/time';
 import { MOON_ORBIT_INCLINATION_DEG } from '../domain/eclipses';
 import { EclipseLab, type EclipseReadout, type EclipsesKind } from '../scene/EclipseLab';
 import { MoonPhases } from '../scene/MoonPhases';
+import type { NearbyConstellationDebugState } from '../scene/nearbyConstellations';
 import { OrbitLab, type OrbitReadout } from '../scene/OrbitLab';
 import { Planetarium } from '../scene/Planetarium';
 import type { StarFieldDebugState } from '../scene/starfield';
@@ -121,6 +122,9 @@ interface AstrolabDebugApi {
   openQuiz: (quizId: string) => void;
   spawnMeteor: () => boolean;
   getStarFieldState: () => StarFieldDebugState | null;
+  projectConstellation: (id: string) => { x: number; y: number } | null;
+  projectNearbyStar: (starId: string) => { x: number; y: number } | null;
+  getConstellationState: () => NearbyConstellationDebugState | null;
   getState: () => DebugState;
 }
 
@@ -987,6 +991,7 @@ export function createAstroLabApp(): void {
       );
     photoMode = active;
     app.dataset.photo = active ? 'true' : 'false';
+    planetarium?.setPhotoMode(active);
     if (active) {
       for (const element of photoHiddenElements) element.setAttribute('inert', '');
       if (focusWasInHiddenUi) photoToggle.focus({ preventScroll: true });
@@ -1372,6 +1377,9 @@ export function createAstroLabApp(): void {
     openQuiz: (quizId) => openQuizView(quizId),
     spawnMeteor: () => planetarium?.debugSpawnMeteor() ?? false,
     getStarFieldState: () => planetarium?.debugStarFieldState() ?? null,
+    projectConstellation: (id) => planetarium?.debugProjectConstellation(id) ?? null,
+    projectNearbyStar: (starId) => planetarium?.debugProjectNearbyStar(starId) ?? null,
+    getConstellationState: () => planetarium?.debugConstellationState() ?? null,
     getState: () => ({
       selected: state.selected,
       mode: state.mode,
