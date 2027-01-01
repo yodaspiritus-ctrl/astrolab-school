@@ -6,6 +6,40 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.0] — 2027-01-01
+
+### Added
+
+- **Photo mode in the Planetarium.** A camera button in the lower-right
+  corner hides the top bar, mode and time navigation, world list, fact card,
+  interaction hint, skip link, and 3D scene labels, leaving only the universe.
+  The button fades out shortly afterwards; moving the pointer, tapping, or
+  pressing a key brings it back.
+- **Automatic entry at maximum zoom-out.** When mouse-wheel zoom-out reaches
+  the camera's farthest distance, the Planetarium enters photo mode. Zooming
+  in or using the controls cancels the pending check.
+- **Keyboard and screen-reader handling.** `Escape` exits photo mode, the
+  hidden interface is marked `inert`, focus is moved out of the hidden UI, and
+  the button's label and pressed state are localized in English, Spanish,
+  Russian, and Turkish.
+- **An interface-free showcase capture** of the Planetarium in photo mode is
+  now included with the other publication images.
+
+### Changed
+
+- The fact card reserves bottom-right space for the new button, and the mobile
+  world strip ends before it. The button is available only after the
+  Planetarium scene and loading sequence are ready.
+- The version label is now v0.11.0 Photo / Foto / Фото / Foto.
+
+### Tests
+
+- Playwright grows from 38 to **40 scenarios** with desktop and mobile
+  coverage of the photo button, hidden and inert UI, the auto-hiding button,
+  `Escape`, and automatic entry at maximum wheel zoom-out.
+- The accessibility scenarios also check that the photo button stays inside
+  the viewport and does not overlap the world navigation or fact card.
+
 ## [0.10.0] — 2027-01-01
 
 ### Added

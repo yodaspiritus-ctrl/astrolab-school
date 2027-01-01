@@ -2,7 +2,7 @@
   "app.title": "AstroLab School · Astronomía interactiva",
   "app.description": "AstroLab School es un laboratorio de astronomía interactivo y gratuito para estudiantes: explora el Sistema Solar en 3D, da forma a las órbitas con las leyes de Kepler y descubre por qué la Luna cambia de forma.",
   "app.brand.subtitle": "Astronomía interactiva",
-  "app.version": "v0.10.0 · Profundidad",
+  "app.version": "v0.11.0 · Foto",
   "language.label": "Idioma",
   "language.en": "ingles",
   "language.es": "Español",
@@ -385,5 +385,11 @@
   "achievement.streak-3.description": "Practica tres días consecutivos.",
   "achievement.streak-7.title": "Una semana en órbita",
   "achievement.streak-7.description": "Practica siete días consecutivos.",
-  "a11y.skipToContent": "Ir al contenido principal"
+  "a11y.skipToContent": "Ir al contenido principal",
+  "photo.enter": "Entrar en modo foto",
+  "photo.exit": "Salir del modo foto",
+  "photo.enterShort": "Foto",
+  "photo.exitShort": "Salir",
+  "photo.entered": "Modo foto activado. Pulsa Escape o usa el botón de foto para salir.",
+  "photo.exited": "Modo foto desactivado."
 }

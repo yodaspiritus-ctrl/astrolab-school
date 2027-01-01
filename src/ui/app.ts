@@ -104,6 +104,7 @@ interface DebugState {
   readonly lessonSpaceAnimating: boolean;
   /** Active 2D lab's twinkle clock; null in Planetarium and Lessons. */
   readonly backdropTime: number | null;
+  readonly photoMode: boolean;
 }
 
 interface AstrolabDebugApi {
@@ -153,6 +154,7 @@ export function createAstroLabApp(): void {
   const app = requireElement<HTMLDivElement>('app');
   applyDocumentTranslations();
   const viewport = requireElement<HTMLDivElement>('viewport');
+  const topbar = requireElement<HTMLElement>('topbar');
   const modeNav = requireElement<HTMLElement>('mode-nav');
   const timeNav = requireElement<HTMLElement>('time-nav');
   const worldNav = requireElement<HTMLElement>('world-nav');
@@ -175,6 +177,8 @@ export function createAstroLabApp(): void {
   const languageSelect = requireElement<HTMLSelectElement>('language-select');
   languageSelect.value = getLocale();
   const interactionHint = requireElement<HTMLDivElement>('interaction-hint');
+  const photoToggle = requireElement<HTMLButtonElement>('photo-mode-toggle');
+  const photoToggleLabel = requireElement<HTMLSpanElement>('photo-toggle-label');
   const loadingScreen = requireElement<HTMLDivElement>('loading-screen');
   const fallback = requireElement<HTMLDivElement>('viewport-fallback');
   const sceneStatus = requireElement<HTMLDivElement>('scene-status');
@@ -183,6 +187,15 @@ export function createAstroLabApp(): void {
   const lessonSpaceRoot = requireElement<HTMLDivElement>('lesson-space');
   const skipLink = document.querySelector<HTMLAnchorElement>('.skip-link');
   const mainContent = document.querySelector<HTMLElement>('#main-content');
+  const photoHiddenElements: HTMLElement[] = [
+    topbar,
+    modeNav,
+    timeNav,
+    worldNav,
+    infoPanel,
+    interactionHint,
+    ...(skipLink ? [skipLink] : []),
+  ];
 
   const orbitPanel = requireElement<HTMLElement>('orbit-panel');
   const orbitToggle = requireElement<HTMLButtonElement>('orbit-toggle');
@@ -260,6 +273,10 @@ export function createAstroLabApp(): void {
   const LESSON_FRAME_LEAVE_MS = 400;
   let lessonFramePhase: 'hidden' | 'entering' | 'shown' | 'leaving' = 'hidden';
   let lessonFrameHideTimer: number | null = null;
+  const PHOTO_UI_VISIBLE_MS = 2200;
+  let photoMode = false;
+  let photoUiTimer: number | null = null;
+  let lastPhotoUiReveal = 0;
 
   const initialHash = window.location.hash.replace(/^#/, '');
   const initialLessonId = initialHash.startsWith('lesson-')
@@ -933,6 +950,62 @@ export function createAstroLabApp(): void {
     lessonFrameHideTimer = window.setTimeout(finishLessonFrameHide, LESSON_FRAME_LEAVE_MS + 80);
   }
 
+  function photoModeAvailable(): boolean {
+    return state.mode === 'planetarium' && state.sceneReady && state.loadingDone;
+  }
+
+  function updatePhotoModeButton(): void {
+    photoToggle.hidden = !photoModeAvailable();
+    photoToggle.setAttribute('aria-pressed', String(photoMode));
+    const action = t(photoMode ? 'photo.exit' : 'photo.enter');
+    photoToggle.setAttribute('aria-label', action);
+    photoToggle.title = photoMode ? `${action} (Esc)` : action;
+    photoToggleLabel.textContent = t(photoMode ? 'photo.exitShort' : 'photo.enterShort');
+  }
+
+  function revealPhotoModeUi(force = false): void {
+    if (!photoMode) return;
+    const now = performance.now();
+    if (!force && now - lastPhotoUiReveal < 450) return;
+    lastPhotoUiReveal = now;
+    app.classList.add('is-photo-ui-visible');
+    if (photoUiTimer !== null) window.clearTimeout(photoUiTimer);
+    photoUiTimer = window.setTimeout(() => {
+      app.classList.remove('is-photo-ui-visible');
+      photoUiTimer = null;
+    }, PHOTO_UI_VISIBLE_MS);
+  }
+
+  function setPhotoMode(active: boolean, announce = true): void {
+    if (photoMode === active) return;
+    if (active && !photoModeAvailable()) return;
+    const currentFocus = document.activeElement;
+    const focusWasInHiddenUi =
+      currentFocus instanceof HTMLElement &&
+      photoHiddenElements.some(
+        (element) => element === currentFocus || element.contains(currentFocus),
+      );
+    photoMode = active;
+    app.dataset.photo = active ? 'true' : 'false';
+    if (active) {
+      for (const element of photoHiddenElements) element.setAttribute('inert', '');
+      if (focusWasInHiddenUi) photoToggle.focus({ preventScroll: true });
+      revealPhotoModeUi(true);
+    } else {
+      if (photoUiTimer !== null) {
+        window.clearTimeout(photoUiTimer);
+        photoUiTimer = null;
+      }
+      lastPhotoUiReveal = 0;
+      app.classList.remove('is-photo-ui-visible');
+      for (const element of photoHiddenElements) element.removeAttribute('inert');
+    }
+    updatePhotoModeButton();
+    if (announce) {
+      sceneStatus.textContent = t(active ? 'photo.entered' : 'photo.exited');
+    }
+  }
+
   function applyMode(): void {
     app.dataset.mode = state.mode;
     worldNav.hidden = state.mode !== 'planetarium';
@@ -943,6 +1016,8 @@ export function createAstroLabApp(): void {
     eclipsePanel.hidden = state.mode !== 'eclipses';
     if (state.mode === 'lessons') showLessonFrame();
     else hideLessonFrame();
+    if (state.mode !== 'planetarium' && photoMode) setPhotoMode(false, false);
+    updatePhotoModeButton();
     lessonSpace.setActive(
       state.mode === 'lessons' && state.loadingDone && !loadingScreen.isConnected,
     );
@@ -1196,6 +1271,43 @@ export function createAstroLabApp(): void {
     }
   });
 
+  photoToggle.addEventListener('click', () => {
+    setPhotoMode(!photoMode);
+  });
+  photoToggle.addEventListener('focus', () => {
+    if (photoMode) revealPhotoModeUi(true);
+  });
+  document.addEventListener(
+    'pointermove',
+    () => {
+      if (photoMode) revealPhotoModeUi();
+    },
+    { passive: true },
+  );
+  document.addEventListener(
+    'pointerdown',
+    () => {
+      if (photoMode) revealPhotoModeUi(true);
+    },
+    { passive: true },
+  );
+  document.addEventListener(
+    'wheel',
+    () => {
+      if (photoMode) revealPhotoModeUi();
+    },
+    { passive: true },
+  );
+  document.addEventListener('keydown', (event) => {
+    if (!photoMode) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setPhotoMode(false);
+      return;
+    }
+    revealPhotoModeUi();
+  });
+
   orbitAInput.addEventListener('input', () => {
     setOrbitElements(Number(orbitAInput.value), state.orbitE);
   });
@@ -1287,6 +1399,7 @@ export function createAstroLabApp(): void {
       lessonSpaceActive: lessonSpace.active,
       lessonSpaceAnimating: lessonSpace.animating,
       backdropTime: activeBackdropTime(),
+      photoMode,
     }),
   };
 
@@ -1294,6 +1407,7 @@ export function createAstroLabApp(): void {
     const scene = new Planetarium(viewport, {
       reducedMotion: prefersReducedMotion,
       onPickBody: (bodyId) => selectView(bodyId),
+      onPhotoModeRequest: () => setPhotoMode(true),
     });
     planetarium = scene;
     try {

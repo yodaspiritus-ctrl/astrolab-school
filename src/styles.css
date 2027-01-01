@@ -458,7 +458,7 @@ input:focus-visible {
   display: flex;
   flex-direction: column;
   width: min(356px, calc(100vw - 48px));
-  max-height: calc(100dvh - 138px);
+  max-height: calc(100dvh - 212px);
   padding: 21px 22px 17px;
   overflow-y: auto;
   border: 1px solid rgba(173, 199, 255, 0.18);
@@ -994,7 +994,7 @@ input:focus-visible {
 
   .world-nav {
     top: auto;
-    right: 12px;
+    right: 64px;
     bottom: 12px;
     left: 12px;
     flex-direction: row;
@@ -1179,7 +1179,7 @@ input:focus-visible {
 
   .info-panel {
     top: 92px;
-    max-height: calc(100dvh - 114px);
+    max-height: calc(100dvh - 212px);
     padding: 17px 19px 15px;
   }
 
@@ -3991,5 +3991,129 @@ input:focus-visible {
     clip: rect(0 0 0 0);
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+/* ---------- v0.11: photo mode ---------- */
+
+.photo-toggle {
+  position: absolute;
+  z-index: 32;
+  right: 24px;
+  bottom: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid rgba(173, 199, 255, 0.22);
+  border-radius: 999px;
+  color: #e8f0ff;
+  background: linear-gradient(160deg, rgba(26, 39, 76, 0.62), rgba(7, 11, 25, 0.48));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 12px 30px rgba(0, 0, 0, 0.26);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(22px) saturate(160%);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.photo-toggle:hover {
+  border-color: rgba(255, 205, 128, 0.5);
+  background: linear-gradient(160deg, rgba(72, 52, 22, 0.56), rgba(22, 16, 8, 0.4));
+}
+
+.photo-toggle:active {
+  transform: translateY(1px);
+}
+
+.photo-toggle[aria-pressed='true'] {
+  border-color: rgba(255, 205, 128, 0.5);
+}
+
+.photo-icon {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.photo-toggle-label {
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.photo-toggle[aria-pressed='true'] .photo-icon--camera,
+.photo-toggle[aria-pressed='false'] .photo-icon--exit {
+  display: none;
+}
+
+.topbar,
+.mode-nav,
+.time-nav,
+.world-nav,
+.info-panel,
+.interaction-hint,
+.label-layer {
+  transition:
+    opacity 0.28s ease,
+    visibility 0.28s ease;
+}
+
+.app-shell[data-photo='true'] .topbar,
+.app-shell[data-photo='true'] .mode-nav,
+.app-shell[data-photo='true'] .time-nav,
+.app-shell[data-photo='true'] .world-nav,
+.app-shell[data-photo='true'] .info-panel,
+.app-shell[data-photo='true'] .interaction-hint,
+.app-shell[data-photo='true'] .label-layer {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The entry animation uses fill-mode: both; clear it while the panel fades. */
+.app-shell[data-photo='true'] .info-panel {
+  animation: none;
+}
+
+.app-shell[data-photo='true'] .photo-toggle {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.app-shell[data-photo='true'].is-photo-ui-visible .photo-toggle,
+.app-shell[data-photo='true'] .photo-toggle:focus-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@media (max-width: 1080px) {
+  .photo-toggle {
+    right: 12px;
+    bottom: 20px;
+    width: 44px;
+    padding: 0;
+    gap: 0;
+  }
+
+  .photo-toggle-label {
+    display: none;
   }
 }

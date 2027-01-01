@@ -6,18 +6,20 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.10.0 Depth** is implemented on `main`. All four
+> **Project status:** **v0.11.0 Photo** is implemented on `main`. All four
 > labs are playable locally, and the **Lessons** tab includes the full
 > ten-lesson course and three unit quizzes in **English, Spanish, Russian, and
 > Turkish**, with a unified progress summary, daily streaks, a confirmed reset,
 > and ten achievement badges. The 2D lab backgrounds and the Lessons sky now
 > twinkle, the glass Lessons frame fades and tilts into view, and the drifting
-> asteroids are slower. The interface also offers a localized skip link, a main
-> landmark, visible keyboard focus, and touch targets of at least 44 px with
-> layouts checked down to 320 px. The project is not yet publicly deployed;
-> **v1.0** is the public-launch and teacher-pilot milestone.
+> asteroids are slower. The Planetarium adds a photo mode that hides the entire
+> interface and enters automatically at maximum mouse-wheel zoom-out. The
+> interface also offers a localized skip link, a main landmark, visible
+> keyboard focus, and touch targets of at least 44 px with layouts checked down
+> to 320 px. The project is not yet publicly deployed; **v1.0** is the
+> public-launch and teacher-pilot milestone.
 
-![AstroLab School v0.10.0: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
+![AstroLab School v0.11.0: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
 
 *The 3D planetarium. Sizes, distances, positions, and motion are schematic; the
 open fact card uses NASA reference data.*
@@ -68,7 +70,7 @@ Astronomy is one of the most visual subjects in school, yet it is often taught t
 
 As a result, topics from Moon phases to Kepler's laws can become a list of facts to memorize instead of a living picture of the world. AstroLab School aims to make that picture interactive and accessible.
 
-## What you can do in v0.10.0
+## What you can do in v0.11.0
 
 Use the tabs under the header to move between the four labs and the guided **Lessons** section.
 
@@ -92,6 +94,16 @@ Use the tabs under the header to move between the four labs and the guided **Les
   soft galactic glow patches, and brighter nearby stars in cool blue-white to
   warm orange tones. Some stars twinkle slowly, and a faint distant meteor
   crosses the background every 8–20 seconds. The sky pauses with the scene.
+- **Enter photo mode** — the camera button in the lower-right corner hides the
+  top bar, navigation, fact card, interaction hint, and scene labels, leaving
+  only the universe. Scrolling out until the camera reaches its farthest
+  distance enters photo mode automatically. Move the pointer, tap, or press a
+  key to reveal the exit button again; `Escape` returns to the full interface.
+
+![The Planetarium in photo mode with all interface elements hidden](docs/screenshots/showcase/photo-mode.jpg)
+
+*Photo mode leaves the 3D universe alone on screen; the camera button fades
+out and returns when the pointer moves or the screen is tapped.*
 
 ### Orbit lab
 
@@ -394,7 +406,7 @@ the canvas star-twinkle helper, mini-lesson and quiz content, answer validation,
 quiz scoring, browser-local progress for both, local-day activity and unified
 progress summaries, achievement evaluation, and dictionary parity and
 localized content integrity across English, Spanish, Russian, and Turkish.
-The Playwright suite runs **38 scenarios** in desktop and mobile Chromium:
+The Playwright suite runs **40 scenarios** in desktop and mobile Chromium:
 the 3D scene and direct picking, deep links, the music toggle and audio state,
 Orbit lab presets/sliders/live
 readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, the
@@ -412,9 +424,11 @@ quizzes, fact cards, language persistence, and the shared URL state. It also
 checks that the lesson sky animates, pauses outside Lessons, and stays still
 under reduced motion. New checks cover the five twinkling lesson-star layers,
 the frame's entry and exit animations, and the twinkle clock across the three
-Canvas labs. The accessibility scenarios verify the main landmark, the
-localized skip link and its keyboard focus handoff, and 44 px touch targets
-with no overlap at 390 and 320 px.
+Canvas labs. A photo-mode check covers the overlay toggle, `Escape` exit, the
+auto-hiding exit button, and automatic entry at maximum wheel zoom-out. The
+accessibility scenarios verify the main landmark, the localized skip link and
+its keyboard focus handoff, and 44 px touch targets with no overlap at 390 and
+320 px.
 
 ## Under the hood
 
@@ -486,6 +500,7 @@ installation, accounts, ads, or tracking.
 | **v0.8.1** | Three distinct asteroid types without trails | 1 day | Implemented on `main` (release 0.8.1) |
 | **v0.9** | Keyboard and touch accessibility, mobile layout fixes | 1 week | Implemented on `main` (release 0.9.0) |
 | **v0.10** | Twinkling star fields, lesson-frame transitions, slower asteroids | 1 day | Implemented on `main` (release 0.10.0) |
+| **v0.11** | Photo mode with maximum-zoom auto entry | 1 day | Implemented on `main` (release 0.11.0) |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list of goals and scientific

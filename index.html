@@ -17,7 +17,7 @@
       <div id="viewport" class="viewport"></div>
       <div class="scene-atmosphere" aria-hidden="true"></div>
 
-      <header class="topbar">
+      <header id="topbar" class="topbar">
         <div class="brand">
           <img class="brand-mark" src="./favicon.svg" alt="" width="46" height="46" />
           <div>
@@ -26,7 +26,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <span class="version-pill">v0.10.0 · Depth</span>
+          <span class="version-pill">v0.11.0 · Photo</span>
           <select
             id="language-select"
             class="language-select"
@@ -450,6 +450,25 @@
         <span class="mouse-glyph"></span>
         <span>Drag to orbit · Scroll or pinch to zoom · Select a world</span>
       </div>
+
+      <button
+        id="photo-mode-toggle"
+        class="photo-toggle"
+        type="button"
+        aria-pressed="false"
+        aria-label="Enter photo mode"
+        title="Enter photo mode"
+        hidden
+      >
+        <svg class="photo-icon photo-icon--camera" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.4c.3-.4.8-.6 1.3-.6h3.8c.5 0 1 .2 1.3.6L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" />
+          <circle cx="12" cy="12.5" r="3.2" />
+        </svg>
+        <svg class="photo-icon photo-icon--exit" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+        <span id="photo-toggle-label" class="photo-toggle-label">Photo</span>
+      </button>
 
       <div
         id="viewport-fallback"

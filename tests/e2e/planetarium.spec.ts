@@ -1425,6 +1425,9 @@ test.describe('AstroLab School accessibility', () => {
           const timeNavigation = named('.time-nav');
           const lessonFrame = named('.lesson-frame');
           const panel = named('.lab-panel') ?? named('.info-panel');
+          const worldNavigation = named('.world-nav');
+          const infoPanel = named('#info-panel');
+          const photoToggle = named('#photo-mode-toggle');
 
           for (const [name, element] of [
             ['brand', brand],
@@ -1455,6 +1458,18 @@ test.describe('AstroLab School accessibility', () => {
           }
           if (timeNavigation && panel && overlaps(box(timeNavigation), box(panel))) {
             problems.push('time navigation overlaps the lab panel');
+          }
+          if (photoToggle) {
+            const rect = box(photoToggle);
+            if (rect.left < -0.5 || rect.right > viewportWidth + 0.5) {
+              problems.push('photo toggle overflows horizontally');
+            }
+            if (worldNavigation && overlaps(rect, box(worldNavigation))) {
+              problems.push('photo toggle overlaps the world navigation');
+            }
+            if (infoPanel && overlaps(rect, box(infoPanel))) {
+              problems.push('photo toggle overlaps the info panel');
+            }
           }
           if (document.documentElement.scrollWidth > viewportWidth + 1) {
             problems.push('page overflows horizontally');
@@ -1845,6 +1860,140 @@ test.describe('AstroLab School 2D star fields', () => {
         )
         .toBeGreaterThan(pausedAt);
     }
+
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('AstroLab School photo mode', () => {
+  test('toggles the photo button and enters at maximum wheel zoom', async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#planetarium');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().sceneReady))
+      .toBe(true);
+
+    const photo = page.locator('#photo-mode-toggle');
+    await expect(photo).toBeVisible();
+    await expect(photo).toHaveAttribute('aria-pressed', 'false');
+    await expect(photo).toHaveAccessibleName('Enter photo mode');
+    const buttonBox = await photo.boundingBox();
+    expect(buttonBox?.width).toBeGreaterThanOrEqual(44);
+    expect(buttonBox?.height).toBeGreaterThanOrEqual(44);
+
+    const layout = await page.evaluate(() => {
+      const rect = (selector: string) => {
+        const element = document.querySelector(selector);
+        if (!element) return null;
+        const bounds = element.getBoundingClientRect();
+        return {
+          left: bounds.left,
+          right: bounds.right,
+          top: bounds.top,
+          bottom: bounds.bottom,
+        };
+      };
+      return {
+        photo: rect('#photo-mode-toggle'),
+        world: rect('.world-nav'),
+        info: rect('#info-panel'),
+      };
+    });
+    const overlaps = (
+      first: { left: number; right: number; top: number; bottom: number } | null,
+      second: { left: number; right: number; top: number; bottom: number } | null,
+    ) =>
+      Boolean(
+        first &&
+          second &&
+          first.left < second.right - 0.5 &&
+          first.right > second.left + 0.5 &&
+          first.top < second.bottom - 0.5 &&
+          first.bottom > second.top + 0.5,
+      );
+    expect(overlaps(layout.photo, layout.world)).toBe(false);
+    expect(overlaps(layout.photo, layout.info)).toBe(false);
+
+    const hiddenUi = [
+      '.topbar',
+      '#mode-nav',
+      '#time-nav',
+      '#world-nav',
+      '#info-panel',
+    ];
+
+    await photo.click();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().photoMode))
+      .toBe(true);
+    await expect(photo).toHaveAttribute('aria-pressed', 'true');
+    await expect(photo).toHaveAccessibleName('Exit photo mode');
+    for (const selector of hiddenUi) {
+      await expect(page.locator(selector)).toHaveAttribute('inert', '');
+      await expect(page.locator(selector)).toBeHidden();
+    }
+    await expect(page.locator('.skip-link')).toHaveAttribute('inert', '');
+    await expect(page.locator('.label-layer')).toBeHidden();
+
+    await expect(photo).toHaveCSS('opacity', '0', { timeout: 5_000 });
+    await page.mouse.move(40, 40);
+    await expect(photo).toHaveCSS('opacity', '1', { timeout: 2_000 });
+
+    await photo.click();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().photoMode))
+      .toBe(false);
+    await expect(photo).toHaveAttribute('aria-pressed', 'false');
+    await expect(photo).toHaveAccessibleName('Enter photo mode');
+    for (const selector of hiddenUi) {
+      await expect(page.locator(selector)).not.toHaveAttribute('inert', '');
+      await expect(page.locator(selector)).toBeVisible();
+    }
+    await expect(page.locator('.skip-link')).not.toHaveAttribute('inert', '');
+    await expect(page.locator('.label-layer')).toBeVisible();
+
+    await photo.click();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().photoMode))
+      .toBe(true);
+    await page.keyboard.press('Escape');
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().photoMode))
+      .toBe(false);
+    await expect(photo).toHaveAttribute('aria-pressed', 'false');
+
+    const viewport = page.viewportSize();
+    if (!viewport) throw new Error('Playwright viewport is missing');
+    await page.mouse.move(viewport.width / 2, viewport.height / 2);
+    let enteredByWheel = false;
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      await page.mouse.wheel(0, 700);
+      await page.waitForTimeout(40);
+      enteredByWheel = await page.evaluate(
+        () => window.__astrolab?.getState().photoMode === true,
+      );
+      if (enteredByWheel) break;
+    }
+    expect(enteredByWheel).toBe(true);
+    await expect(photo).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.topbar')).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().photoMode))
+      .toBe(false);
+
+    await page.locator('.mode-button[data-mode="orbit-lab"]').click();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+      .toBe('orbit-lab');
+    await expect(photo).toBeHidden();
 
     expect(errors).toEqual([]);
   });

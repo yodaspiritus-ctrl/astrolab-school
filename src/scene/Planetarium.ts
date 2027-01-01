@@ -21,6 +21,7 @@ import { createSunGlow } from './sunGlow';
 interface PlanetariumOptions {
   reducedMotion: boolean;
   onPickBody: (id: BodyId) => void;
+  onPhotoModeRequest?: () => void;
 }
 
 interface BodyView {
@@ -96,6 +97,7 @@ export class Planetarium {
   private selectedId: ViewId = 'overview';
   private elapsedSeconds = 0;
   private lastFrameTime: number | null = null;
+  private photoZoomCheckUntil = 0;
   private running: boolean;
   private pointerStart: { x: number; y: number; id: number } | null = null;
   private destroyed = false;
@@ -469,6 +471,37 @@ export class Planetarium {
     this.controls.maxPolarAngle = Math.PI - 0.05;
     this.controls.target.set(0, 0, 0);
     this.controls.update();
+    this.renderer.domElement.addEventListener('wheel', this.onWheelForPhoto, {
+      passive: true,
+    });
+    this.cleanup.push(() =>
+      this.renderer.domElement.removeEventListener('wheel', this.onWheelForPhoto),
+    );
+  }
+
+  /** Remember a wheel zoom-out so the next frame can check the max distance. */
+  private readonly onWheelForPhoto = (event: WheelEvent): void => {
+    if (!this.controls.enabled || event.ctrlKey || event.metaKey) return;
+    if (event.deltaY > 0) {
+      this.photoZoomCheckUntil = performance.now() + 600;
+    } else if (event.deltaY < 0) {
+      this.photoZoomCheckUntil = 0;
+    }
+  };
+
+  private checkPhotoZoomOut(now: number): void {
+    if (this.photoZoomCheckUntil === 0) return;
+    if (now > this.photoZoomCheckUntil) {
+      this.photoZoomCheckUntil = 0;
+      return;
+    }
+    if (
+      this.controls.enabled &&
+      this.controls.getDistance() >= this.controls.maxDistance - 0.01
+    ) {
+      this.photoZoomCheckUntil = 0;
+      this.options.onPhotoModeRequest?.();
+    }
   }
 
   private bindEvents(): void {
@@ -609,6 +642,7 @@ export class Planetarium {
     this.starField.update(this.running ? delta : 0, this.camera);
     this.updateBodies(this.running ? delta : 0);
     this.updateCamera(now);
+    this.checkPhotoZoomOut(now);
     this.renderFrame();
   };
 

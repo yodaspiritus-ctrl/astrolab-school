@@ -1,11 +1,12 @@
 # Publication images
 
 High-resolution captures of the AstroLab School interface for the README,
-presentations, and social posts: the v0.10.0 Solar System labs with twinkling
-layered star fields, the four-language interface, and the complete Lessons
-section with glass windows, an animated asteroid sky, the unified progress
-dashboard, achievement badges, all ten mini-lessons, and three unit quizzes.
-Most desktop images are 2880×1800 (2× of a 1440×900 viewport); the lesson Idea and Check
+presentations, and social posts: the v0.11.0 Solar System labs with twinkling
+layered star fields, the four-language interface, the photo-mode camera
+button and an interface-free photo-mode view, and the complete Lessons section
+with glass windows, an animated asteroid sky, the unified progress dashboard,
+achievement badges, all ten mini-lessons, and three unit quizzes. Most desktop
+images are 2880×1800 (2× of a 1440×900 viewport); the lesson Idea and Check
 images and the quiz questions use a 1440×1000 viewport (2880×2000), the quiz
 results use a 1440×1200 viewport (2880×2400), and the full lesson-and-quiz hub
 uses a 1440×1500 viewport (2880×3000). Mobile images are 780×1688 (2× of
@@ -18,6 +19,7 @@ uses a 1440×1500 viewport (2880×3000). Mobile images are 780×1688 (2× of
 | File | Resolution | What it shows |
 |---|---|---|
 | [`hero-overview.jpg`](hero-overview.jpg) | 2880×1800 | The 3D planetarium overview with the Solar System fact card |
+| [`photo-mode.jpg`](photo-mode.jpg) | 2880×1800 | The planetarium in photo mode, with every interface element hidden |
 | [`explore-earth.jpg`](explore-earth.jpg) | 2880×1800 | Earth selected, with the camera focused on the world and its fact card open |
 | [`experiment-orbit.jpg`](experiment-orbit.jpg) | 2880×1800 | Orbit lab with the comet preset and equal-area wedges enabled |
 | [`observe-moon.jpg`](observe-moon.jpg) | 2880×1800 | Moon phases at First Quarter, including the view from Earth |

@@ -15,7 +15,9 @@ widths, release 0.8.1 refines the scene with three distinct asteroid types
 without trails, and release 0.9.0 adds keyboard, touch, and narrow-screen
 accessibility. Release 0.10.0 deepens the visual atmosphere with twinkling
 star fields on every screen, slower asteroids, and a cinematic entrance for
-the Lessons frame. The application has not yet been publicly deployed.
+the Lessons frame. Release 0.11.0 adds a photo mode that hides the interface
+and enters automatically at maximum mouse-wheel zoom-out. The application has
+not yet been publicly deployed.
 Timelines are planning estimates, not commitments. Progress is tracked through
 issues and milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md)
 for what is currently implemented.
@@ -33,6 +35,7 @@ for what is currently implemented.
 | **v0.8.1** | Three distinct asteroid types without trails | 1 day | Implemented on `main` (release 0.8.1) |
 | **v0.9** | Keyboard and touch accessibility, mobile layout fixes | 1 week | Implemented on `main` (release 0.9.0) |
 | **v0.10** | Twinkling star fields, lesson-frame transitions, slower asteroids | 1 day | Implemented on `main` (release 0.10.0) |
+| **v0.11** | Photo mode with maximum-zoom auto entry | 1 day | Implemented on `main` (release 0.11.0) |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
 
 ## Short-term goals (6–12 months)
@@ -214,6 +217,30 @@ lesson or quiz that unlocks a badge shows an unlock notice.
   control, the Lessons sky freezes when its tab is inactive, and both respect
   `prefers-reduced-motion`; the lesson frame becomes immediate under reduced
   motion.
+
+## Photo mode (release 0.11.0)
+
+- **Interface-free view** — a camera button in the lower-right corner hides
+  every overlay and scene label, leaving the 3D universe on screen. The button
+  itself fades after 2.2 seconds and returns when the pointer moves, the
+  screen is tapped, a key is pressed, or the button receives focus.
+- **Maximum-zoom entry** — mouse-wheel zoom-out that reaches the camera's
+  farthest limit enters photo mode automatically. A control that cancels the
+  zoom-out cancels the pending entry.
+- **Accessible exit** — `Escape` or the camera button restores the interface.
+  The hidden controls are `inert` while photo mode is active, and the button
+  exposes a localized pressed state.
+- **Scope** — photo mode is a browser presentation state, available only in
+  the Planetarium. It does not add WebXR, stereoscopic projection, or head
+  tracking.
+
+### Projector and VR outlook
+
+The same web build can already be used full-screen on a projector; a dedicated
+wall mode would mainly need large-display calibration and control placement.
+A VR experience is a different renderer and input problem: stereo views,
+head tracking, controller input, in-world rather than DOM panels, and a
+72–120 fps comfort budget. None of those VR pieces are implemented.
 
 The next milestone, v1.0, is public launch with a teacher pilot and
 ready-to-teach methodological materials.
