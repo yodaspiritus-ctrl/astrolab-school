@@ -6,6 +6,50 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.0] — 2027-01-01
+
+### Added
+
+- **Twinkling stars on every screen.** The Canvas backdrops in Orbit lab,
+  Moon phases, and Eclipses now keep bright stars alive with a gentle glow
+  and a deterministic twinkle clock. A small subset redraws per frame, while
+  the nebula and remaining stars stay in a cached bitmap, so the effect does
+  not return to drawing every star on every frame.
+- **Depth layers and parallax in Lessons.** The star field is now built from
+  five repeating star bands, from distant dust to a few close glowing stars.
+  Each band twinkles on its own slow rhythm and drifts a few pixels over
+  95–190 seconds; the outer sky pauses when Lessons is inactive.
+- **A cinematic glass frame.** The large Lessons frame now fades, lifts, tilts
+  in perspective, and settles into place on entry, and dissolves on exit. The
+  text panels inside are untouched. The frame is marked inert during exit and
+  hidden only after the animation completes, with a reduced-motion instant
+  path and a safety fallback.
+- **Richer depth cues.** The 2D canvas backgrounds gain a diagonal
+  galactic band and a warm counter-glow, while the lesson sky gains two soft
+  nebula washes for more tonal depth without reducing label contrast.
+
+### Changed
+
+- **Slower asteroid flights.** The three asteroids now take roughly 23–28,
+  30–35, and 39–44 seconds to cross the window instead of 18–22, 24–28, and
+  31–35 seconds. The size ordering and drift directions are unchanged.
+- **Eclipses stays responsive.** Its static geometry now has a 30 fps
+  background-only loop for the twinkling sky; pausing motion, leaving the mode,
+  or reducing motion stops the loop.
+- The version pill hides through 1560 px so the longer Spanish `Profundidad`
+  theme label never collides with the mode navigation.
+- The debug state exposes the active Canvas lab's twinkle clock for browser
+  tests.
+
+### Tests
+
+- The unit suite grows from 102 to **104 checks** with a star-twinkle clock
+  test.
+- Playwright grows from 36 to **38 scenarios**. New coverage verifies five
+  lesson-star layers, the frame enter/exit animations, slower asteroid
+  durations, and the twinkle clock in all three Canvas labs including its
+  pause and resume behaviour.
+
 ## [0.9.0] — 2027-01-01
 
 ### Added

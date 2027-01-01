@@ -6,17 +6,18 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.9.0 Access** is implemented on `main`. All four
+> **Project status:** **v0.10.0 Depth** is implemented on `main`. All four
 > labs are playable locally, and the **Lessons** tab includes the full
 > ten-lesson course and three unit quizzes in **English, Spanish, Russian, and
 > Turkish**, with a unified progress summary, daily streaks, a confirmed reset,
-> and ten achievement badges. Lesson and quiz windows sit on a glass frame with
-> an animated asteroid sky behind them. The interface now offers a localized
-> skip link, a main landmark, visible keyboard focus, and touch targets of at
-> least 44 px with layouts checked down to 320 px. The project is not yet
-> publicly deployed; **v1.0** is the public-launch and teacher-pilot milestone.
+> and ten achievement badges. The 2D lab backgrounds and the Lessons sky now
+> twinkle, the glass Lessons frame fades and tilts into view, and the drifting
+> asteroids are slower. The interface also offers a localized skip link, a main
+> landmark, visible keyboard focus, and touch targets of at least 44 px with
+> layouts checked down to 320 px. The project is not yet publicly deployed;
+> **v1.0** is the public-launch and teacher-pilot milestone.
 
-![AstroLab School v0.9.0: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
+![AstroLab School v0.10.0: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
 
 *The 3D planetarium. Sizes, distances, positions, and motion are schematic; the
 open fact card uses NASA reference data.*
@@ -67,7 +68,7 @@ Astronomy is one of the most visual subjects in school, yet it is often taught t
 
 As a result, topics from Moon phases to Kepler's laws can become a list of facts to memorize instead of a living picture of the world. AstroLab School aims to make that picture interactive and accessible.
 
-## What you can do in v0.9.0
+## What you can do in v0.10.0
 
 Use the tabs under the header to move between the four labs and the guided **Lessons** section.
 
@@ -289,12 +290,13 @@ laboratory captions are available in **English, Spanish, Russian, and Turkish**.
   44 px on narrow screens, and reduced-motion preferences are respected. Orbit
   lab and Moon phases use the Canvas 2D API, so they remain available even if
   WebGL 2 cannot start.
-- **A living sky behind the lessons** — the Lessons hub, lesson player, and
-  quiz screens share one glass window. Behind its translucent cards and
-  panels, three asteroids of different sizes and shapes drift across a star
-  field without trails. Glass surfaces stay dense where text sits, so contrast
-  holds; the animation pauses when another tab is open and becomes a still
-  frame when reduced motion is requested.
+- **A living sky across the labs** — Orbit lab, Moon phases, and Eclipses now
+  share the planetarium's living backdrop: their Canvas star fields twinkle and
+  pause with the motion control. In Lessons, five depth layers of twinkling
+  stars and three slower asteroids sit behind the glass window, which now
+  fades, lifts, and tilts into place and dissolves when you leave. Glass
+  surfaces stay dense where text sits, so contrast holds; reduced-motion
+  preferences are respected.
 - **Share a view** — the URL hash remembers the selected world or lab
   (`#earth`, `#orbit-lab`, `#moon-phases`, and so on).
 
@@ -382,18 +384,19 @@ pnpm exec playwright install chromium   # first browser-test run only
 pnpm test:e2e
 ```
 
-The unit suite currently includes **102 checks**: the reference dataset, fact
+The unit suite currently includes **104 checks**: the reference dataset, fact
 formatting, illustrative motion, the seeded generator, ambient harmony, a
 Kepler-equation solver, Kepler's third law, the vis-viva speed law, equal-area
 sector comparison, the Moon phase model, the real-time pace helpers, and the
 eclipse angular geometry (umbra, overlap area, solar/lunar classification,
-eclipse season), plus the procedural star layers and meteor schedule,
-mini-lesson and quiz content, answer validation, quiz scoring,
-browser-local progress for both, local-day activity and unified progress
-summaries, achievement evaluation, and dictionary parity and localized content
-integrity across English, Spanish, Russian, and Turkish. The Playwright suite
-runs **36 scenarios** in desktop and mobile Chromium: the 3D scene and direct picking,
-deep links, the music toggle and audio state, Orbit lab presets/sliders/live
+eclipse season). It also covers the procedural star layers and meteor schedule,
+the canvas star-twinkle helper, mini-lesson and quiz content, answer validation,
+quiz scoring, browser-local progress for both, local-day activity and unified
+progress summaries, achievement evaluation, and dictionary parity and
+localized content integrity across English, Spanish, Russian, and Turkish.
+The Playwright suite runs **38 scenarios** in desktop and mobile Chromium:
+the 3D scene and direct picking, deep links, the music toggle and audio state,
+Orbit lab presets/sliders/live
 readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, the
 Simulation / Real time switch, and the Eclipse lab's solar/lunar views, node
 and inclination sliders, eclipse-season status, and local pause control. It
@@ -407,7 +410,9 @@ checks a seeded progress dashboard and its confirmed reset, and switches among
 all four languages while verifying translated hubs, achievements, lessons,
 quizzes, fact cards, language persistence, and the shared URL state. It also
 checks that the lesson sky animates, pauses outside Lessons, and stays still
-under reduced motion. The accessibility scenarios verify the main landmark, the
+under reduced motion. New checks cover the five twinkling lesson-star layers,
+the frame's entry and exit animations, and the twinkle clock across the three
+Canvas labs. The accessibility scenarios verify the main landmark, the
 localized skip link and its keyboard focus handoff, and 44 px touch targets
 with no overlap at 390 and 320 px.
 
@@ -442,11 +447,11 @@ The main modules are:
 | [`tests/unit/`](tests/unit) | Vitest checks for data and pure helpers |
 | [`tests/e2e/`](tests/e2e) | Playwright browser scenarios |
 
-The curriculum, progress, achievements, and the keyboard and touch pass are in
-place. The next milestone is public deployment and a teacher pilot; longer-term
-plans add more lessons, languages, and classroom materials. Everything is
-intended to stay in one browser tab, on any device, without installation,
-accounts, ads, or tracking.
+The curriculum, progress, achievements, accessibility, and visual-depth pass
+are in place. The next milestone is public deployment and a teacher pilot;
+longer-term plans add more lessons, languages, and classroom materials.
+Everything is intended to stay in one browser tab, on any device, without
+installation, accounts, ads, or tracking.
 
 ## Who it is for
 
@@ -462,9 +467,10 @@ accounts, ads, or tracking.
 - **Free knowledge.** Educational materials should be accessible regardless of school, city, family budget, or connection quality.
 - **Children are not a product.** No ads, no trackers, and no collection of students' personal data.
 - **Teachers are partners.** Educators and methodologists help co-create lessons alongside developers.
-- **Accessible by design.** v0.9.0 adds mobile layouts down to 320 px, 44 px
-  touch targets, visible keyboard focus, a skip link, a main landmark, and
-  meaningful alternative text; strong contrast remains a release requirement.
+- **Accessible by design.** The interface includes mobile layouts down to
+  320 px, 44 px touch targets, visible keyboard focus, a skip link, a main
+  landmark, and meaningful alternative text; strong contrast remains a release
+  requirement.
 - **Transparent work.** Roadmap, issues, and pull requests are kept in this repository.
 
 ## Roadmap
@@ -479,6 +485,7 @@ accounts, ads, or tracking.
 | **v0.8** | Glass lesson windows, animated sky, responsive header fixes | 1 week | Implemented on `main` (release 0.8.0) |
 | **v0.8.1** | Three distinct asteroid types without trails | 1 day | Implemented on `main` (release 0.8.1) |
 | **v0.9** | Keyboard and touch accessibility, mobile layout fixes | 1 week | Implemented on `main` (release 0.9.0) |
+| **v0.10** | Twinkling star fields, lesson-frame transitions, slower asteroids | 1 day | Implemented on `main` (release 0.10.0) |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list of goals and scientific

@@ -64,6 +64,7 @@ export class OrbitLab {
   private meanAnomaly = 1.05;
   private showSectors = false;
   private readoutAccumulator = 0;
+  private starTime = 0;
 
   constructor(container: HTMLElement, options: OrbitLabOptions) {
     this.container = container;
@@ -144,6 +145,11 @@ export class OrbitLab {
     return this.running;
   }
 
+  /** Exposed for the browser test hook; advances only while the lab renders. */
+  debugBackdropTime(): number {
+    return this.starTime;
+  }
+
   dispose(): void {
     if (this.destroyed) return;
     this.destroyed = true;
@@ -198,6 +204,7 @@ export class OrbitLab {
         ? 0
         : Math.min((now - this.lastFrameTime) / 1000, 0.1);
     this.lastFrameTime = now;
+    this.starTime += dt;
     const angularSpeed =
       this.timeMode === 'real'
         ? realMeanAnomalyPerSecond(this.aAu)
@@ -233,7 +240,7 @@ export class OrbitLab {
     const { width, height, dpr } = this;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    this.backdrop.draw(ctx, width, height);
+    this.backdrop.draw(ctx, width, height, this.starTime);
 
     const safe = getSafeCanvasArea(width, height, this.options.panelId, this.options.modeNavId);
     const state = this.currentState();

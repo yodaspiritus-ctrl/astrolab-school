@@ -102,6 +102,8 @@ interface DebugState {
   readonly quizzesAttempted: number;
   readonly lessonSpaceActive: boolean;
   readonly lessonSpaceAnimating: boolean;
+  /** Active 2D lab's twinkle clock; null in Planetarium and Lessons. */
+  readonly backdropTime: number | null;
 }
 
 interface AstrolabDebugApi {
@@ -251,6 +253,13 @@ export function createAstroLabApp(): void {
     eclipseExpanded: true,
     timeMode: 'simulation',
   };
+
+  // Keep the leave duration aligned with the lesson-frame-leave keyframes in
+  // styles.css. The phase prevents a delayed hide from closing a frame that
+  // was reopened during its exit transition.
+  const LESSON_FRAME_LEAVE_MS = 400;
+  let lessonFramePhase: 'hidden' | 'entering' | 'shown' | 'leaving' = 'hidden';
+  let lessonFrameHideTimer: number | null = null;
 
   const initialHash = window.location.hash.replace(/^#/, '');
   const initialLessonId = initialHash.startsWith('lesson-')
@@ -861,6 +870,69 @@ export function createAstroLabApp(): void {
     viewport.classList.toggle('has-fallback', showFallback);
   }
 
+  function finishLessonFrameHide(): void {
+    if (lessonFramePhase !== 'leaving') return;
+    if (lessonFrameHideTimer !== null) {
+      window.clearTimeout(lessonFrameHideTimer);
+      lessonFrameHideTimer = null;
+    }
+    lessonFrame.classList.remove('is-leaving');
+    lessonFrame.hidden = true;
+    lessonPanel.hidden = true;
+    lessonFrame.removeAttribute('inert');
+    lessonFramePhase = 'hidden';
+  }
+
+  function showLessonFrame(): void {
+    if (lessonFrameHideTimer !== null) {
+      window.clearTimeout(lessonFrameHideTimer);
+      lessonFrameHideTimer = null;
+    }
+    if (lessonFramePhase === 'entering' || lessonFramePhase === 'shown') {
+      lessonFrame.hidden = false;
+      lessonPanel.hidden = false;
+      return;
+    }
+    lessonFrame.hidden = false;
+    lessonPanel.hidden = false;
+    lessonFrame.classList.remove('is-leaving');
+    lessonFrame.removeAttribute('inert');
+    if (state.loadingDone && !prefersReducedMotion) {
+      lessonFrame.classList.remove('is-entering');
+      // Restart the keyframes even when re-entering during an exit.
+      void lessonFrame.offsetWidth;
+      lessonFrame.classList.add('is-entering');
+      lessonFramePhase = 'entering';
+    } else {
+      lessonFrame.classList.remove('is-entering');
+      lessonFramePhase = 'shown';
+    }
+  }
+
+  function hideLessonFrame(): void {
+    if (lessonFramePhase === 'hidden' || lessonFramePhase === 'leaving') return;
+    if (!state.loadingDone || prefersReducedMotion) {
+      if (lessonFrameHideTimer !== null) {
+        window.clearTimeout(lessonFrameHideTimer);
+        lessonFrameHideTimer = null;
+      }
+      lessonFrame.classList.remove('is-entering', 'is-leaving');
+      lessonFrame.hidden = true;
+      lessonPanel.hidden = true;
+      lessonFrame.removeAttribute('inert');
+      lessonFramePhase = 'hidden';
+      return;
+    }
+    lessonFrame.classList.remove('is-entering');
+    lessonFrame.setAttribute('inert', '');
+    lessonFrame.classList.remove('is-leaving');
+    void lessonFrame.offsetWidth;
+    lessonFrame.classList.add('is-leaving');
+    lessonFramePhase = 'leaving';
+    if (lessonFrameHideTimer !== null) window.clearTimeout(lessonFrameHideTimer);
+    lessonFrameHideTimer = window.setTimeout(finishLessonFrameHide, LESSON_FRAME_LEAVE_MS + 80);
+  }
+
   function applyMode(): void {
     app.dataset.mode = state.mode;
     worldNav.hidden = state.mode !== 'planetarium';
@@ -869,8 +941,8 @@ export function createAstroLabApp(): void {
     orbitPanel.hidden = state.mode !== 'orbit-lab';
     moonPanel.hidden = state.mode !== 'moon-phases';
     eclipsePanel.hidden = state.mode !== 'eclipses';
-    lessonFrame.hidden = state.mode !== 'lessons';
-    lessonPanel.hidden = state.mode !== 'lessons';
+    if (state.mode === 'lessons') showLessonFrame();
+    else hideLessonFrame();
     lessonSpace.setActive(
       state.mode === 'lessons' && state.loadingDone && !loadingScreen.isConnected,
     );
@@ -918,6 +990,13 @@ export function createAstroLabApp(): void {
     if (state.mode === 'orbit-lab') return t('status.orbitReady');
     if (state.mode === 'moon-phases') return t('status.moonReady');
     return t('status.eclipseReady');
+  }
+
+  function activeBackdropTime(): number | null {
+    if (state.mode === 'orbit-lab') return orbitLab?.debugBackdropTime() ?? null;
+    if (state.mode === 'moon-phases') return moonLab?.debugBackdropTime() ?? null;
+    if (state.mode === 'eclipses') return eclipseLab?.debugBackdropTime() ?? null;
+    return null;
   }
 
   function selectMode(mode: ModeId, writeLocation = true): void {
@@ -1107,6 +1186,16 @@ export function createAstroLabApp(): void {
     mainContent.focus({ preventScroll: true });
   });
 
+  lessonFrame.addEventListener('animationend', (event) => {
+    if (event.target !== lessonFrame) return;
+    if (lessonFramePhase === 'entering') {
+      lessonFrame.classList.remove('is-entering');
+      lessonFramePhase = 'shown';
+    } else if (lessonFramePhase === 'leaving') {
+      finishLessonFrameHide();
+    }
+  });
+
   orbitAInput.addEventListener('input', () => {
     setOrbitElements(Number(orbitAInput.value), state.orbitE);
   });
@@ -1197,6 +1286,7 @@ export function createAstroLabApp(): void {
       quizzesAttempted: lessonsView.quizzesAttempted,
       lessonSpaceActive: lessonSpace.active,
       lessonSpaceAnimating: lessonSpace.animating,
+      backdropTime: activeBackdropTime(),
     }),
   };
 

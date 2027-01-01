@@ -27,6 +27,24 @@ interface Star {
   radius: number;
   alpha: number;
   color: string;
+  twinkle: boolean;
+  phase: number;
+  speed: number;
+  amplitude: number;
+}
+
+/**
+ * Brightness multiplier for a twinkling backdrop star. Phase, speed, and
+ * amplitude are deterministic per star, so the field keeps its rhythm across
+ * resizes without storing any animation state outside this module.
+ */
+export function starTwinkle(
+  timeSeconds: number,
+  phase: number,
+  speed: number,
+  amplitude: number,
+): number {
+  return 1 + amplitude * Math.sin(timeSeconds * speed + phase);
 }
 
 /** Cached starfield and nebula gradient used behind the 2D lab diagrams. */
@@ -41,13 +59,18 @@ export class CanvasBackdrop {
     private readonly starCount: number,
   ) {}
 
-  draw(ctx: CanvasRenderingContext2D, width: number, height: number): void {
-    // The star field is static. Rasterize it once per size into an offscreen
-    // bitmap, then blit the bitmap on each animation frame; drawing hundreds
-    // of individual arcs every frame was costly for software Canvas.
-    const key = `${Math.round(width)}x${Math.round(height)}`;
+  draw(
+    ctx: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    timeSeconds = 0,
+  ): void {
+    // The nebula and non-twinkling stars are rasterized once per size. Only a
+    // small, deterministic set of brighter stars is redrawn per frame, which
+    // keeps the glow alive without returning to hundreds of arcs per frame.
+    const ratio = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+    const key = `${Math.round(width)}x${Math.round(height)}@${ratio}`;
     if (!this.bitmap || this.bitmapKey !== key) {
-      const ratio = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
       const bitmap = document.createElement('canvas');
       bitmap.width = Math.max(1, Math.round(width * ratio));
       bitmap.height = Math.max(1, Math.round(height * ratio));
@@ -57,13 +80,18 @@ export class CanvasBackdrop {
         this.renderBackdrop(bitmapContext, width, height);
         this.bitmap = bitmap;
         this.bitmapKey = key;
+      } else {
+        this.bitmap = null;
+        this.bitmapKey = '';
       }
     }
     if (this.bitmap) {
       ctx.drawImage(this.bitmap, 0, 0, width, height);
-      return;
+    } else {
+      this.ensureStars(width, height);
+      this.renderBackdrop(ctx, width, height);
     }
-    this.renderBackdrop(ctx, width, height);
+    this.drawTwinklingStars(ctx, timeSeconds);
   }
 
   private renderBackdrop(ctx: CanvasRenderingContext2D, width: number, height: number): void {
@@ -93,7 +121,41 @@ export class CanvasBackdrop {
     ctx.fillStyle = haze;
     ctx.fillRect(0, 0, width, height);
 
+    // A very quiet diagonal band and warm counter-glow give the dark field
+    // more tonal depth while keeping labels and diagrams readable.
+    const band = ctx.createLinearGradient(0, height, width, 0);
+    band.addColorStop(0, 'rgba(28, 44, 110, 0)');
+    band.addColorStop(0.36, 'rgba(74, 88, 190, 0.05)');
+    band.addColorStop(0.5, 'rgba(126, 122, 224, 0.1)');
+    band.addColorStop(0.64, 'rgba(50, 96, 170, 0.05)');
+    band.addColorStop(1, 'rgba(22, 34, 80, 0)');
+    ctx.fillStyle = band;
+    ctx.fillRect(0, 0, width, height);
+    const warmth = ctx.createRadialGradient(
+      width * 0.18,
+      height * 0.84,
+      0,
+      width * 0.18,
+      height * 0.84,
+      Math.max(width, height) * 0.36,
+    );
+    warmth.addColorStop(0, 'rgba(255, 177, 77, 0.055)');
+    warmth.addColorStop(0.55, 'rgba(255, 177, 77, 0.02)');
+    warmth.addColorStop(1, 'rgba(255, 177, 77, 0)');
+    ctx.fillStyle = warmth;
+    ctx.fillRect(0, 0, width, height);
+
+    // Non-twinkling stars get a faint halo in the cached layer.
     for (const star of this.stars) {
+      if (star.twinkle) continue;
+      ctx.globalAlpha = Math.min(1, star.alpha * 0.16);
+      ctx.fillStyle = star.color;
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.radius * 3.8, 0, TAU);
+      ctx.fill();
+    }
+    for (const star of this.stars) {
+      if (star.twinkle) continue;
       ctx.globalAlpha = star.alpha;
       ctx.fillStyle = star.color;
       ctx.beginPath();
@@ -103,19 +165,59 @@ export class CanvasBackdrop {
     ctx.globalAlpha = 1;
   }
 
+  /** Draw the small set of stars whose brightness changes over time. */
+  private drawTwinklingStars(
+    ctx: CanvasRenderingContext2D,
+    timeSeconds: number,
+  ): void {
+    ctx.save();
+    for (const star of this.stars) {
+      if (!star.twinkle) continue;
+      const factor = Math.max(
+        0,
+        starTwinkle(timeSeconds, star.phase, star.speed, star.amplitude),
+      );
+      ctx.globalAlpha = Math.min(1, star.alpha * factor * 0.2);
+      ctx.fillStyle = star.color;
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.radius * 4.2, 0, TAU);
+      ctx.fill();
+    }
+    for (const star of this.stars) {
+      if (!star.twinkle) continue;
+      const factor = Math.max(
+        0,
+        starTwinkle(timeSeconds, star.phase, star.speed, star.amplitude),
+      );
+      ctx.globalAlpha = Math.min(1, star.alpha * factor);
+      ctx.fillStyle = star.color;
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.radius, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   private ensureStars(width: number, height: number): void {
     const key = `${Math.round(width)}x${Math.round(height)}`;
     if (key === this.cachedKey) return;
     this.cachedKey = key;
     const random = mulberry32(this.seed);
     const colors = ['#ffffff', '#d9e6ff', '#ffe7c2', '#b9d9ff'];
-    this.stars = Array.from({ length: this.starCount }, () => ({
-      x: random() * width,
-      y: random() * height,
-      radius: 0.45 + random() * 1.15,
-      alpha: 0.18 + random() * 0.62,
-      color: colors[Math.floor(random() * colors.length)] ?? '#ffffff',
-    }));
+    this.stars = Array.from({ length: this.starCount }, () => {
+      const radius = 0.45 + random() * 1.15;
+      return {
+        x: random() * width,
+        y: random() * height,
+        radius,
+        alpha: 0.18 + random() * 0.62,
+        color: colors[Math.floor(random() * colors.length)] ?? '#ffffff',
+        twinkle: random() < 0.25 + (radius > 1.15 ? 0.2 : 0),
+        phase: random() * TAU,
+        speed: 0.55 + random() * 0.75,
+        amplitude: 0.22 + random() * 0.2,
+      };
+    });
   }
 }
 

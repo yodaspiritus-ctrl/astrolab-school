@@ -1615,7 +1615,7 @@ input:focus-visible {
   font-weight: 600;
 }
 
-@media (max-width: 1480px) {
+@media (max-width: 1560px) {
   .version-pill {
     display: none;
   }
@@ -1838,7 +1838,45 @@ input:focus-visible {
     0 34px 100px rgba(0, 0, 0, 0.46),
     0 0 0 1px rgba(255, 255, 255, 0.025),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  animation: panel-arrive 0.45s cubic-bezier(0.22, 0.8, 0.26, 1) both;
+  transform-origin: 50% 42%;
+}
+
+.lesson-frame.is-entering {
+  animation: lesson-frame-enter 0.56s cubic-bezier(0.22, 0.8, 0.26, 1) both;
+}
+
+.lesson-frame.is-leaving {
+  pointer-events: none;
+  animation: lesson-frame-leave 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.lesson-frame.is-entering,
+.lesson-frame.is-leaving {
+  will-change: opacity, transform;
+}
+
+@keyframes lesson-frame-enter {
+  from {
+    opacity: 0;
+    transform: perspective(1600px) translate3d(0, 26px, -40px) rotateX(2.2deg)
+      scale(0.972);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1600px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes lesson-frame-leave {
+  from {
+    opacity: 1;
+    transform: perspective(1600px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: perspective(1600px) translate3d(0, 14px, -24px) rotateX(1.2deg)
+      scale(0.985);
+  }
 }
 
 .lesson-space {
@@ -1847,13 +1885,28 @@ input:focus-visible {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(155deg, rgba(80, 110, 200, 0.08), transparent 55%, rgba(255, 177, 77, 0.05));
+  background:
+    radial-gradient(110% 85% at 82% 12%, rgba(93, 80, 210, 0.18), transparent 58%),
+    radial-gradient(90% 75% at 12% 88%, rgba(47, 125, 196, 0.11), transparent 60%),
+    linear-gradient(155deg, rgba(80, 110, 200, 0.08), transparent 55%, rgba(255, 177, 77, 0.05));
 }
 
 .lesson-stars {
   position: absolute;
-  inset: 0;
+  inset: -28px;
   pointer-events: none;
+}
+
+.lesson-star-layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  opacity: var(--star-base, 0.8);
+  animation:
+    lesson-star-twinkle var(--twinkle-dur, 9s) ease-in-out var(--twinkle-delay, 0s)
+      infinite alternate,
+    lesson-star-drift var(--drift-dur, 120s) ease-in-out var(--drift-delay, 0s)
+      infinite alternate;
 }
 
 .lesson-rock {
@@ -1902,7 +1955,8 @@ input:focus-visible {
   clip-path: polygon(26% 4%, 68% 6%, 94% 30%, 98% 66%, 76% 92%, 40% 98%, 10% 80%, 2% 44%, 10% 18%);
 }
 
-.lesson-space.is-paused .lesson-rock {
+.lesson-space.is-paused .lesson-rock,
+.lesson-space.is-paused .lesson-star-layer {
   animation-play-state: paused;
 }
 
@@ -1913,6 +1967,29 @@ input:focus-visible {
     animation-duration: var(--dur, 24s) !important;
     animation-iteration-count: infinite !important;
     animation-play-state: paused !important;
+  }
+
+  .lesson-space .lesson-star-layer {
+    animation: none !important;
+    opacity: var(--star-base, 0.8);
+  }
+}
+
+@keyframes lesson-star-twinkle {
+  from {
+    opacity: var(--star-min, 0.55);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lesson-star-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--drift-x, 0px), var(--drift-y, 0px), 0);
   }
 }
 

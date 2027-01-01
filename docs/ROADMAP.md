@@ -13,7 +13,9 @@ that progress; release 0.8.0 gives the lesson and quiz screens a glass shell
 with an animated asteroid sky behind it and fixes header overlaps at medium
 widths, release 0.8.1 refines the scene with three distinct asteroid types
 without trails, and release 0.9.0 adds keyboard, touch, and narrow-screen
-accessibility. The application has not yet been publicly deployed.
+accessibility. Release 0.10.0 deepens the visual atmosphere with twinkling
+star fields on every screen, slower asteroids, and a cinematic entrance for
+the Lessons frame. The application has not yet been publicly deployed.
 Timelines are planning estimates, not commitments. Progress is tracked through
 issues and milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md)
 for what is currently implemented.
@@ -30,6 +32,7 @@ for what is currently implemented.
 | **v0.8** | Glass lesson windows, animated sky, responsive header fixes | 1 week | Implemented on `main` (release 0.8.0) |
 | **v0.8.1** | Three distinct asteroid types without trails | 1 day | Implemented on `main` (release 0.8.1) |
 | **v0.9** | Keyboard and touch accessibility, mobile layout fixes | 1 week | Implemented on `main` (release 0.9.0) |
+| **v0.10** | Twinkling star fields, lesson-frame transitions, slower asteroids | 1 day | Implemented on `main` (release 0.10.0) |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
 
 ## Short-term goals (6–12 months)
@@ -181,12 +184,36 @@ lesson or quiz that unlocks a badge shows an unlock notice.
 - **44 px touch targets** — on screens up to 1100 px wide, primary controls,
   presets, sliders, and checkbox rows meet a 44 px interactive size. Checkbox
   inputs grow to 24 px inside the larger clickable label.
-- **Narrow-screen layout** — the version pill hides through 1480 px, the mode
-  navigation uses its own row through 1100 px, and the time navigation, lesson
-  frame, and lab panels keep clear gaps. The layout was checked at 21 widths
-  from 320 to 1560 px in all four languages and five modes.
+- **Narrow-screen layout** — release 0.9.0 hid the version pill through 1480 px,
+  moved the mode navigation to its own row through 1100 px, and kept clear
+  gaps around the time navigation, lesson frame, and lab panels. The layout
+  was checked at 21 widths from 320 to 1560 px in all four languages and five
+  modes.
 - **Tests** — Playwright covers the main landmark, the localized skip link and
   focus handoff, and 44 px touch targets without overlap at 390 and 320 px.
+
+## Depth, shimmer, and motion (release 0.10.0)
+
+- **Living star fields everywhere** — Orbit lab, Moon phases, and Eclipses
+  animate a fraction of their brightest stars with soft halos while keeping
+  the nebula and remaining stars in a cached bitmap. The transition back from
+  Lessons no longer leaves static stars behind.
+- **Five depth layers in Lessons** — the star field is split into receding
+  bands, from distant dust to a few close glowing stars. Each band twinkles
+  and drifts very slowly on its own rhythm, adding parallax behind the glass
+  panels.
+- **Cinematic frame transition** — the large Lessons frame fades, lifts, tilts
+  in perspective, and dissolves on exit. The internal text panels are left
+  unchanged. During exit the frame is inert and is hidden after the animation
+  completes; reduced motion skips the transition.
+- **Calmer asteroid drift** — the same three asteroid types now cross the
+  window about 25–30% more slowly, preserving their size and depth order.
+- **Release badge clearance** — the version pill now hides through 1560 px,
+  giving the longer Spanish theme label room above the mode navigation.
+- **Motion safety** — the Canvas twinkle clocks pause with the shared motion
+  control, the Lessons sky freezes when its tab is inactive, and both respect
+  `prefers-reduced-motion`; the lesson frame becomes immediate under reduced
+  motion.
 
 The next milestone, v1.0, is public launch with a teacher pilot and
 ready-to-teach methodological materials.

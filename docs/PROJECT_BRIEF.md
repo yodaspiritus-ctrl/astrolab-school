@@ -2,11 +2,11 @@
 
 Public version for partner organizations.
 
-> **Implementation status:** v0.9.0 is implemented and playable locally. The
+> **Implementation status:** v0.10.0 is implemented and playable locally. The
 > four labs, ten mini-lessons, three unit quizzes, and four interface languages
 > are complete, together with progress, achievements, glass lesson windows,
-> and keyboard, touch, and mobile accessibility. Public deployment and teacher
-> pilots remain planned.
+> keyboard, touch, and mobile accessibility, and twinkling star fields across
+> every screen. Public deployment and teacher pilots remain planned.
 
 ## In a nutshell
 
@@ -130,6 +130,7 @@ We believe that:
 | **v0.8** | Glass lesson windows, animated sky, responsive header fixes | 1 week |
 | **v0.8.1** | Three distinct asteroid types without trails | 1 day |
 | **v0.9** | Keyboard and touch accessibility, mobile layout fixes | 1 week |
+| **v0.10** | Twinkling star fields, lesson-frame transitions, slower asteroids | 1 day |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks |
 
 ## For partners: why support AstroLab School

@@ -782,6 +782,8 @@ test.describe('AstroLab School mini-lessons', () => {
       await page.getByRole('button', { name: 'Start with the idea' }).click();
       await page.getByRole('button', { name: 'Try it in the lab' }).click();
       await page.getByRole('button', { name: `Open ${labLabel}`, exact: true }).click();
+      // The Lessons window now dissolves before the lab settles into view.
+      await expect(page.locator('#lesson-frame')).toBeHidden();
     };
     const labState = () =>
       page.evaluate(() => {
@@ -1367,6 +1369,17 @@ test.describe('AstroLab School accessibility', () => {
             }),
           )
           .toBe(true);
+        await expect
+          .poll(() =>
+            page.locator('#lesson-frame').evaluate((frame) => {
+              return (
+                frame.hasAttribute('hidden') ||
+                (!frame.classList.contains('is-entering') &&
+                  !frame.classList.contains('is-leaving'))
+              );
+            }),
+          )
+          .toBe(true);
         await page.waitForTimeout(150);
 
         const issues = await page.evaluate(() => {
@@ -1620,6 +1633,32 @@ test.describe('AstroLab School lesson ambience', () => {
         .sort((a, b) => a - b),
     );
     expect(sizes).toEqual([9, 18, 32]);
+    await expect(page.locator('.lesson-star-layer')).toHaveCount(5);
+    const sky = await page.evaluate(() => {
+      const layers = Array.from(
+        document.querySelectorAll<HTMLElement>('.lesson-star-layer'),
+      );
+      const rocks = Array.from(document.querySelectorAll<HTMLElement>('.lesson-rock'));
+      return {
+        animationNames: layers.map((layer) => getComputedStyle(layer).animationName),
+        opacities: layers.map((layer) => Number(getComputedStyle(layer).opacity)),
+        durations: rocks.map((rock) =>
+          Number.parseFloat(getComputedStyle(rock).animationDuration),
+        ),
+      };
+    });
+    expect(
+      sky.animationNames.every(
+        (name) =>
+          name.includes('lesson-star-twinkle') && name.includes('lesson-star-drift'),
+      ),
+    ).toBe(true);
+    expect(sky.durations[0]).toBeGreaterThanOrEqual(23);
+    expect(sky.durations[0]).toBeLessThan(28);
+    expect(sky.durations[1]).toBeGreaterThanOrEqual(30);
+    expect(sky.durations[1]).toBeLessThan(35);
+    expect(sky.durations[2]).toBeGreaterThanOrEqual(39);
+    expect(sky.durations[2]).toBeLessThan(44);
     await expect
       .poll(() => page.evaluate(() => window.__astrolab?.getState().lessonSpaceActive))
       .toBe(true);
@@ -1628,11 +1667,42 @@ test.describe('AstroLab School lesson ambience', () => {
       .toBe(true);
 
     const first = await lessonRockPosition(page);
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(650);
     expect(await lessonRockPosition(page)).not.toEqual(first);
+    const opacitiesAfter = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('.lesson-star-layer')).map(
+        (layer) => Number(getComputedStyle(layer).opacity),
+      ),
+    );
+    expect(
+      opacitiesAfter.some(
+        (opacity, index) => Math.abs(opacity - (sky.opacities[index] ?? opacity)) > 0.005,
+      ),
+    ).toBe(true);
+
+    await page.evaluate(() => {
+      const frame = document.getElementById('lesson-frame');
+      if (!frame) throw new Error('Lesson frame is missing');
+      const animations: string[] = [];
+      Object.assign(window, { __frameAnimations: animations });
+      frame.addEventListener('animationstart', (event) => {
+        if (event.target === frame) {
+          animations.push((event as AnimationEvent).animationName);
+        }
+      });
+    });
 
     await page.getByRole('button', { name: 'Planetarium', exact: true }).click();
     await expect(page.locator('#lesson-frame')).toBeHidden();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (window as unknown as { __frameAnimations?: string[] })
+              .__frameAnimations ?? [],
+        ),
+      )
+      .toContain('lesson-frame-leave');
     await expect
       .poll(() => page.evaluate(() => window.__astrolab?.getState().lessonSpaceActive))
       .toBe(false);
@@ -1642,6 +1712,22 @@ test.describe('AstroLab School lesson ambience', () => {
 
     await page.getByRole('button', { name: 'Lessons', exact: true }).click();
     await expect(page.locator('#lesson-frame')).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (window as unknown as { __frameAnimations?: string[] })
+              .__frameAnimations ?? [],
+        ),
+      )
+      .toContain('lesson-frame-enter');
+    await expect
+      .poll(() =>
+        page
+          .locator('#lesson-frame')
+          .evaluate((frame) => frame.classList.contains('is-entering')),
+      )
+      .toBe(false);
     await expect
       .poll(() => page.evaluate(() => window.__astrolab?.getState().lessonSpaceActive))
       .toBe(true);
@@ -1671,6 +1757,95 @@ test.describe('AstroLab School lesson ambience', () => {
         'animation-play-state',
         'paused',
       );
+      await expect(page.locator('.lesson-star-layer')).toHaveCount(5);
+      expect(
+        await page.evaluate(() =>
+          Array.from(document.querySelectorAll<HTMLElement>('.lesson-star-layer')).every(
+            (layer) => getComputedStyle(layer).animationName === 'none',
+          ),
+        ),
+      ).toBe(true);
     });
+  });
+});
+
+test.describe('AstroLab School 2D star fields', () => {
+  test('keeps the sky twinkling in every Canvas lab and freezes it with motion', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#orbit-lab');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().motionOn))
+      .toBe(true);
+
+    for (const lab of [
+      { mode: 'orbit-lab', ready: 'orbitReady' },
+      { mode: 'moon-phases', ready: 'moonReady' },
+      { mode: 'eclipses', ready: 'eclipseReady' },
+    ] as const) {
+      await page.locator(`.mode-button[data-mode="${lab.mode}"]`).click();
+      await expect
+        .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+        .toBe(lab.mode);
+      await expect
+        .poll(() =>
+          page.evaluate((ready) => {
+            const state = window.__astrolab?.getState();
+            if (!state) return false;
+            if (ready === 'orbitReady') return state.orbitReady;
+            if (ready === 'moonReady') return state.moonReady;
+            return state.eclipseReady;
+          }, lab.ready),
+        )
+        .toBe(true);
+      await page.waitForTimeout(300);
+
+      const before = await page.evaluate(
+        () => window.__astrolab?.getState().backdropTime ?? 0,
+      );
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => window.__astrolab?.getState().backdropTime ?? 0),
+          { timeout: 8_000 },
+        )
+        .toBeGreaterThan(before);
+
+      await page.locator('#toggle-motion').click();
+      await expect
+        .poll(() => page.evaluate(() => window.__astrolab?.getState().motionOn))
+        .toBe(false);
+      await page.waitForTimeout(120);
+      const pausedAt = await page.evaluate(
+        () => window.__astrolab?.getState().backdropTime ?? 0,
+      );
+      await page.waitForTimeout(400);
+      expect(
+        await page.evaluate(() => window.__astrolab?.getState().backdropTime ?? 0),
+        lab.mode,
+      ).toBe(pausedAt);
+
+      await page.locator('#toggle-motion').click();
+      await expect
+        .poll(() => page.evaluate(() => window.__astrolab?.getState().motionOn))
+        .toBe(true);
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => window.__astrolab?.getState().backdropTime ?? 0),
+          { timeout: 8_000 },
+        )
+        .toBeGreaterThan(pausedAt);
+    }
+
+    expect(errors).toEqual([]);
   });
 });

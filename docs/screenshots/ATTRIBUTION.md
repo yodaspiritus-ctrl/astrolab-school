@@ -1,13 +1,13 @@
 # Screenshot Attribution
 
 The images in the `showcase/` subfolder are screenshots of the AstroLab School
-v0.9.0 application (the 3D planetarium, Orbit lab, Moon phases, Eclipses, and
+v0.10.0 application (the 3D planetarium, Orbit lab, Moon phases, Eclipses, and
 Lessons) with the complete ten-lesson course, three unit quizzes, the progress
-dashboard, achievement badges, glass lesson windows, and mobile touch layout,
-in English, Spanish, Russian, and Turkish, captured on 1 January 2027. The
-showcase set is rendered at twice the CSS resolution for publication. The reference
-captures directly in this folder document the same labs from earlier
-revisions.
+dashboard, achievement badges, glass lesson windows, twinkling star fields,
+and mobile touch layout, in English, Spanish, Russian, and Turkish, captured on
+1 January 2027. The showcase set is rendered at twice the CSS resolution for
+publication. The reference captures directly in this folder document the same
+labs from earlier revisions.
 
 - **Interface, 3D scene arrangement, and project text:** AstroLab School
   contributors, licensed under CC BY-SA 4.0.

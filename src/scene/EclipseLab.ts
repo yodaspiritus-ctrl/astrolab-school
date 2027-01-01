@@ -71,6 +71,8 @@ export class EclipseLab {
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private resizeObserver: ResizeObserver | null = null;
+  private rafId: number | null = null;
+  private lastFrameTime: number | null = null;
   private width = 1;
   private height = 1;
   private dpr = 1;
@@ -83,6 +85,8 @@ export class EclipseLab {
   private earthImage: HTMLImageElement | null = null;
   private moonImage: HTMLImageElement | null = null;
   private sunImage: HTMLImageElement | null = null;
+  private starTime = 0;
+  private drawAccumulator = 0;
 
   constructor(container: HTMLElement, options: EclipseLabOptions) {
     this.container = container;
@@ -136,9 +140,8 @@ export class EclipseLab {
   }
 
   /**
-   * The eclipse diagram is static geometry; it is repainted only when a
-   * control changes. The pause/resume and time-scale controls still switch
-   * which shared header button is shown, so the API is kept for all labs.
+   * The eclipse geometry is static; the continuous loop only advances the
+   * twinkling sky. Pausing motion stops that loop.
    */
   setActive(active: boolean): void {
     if (this.destroyed || !this.canvas) return;
@@ -147,12 +150,15 @@ export class EclipseLab {
     if (active) {
       this.resize();
       this.draw();
-    } else {
+      this.lastFrameTime = null;
     }
+    this.updateLoop();
   }
 
   setRunning(running: boolean): void {
     this.running = running;
+    if (running) this.lastFrameTime = null;
+    this.updateLoop();
   }
 
   /** Time scale does not change the static eclipse geometry. */
@@ -164,6 +170,11 @@ export class EclipseLab {
     return this.running;
   }
 
+  /** Exposed for the browser test hook; advances only while the lab renders. */
+  debugBackdropTime(): number {
+    return this.starTime;
+  }
+
   refreshLayout(): void {
     this.resize();
   }
@@ -171,6 +182,7 @@ export class EclipseLab {
   dispose(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.stopLoop();
     window.removeEventListener('resize', this.onResize);
     this.resizeObserver?.disconnect();
     this.canvas?.remove();
@@ -180,6 +192,43 @@ export class EclipseLab {
 
   private readonly onResize = (): void => {
     this.resize();
+  };
+
+  private updateLoop(): void {
+    if (this.active && this.running) {
+      if (this.rafId === null) {
+        this.lastFrameTime = null;
+        this.rafId = requestAnimationFrame(this.tick);
+      }
+    } else {
+      this.stopLoop();
+    }
+  }
+
+  private stopLoop(): void {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+  }
+
+  private readonly tick = (now: number): void => {
+    this.rafId = null;
+    if (this.destroyed || !this.active || !this.running) return;
+    const dt =
+      this.lastFrameTime === null
+        ? 0
+        : Math.min((now - this.lastFrameTime) / 1000, 0.1);
+    this.lastFrameTime = now;
+    this.starTime += dt;
+    this.drawAccumulator += dt;
+    // The eclipse geometry itself is static, so the sky can run at a calmer
+    // 30 fps without making the twinkle look stepped.
+    if (this.drawAccumulator >= 1 / 30) {
+      this.drawAccumulator = 0;
+      this.draw();
+    }
+    this.rafId = requestAnimationFrame(this.tick);
   };
 
   private resize(): void {
@@ -267,7 +316,7 @@ export class EclipseLab {
     const { width, height, dpr } = this;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    this.backdrop.draw(ctx, width, height);
+    this.backdrop.draw(ctx, width, height, this.starTime);
 
     const safe = getSafeCanvasArea(width, height, this.options.panelId, this.options.modeNavId);
     const compact = safe.width < 600;

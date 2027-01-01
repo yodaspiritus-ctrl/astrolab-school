@@ -50,6 +50,7 @@ export class MoonPhases {
   private earthImage: HTMLImageElement | null = null;
   private moonImage: HTMLImageElement | null = null;
   private emitAccumulator = 0;
+  private starTime = 0;
 
   constructor(container: HTMLElement, options: MoonPhasesOptions) {
     this.container = container;
@@ -123,6 +124,11 @@ export class MoonPhases {
     return this.running;
   }
 
+  /** Exposed for the browser test hook; advances only while the lab renders. */
+  debugBackdropTime(): number {
+    return this.starTime;
+  }
+
   dispose(): void {
     if (this.destroyed) return;
     this.destroyed = true;
@@ -177,6 +183,7 @@ export class MoonPhases {
         ? 0
         : Math.min((now - this.lastFrameTime) / 1000, 0.1);
     this.lastFrameTime = now;
+    this.starTime += dt;
     const daysPerSecond =
       this.timeMode === 'real'
         ? realMoonPhaseDaysPerSecond()
@@ -197,7 +204,7 @@ export class MoonPhases {
     const { width, height, dpr } = this;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    this.backdrop.draw(ctx, width, height);
+    this.backdrop.draw(ctx, width, height, this.starTime);
 
     const safe = getSafeCanvasArea(width, height, this.options.panelId, this.options.modeNavId);
     const phase = moonPhaseForDay(this.day, getLocale());
