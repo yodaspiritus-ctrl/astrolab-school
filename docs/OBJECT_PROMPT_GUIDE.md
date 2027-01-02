@@ -6,6 +6,14 @@ assets, and how those assets enter the codebase. The per-object prompts live in
 into [`CELESTIAL_OBJECTS.md`](CELESTIAL_OBJECTS.md); do not edit prompts in the
 Markdown by hand.
 
+## Standalone visual prompts (no repository access)
+
+[`OBJECT_VISUAL_PROMPTS.md`](OBJECT_VISUAL_PROMPTS.md) is the copy-paste file
+for image-generation models. It does not mention GitHub, branches, or a local
+working folder: each object has its exact master and runtime size, file names,
+image prompt, negative prompt, and palette hint. Use it when the visual model
+only needs the picture, not a coding agent.
+
 ## Agent hand-off (one prompt per object, two variants)
 
 To delegate an object to an AI agent, open

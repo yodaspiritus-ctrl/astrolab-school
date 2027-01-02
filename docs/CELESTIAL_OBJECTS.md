@@ -33,6 +33,7 @@ The complete compendium of celestial objects shown in AstroLab School: the **Sun
 - **Deep-sky objects** (M42, M1, M45, M8, M16, M17, M57, M27, M97) target a **square soft sprite** at 2048×2048 on a pure black background, blended additively over the star field.
 - Keep the generated master **outside the Vite public folder** (`art-source/objects/<id>/`) so it is not shipped in the app bundle; put only the smaller runtime WebP under `assets/objects/<id>/`, and record model, prompt, seed/version, and license in the object asset manifest under `art-source/objects/<id>/`.
 - The **Procedural recipe (code)** is the deterministic fallback and the “code path” for each object: maps, geometry/material, palette, noise layers, animation, performance, and the existing fallback asset.
+- For a standalone hand-off that needs no repository access, use [`docs/OBJECT_VISUAL_PROMPTS.md`](OBJECT_VISUAL_PROMPTS.md): the same image prompts and negative prompts with exact sizes and file names, ready to paste into any image model.
 - To hand a job to an AI agent, open [`docs/OBJECT_AGENT_PROMPTS.md`](OBJECT_AGENT_PROMPTS.md). There are two self-contained variants per object: **local** (`docs/agent-prompts/local/<id>.md`, for an agent with access to a local checkout) and **GitHub** (`docs/agent-prompts/github/<id>.md`, for a cloud agent that clones the repository, works in a branch, commits, pushes, and opens a pull request). The agent reads this compendium and the style guide itself.
 - The full prompt style guide is in [`OBJECT_PROMPT_GUIDE.md`](OBJECT_PROMPT_GUIDE.md).
 

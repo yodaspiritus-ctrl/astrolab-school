@@ -32,7 +32,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
   only the runtime asset under `assets/objects/<id>/`, changing nothing else.
   The same prompt is designed to work across different image-capable and
   code-capable models.
-- **Compendium tooling.** `scripts/generate-celestial-doc.mjs` and the
+- **Standalone visual prompt file.** `docs/OBJECT_VISUAL_PROMPTS.md` is
+  generated from the catalog for image-generation models with no repository,
+  GitHub, or local workspace access. It lists the exact master/runtime sizes
+  and file names, then one copy-ready image prompt and negative prompt per
+  object. The compendium links to it, and a new unit check verifies the file
+  has every prompt, size, and file name and no agent/GitHub instructions.
+- - **Compendium tooling.** `scripts/generate-celestial-doc.mjs` and the
   `pnpm docs:objects` / `pnpm docs:objects:check` commands keep the Markdown in
   sync with the catalog.
 - **In-app Compendium tab.** A new **Compendium** mode lists all 19 objects in
@@ -61,7 +67,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   prompts/recipes, science cues, generated Markdown, the agent prompts and
   index, and the complete style assignment. Nine more asset checks cover the
   image header reader, manifest schema, expected sizes, and the shipped index.
-  The unit suite grows from 120 to **136 checks**.
+  The unit suite grows from 120 to **137 checks**.
 - The next-stage plan now records the confirmed decisions: Batch 1 starts with
   the Sun and planets; the Starship is a separate quiz-gated tab with a preview
   unlock; hovering uses cheap relative parallax; warp energy is a hold-to-burn

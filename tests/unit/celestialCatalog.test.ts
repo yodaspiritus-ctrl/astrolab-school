@@ -26,8 +26,12 @@ const agentIndexPath = fileURLToPath(
   new URL('../../docs/OBJECT_AGENT_PROMPTS.md', import.meta.url),
 );
 const agentDir = fileURLToPath(new URL('../../docs/agent-prompts/', import.meta.url));
+const visualPromptsPath = fileURLToPath(
+  new URL('../../docs/OBJECT_VISUAL_PROMPTS.md', import.meta.url),
+);
 const doc = readFileSync(docPath, 'utf8');
 const agentIndex = readFileSync(agentIndexPath, 'utf8');
+const visualPrompts = readFileSync(visualPromptsPath, 'utf8');
 
 function objectName(id: string): string {
   if (isDeepSkyCatalogId(id as never)) {
@@ -226,6 +230,32 @@ describe('celestial compendium catalog', () => {
       expect(githubPrompt).toContain('COMMIT, PUSH, AND OPEN A PULL REQUEST');
       expect(githubPrompt).toContain('Do not merge the pull request.');
       expect(agentIndex).toContain(`| ${name} | \`${entry.id}\` | [\`local/${entry.id}.md\`](agent-prompts/local/${entry.id}.md) | [\`github/${entry.id}.md\`](agent-prompts/github/${entry.id}.md) |`);
+    }
+  });
+
+  it('writes a standalone visual prompt file with exact sizes and no repository requirements', () => {
+    expect(visualPrompts).toContain('Visual AI Prompts');
+    expect(visualPrompts).toContain('no repository, GitHub, or local workspace access');
+    expect(visualPrompts).toContain('## Output rules');
+    expect(visualPrompts).toContain('## Quick reference');
+    expect(visualPrompts).not.toContain('github.com');
+    expect(visualPrompts).not.toContain('pull request');
+    expect(visualPrompts).not.toContain('current working folder');
+    expect(visualPrompts).not.toContain('art-source/objects');
+    expect(visualPrompts).not.toContain('agent-prompts');
+    for (const entry of CELESTIAL_CATALOG) {
+      const name = objectName(entry.id);
+      const files = getAssetFileNames(entry);
+      const sprite = entry.prompt.style === 'deep-sky-sprite';
+      expect(visualPrompts).toContain(`### ${name}`);
+      expect(visualPrompts).toContain(getFullPrompt(entry));
+      expect(visualPrompts).toContain(getNegativePrompt(entry));
+      expect(visualPrompts).toContain(files.master);
+      expect(visualPrompts).toContain(files.runtime);
+      expect(visualPrompts).toContain(
+        sprite ? '2048 × 2048 px PNG' : '4096 × 2048 px PNG',
+      );
+      expect(visualPrompts).toContain(sprite ? '1024 × 1024 px WebP' : '2048 × 1024 px WebP');
     }
   });
 
