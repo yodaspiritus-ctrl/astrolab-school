@@ -190,8 +190,6 @@ export class StarshipView {
   private readonly shipButtons = new Map<StarshipId, HTMLButtonElement>();
   private readonly viewButtons = new Map<ShipView, HTMLButtonElement>();
   private readonly modeButtons = new Map<FlightMode, HTMLButtonElement>();
-  private shipTagline!: HTMLElement;
-  private modeHint!: HTMLElement;
   private comfortInput!: HTMLInputElement;
   private heading!: HTMLElement;
   private subtitle!: HTMLElement;
@@ -283,21 +281,42 @@ export class StarshipView {
     headerActions.append(this.statusText, this.compendiumButton);
     header.append(headerText, headerActions);
 
-    const layout = element('div', 'starship-layout');
-    const controls = element('aside', 'starship-controls');
-    controls.setAttribute('aria-label', t('starship.controls'));
-    controls.append(this.buildDestinationControl());
-    controls.append(this.buildShipControl());
-    controls.append(this.buildViewControl());
-    controls.append(this.buildModeControl());
-    controls.append(this.buildComfortControl());
-    controls.append(element('p', 'starship-note', t('starship.lookHint')));
+    const mission = this.buildMission();
 
-    const main = element('section', 'starship-main');
-    main.append(this.buildTelemetry(), this.buildWarpControl(), this.buildMission());
-    main.append(element('p', 'starship-note starship-compression', t('starship.compressionNote')));
-    layout.append(controls, main);
-    hud.append(header, layout);
+    const openView = element('div', 'starship-open-view');
+    openView.setAttribute('aria-hidden', 'true');
+
+    const dock = element('footer', 'starship-dock');
+    const dockToggle = element('button', 'starship-dock-toggle', t('starship.controls'));
+    dockToggle.type = 'button';
+    dockToggle.setAttribute('aria-expanded', 'false');
+    dockToggle.addEventListener('click', () => {
+      const expanded = dockToggle.getAttribute('aria-expanded') === 'true';
+      dockToggle.setAttribute('aria-expanded', String(!expanded));
+      dock.classList.toggle('is-expanded', !expanded);
+    });
+    const controls = element('section', 'starship-controls');
+    controls.setAttribute('aria-label', t('starship.controls'));
+
+    const navGroup = element('div', 'starship-control-group');
+    navGroup.append(this.buildDestinationControl(), this.buildShipControl());
+
+    const warpGroup = element('div', 'starship-control-group starship-control-group--warp');
+    warpGroup.append(this.buildWarpControl());
+
+    const modeGroup = element('div', 'starship-control-group');
+    modeGroup.append(this.buildModeControl(), this.buildViewControl());
+
+    controls.append(navGroup, warpGroup, modeGroup);
+
+    const dockFoot = element('div', 'starship-dock-foot');
+    dockFoot.append(
+      this.buildComfortControl(),
+      element('p', 'starship-note starship-compression', t('starship.compressionNote')),
+    );
+
+    dock.append(this.buildTelemetry(), dockToggle, controls, dockFoot);
+    hud.append(header, mission, openView, dock);
   }
 
   private buildDestinationControl(): HTMLElement {
@@ -343,12 +362,12 @@ export class StarshipView {
         element('span', 'starship-ship-name', ship.name),
         element('span', 'starship-ship-class', t(ship.classKey)),
       );
+      button.title = t(ship.taglineKey);
       button.addEventListener('click', () => this.setShip(ship.id));
       this.shipButtons.set(ship.id, button);
       row.append(button);
     }
-    this.shipTagline = element('p', 'starship-ship-tagline');
-    fieldset.append(row, this.shipTagline);
+    fieldset.append(row);
     return fieldset;
   }
 
@@ -382,8 +401,7 @@ export class StarshipView {
       this.modeButtons.set(mode, button);
       row.append(button);
     }
-    this.modeHint = element('p', 'starship-mode-hint');
-    fieldset.append(row, this.modeHint);
+    fieldset.append(row);
     return fieldset;
   }
 
@@ -458,21 +476,27 @@ export class StarshipView {
     return block;
   }
 
-  private buildMission(): HTMLElement {
-    const block = element('div', 'starship-mission');
-    block.append(
-      element('p', 'starship-kicker', t('starship.mission')),
-      (this.missionTitle = element('h3', 'starship-mission-title')),
+  private buildMission(): HTMLDetailsElement {
+    const details = document.createElement('details');
+    details.className = 'starship-mission';
+    const summary = element('summary', 'starship-mission-summary');
+    summary.append(
+      element('span', 'starship-mission-kicker', t('starship.mission')),
+      (this.missionTitle = element('span', 'starship-mission-title')),
+      (this.missionProgress = element('span', 'starship-mission-progress')),
+    );
+    const body = element('div', 'starship-mission-body');
+    body.append(
       (this.missionBrief = element('p', 'starship-mission-brief')),
-      (this.missionProgress = element('p', 'starship-mission-progress')),
     );
     const log = element('div', 'starship-log');
     log.append(
       element('span', 'starship-log-label', t('starship.log')),
       (this.logList = element('ul', 'starship-log-list')),
     );
-    block.append(log);
-    return block;
+    body.append(log);
+    details.append(summary, body);
+    return details;
   }
 
   private destinationName(id: DestinationId = this.destinationId): string {
@@ -493,8 +517,7 @@ export class StarshipView {
     return t(`starship.destination.${id}.brief`);
   }
 
-  private modeHintText(): string {
-    const mode = this.flight.mode;
+  private modeHintFor(mode: FlightMode): string {
     if (mode === 'overdrive') {
       return t(MODE_HINT_KEYS[mode], {
         percent: Math.round(this.ship.overdriveThreshold * 100),
@@ -513,14 +536,13 @@ export class StarshipView {
     for (const [id, button] of this.shipButtons) {
       button.setAttribute('aria-pressed', String(id === this.shipId));
     }
-    this.shipTagline.textContent = t(this.ship.taglineKey);
     for (const [id, button] of this.viewButtons) {
       button.setAttribute('aria-pressed', String(id === this.view));
     }
     for (const [id, button] of this.modeButtons) {
       button.setAttribute('aria-pressed', String(id === this.flight.mode));
+      button.title = this.modeHintFor(id);
     }
-    this.modeHint.textContent = this.modeHintText();
     this.comfortInput.checked = this.comfort;
     this.stage.dataset.view = this.view;
     this.stage.dataset.mode = this.flight.mode;

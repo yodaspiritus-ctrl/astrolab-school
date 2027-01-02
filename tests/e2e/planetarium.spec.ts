@@ -2649,6 +2649,13 @@ test.describe('AstroLab School Starflight', () => {
     await expect(tooltip).toContainText('new quests and missions');
     await page.mouse.move(10, 400);
 
+    // On narrow screens the bottom dock starts collapsed; open it first.
+    const dockToggle = page.locator('.starship-dock-toggle');
+    if (await dockToggle.isVisible()) {
+      await dockToggle.click();
+      await expect(dockToggle).toHaveAttribute('aria-expanded', 'true');
+    }
+
     // Flagship speed: hold the plaque and watch speed rise while charge falls.
     await page.getByRole('button', { name: 'Flagship speed', exact: true }).click();
     await expect.poll(async () => (await shipState()).mode).toBe('flagship');
