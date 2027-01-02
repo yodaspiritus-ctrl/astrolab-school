@@ -31,9 +31,9 @@ The complete compendium of celestial objects shown in AstroLab School: the **Sun
 - Every prompt below is copy-ready and written in English (image models follow English best). Paste the block under “Image prompt” into the generator, then apply the matching negative prompt if the tool supports one.
 - **Sun, Mercury–Neptune, and the Moon** target a **flat 2:1 equirectangular surface map** at 4096×2048, wrapped onto a sphere in the app.
 - **Deep-sky objects** (M42, M1, M45, M8, M16, M17, M57, M27, M97) target a **square soft sprite** at 2048×2048 on a pure black background, blended additively over the star field.
-- Keep the generated master outside the runtime bundle; derive the smaller runtime WebP for the application and record the model, prompt, seed/version, and license in the object asset manifest.
+- Keep the generated master **outside the Vite public folder** (`art-source/objects/<id>/`) so it is not shipped in the app bundle; put only the smaller runtime WebP under `assets/objects/<id>/`, and record model, prompt, seed/version, and license in the object asset manifest under `art-source/objects/<id>/`.
 - The **Procedural recipe (code)** is the deterministic fallback and the “code path” for each object: maps, geometry/material, palette, noise layers, animation, performance, and the existing fallback asset.
-- To hand a job to an AI agent with access to this working folder, use the per-object prompt in [`docs/OBJECT_AGENT_PROMPTS.md`](OBJECT_AGENT_PROMPTS.md) (one prompt per object, also available as `docs/agent-prompts/<id>.md`). The agent reads this compendium and the style guide itself.
+- To hand a job to an AI agent, open [`docs/OBJECT_AGENT_PROMPTS.md`](OBJECT_AGENT_PROMPTS.md). There are two self-contained variants per object: **local** (`docs/agent-prompts/local/<id>.md`, for an agent with access to a local checkout) and **GitHub** (`docs/agent-prompts/github/<id>.md`, for a cloud agent that clones the repository, works in a branch, commits, pushes, and opens a pull request). The agent reads this compendium and the style guide itself.
 - The full prompt style guide is in [`OBJECT_PROMPT_GUIDE.md`](OBJECT_PROMPT_GUIDE.md).
 
 ## Shared style — equirectangular maps
@@ -100,9 +100,10 @@ Master 4096 × 2048 px equirectangular map (2:1, sRGB); runtime derivative 2048 
 
 ### Asset file names
 
-- Master: `assets/objects/sun/sun-photosphere-master-4096x2048.png`
-- Runtime: `assets/objects/sun/sun-photosphere-runtime-2048x1024.webp`
-- Agent prompt: `docs/agent-prompts/sun.md`
+- Source master (not shipped): `art-source/objects/sun/sun-photosphere-master-4096x2048.png`
+- Runtime asset: `assets/objects/sun/sun-photosphere-runtime-2048x1024.webp`
+- Manifest and report: `art-source/objects/sun/manifest.json`, `art-source/objects/sun/report.md`
+- Agent prompts: `docs/agent-prompts/local/sun.md`, `docs/agent-prompts/github/sun.md`
 
 ### Procedural recipe (code)
 
@@ -164,9 +165,10 @@ Master 4096 × 2048 px equirectangular map (2:1, sRGB); runtime derivative 2048 
 
 ### Asset file names
 
-- Master: `assets/objects/mercury/mercury-albedo-master-4096x2048.png`
-- Runtime: `assets/objects/mercury/mercury-albedo-runtime-2048x1024.webp`
-- Agent prompt: `docs/agent-prompts/mercury.md`
+- Source master (not shipped): `art-source/objects/mercury/mercury-albedo-master-4096x2048.png`
+- Runtime asset: `assets/objects/mercury/mercury-albedo-runtime-2048x1024.webp`
+- Manifest and report: `art-source/objects/mercury/manifest.json`, `art-source/objects/mercury/report.md`
+- Agent prompts: `docs/agent-prompts/local/mercury.md`, `docs/agent-prompts/github/mercury.md`
 
 ### Procedural recipe (code)
 
@@ -227,9 +229,10 @@ Master 4096 × 2048 px equirectangular map (2:1, sRGB); runtime derivative 2048 
 
 ### Asset file names
 
-- Master: `assets/objects/venus/venus-albedo-master-4096x2048.png`
-- Runtime: `assets/objects/venus/venus-albedo-runtime-2048x1024.webp`
-- Agent prompt: `docs/agent-prompts/venus.md`
+- Source master (not shipped): `art-source/objects/venus/venus-albedo-master-4096x2048.png`
+- Runtime asset: `assets/objects/venus/venus-albedo-runtime-2048x1024.webp`
+- Manifest and report: `art-source/objects/venus/manifest.json`, `art-source/objects/venus/report.md`
+- Agent prompts: `docs/agent-prompts/local/venus.md`, `docs/agent-prompts/github/venus.md`
 
 ### Procedural recipe (code)
 
@@ -290,9 +293,10 @@ Master 4096 × 2048 px equirectangular map (2:1, sRGB); runtime derivative 2048 
 
 ### Asset file names
 
-- Master: `assets/objects/earth/earth-albedo-master-4096x2048.png`
-- Runtime: `assets/objects/earth/earth-albedo-runtime-2048x1024.webp`
-- Agent prompt: `docs/agent-prompts/earth.md`
+- Source master (not shipped): `art-source/objects/earth/earth-albedo-master-4096x2048.png`
+- Runtime asset: `assets/objects/earth/earth-albedo-runtime-2048x1024.webp`
+- Manifest and report: `art-source/objects/earth/manifest.json`, `art-source/objects/earth/report.md`
+- Agent prompts: `docs/agent-prompts/local/earth.md`, `docs/agent-prompts/github/earth.md`
 
 ### Procedural recipe (code)
 
@@ -354,9 +358,10 @@ Master 4096 × 2048 px equirectangular map (2:1, sRGB); runtime derivative 2048 
 
 ### Asset file names
 
-- Master: `assets/objects/mars/mars-albedo-master-4096x2048.png`
-- Runtime: `assets/objects/mars/mars-albedo-runtime-2048x1024.webp`
-- Agent prompt: `docs/agent-prompts/mars.md`
+- Source master (not shipped): `art-source/objects/mars/mars-albedo-master-4096x2048.png`
+- Runtime asset: `assets/objects/mars/mars-albedo-runtime-2048x1024.webp`
+- Manifest and report: `art-source/objects/mars/manifest.json`, `art-source/objects/mars/report.md`
+- Agent prompts: `docs/agent-prompts/local/mars.md`, `docs/agent-prompts/github/mars.md`
 
 ### Procedural recipe (code)
 
@@ -417,9 +422,10 @@ Master 4096 × 2048 px equirectangular map (2:1, sRGB); runtime derivative 2048 
 
 ### Asset file names
 
-- Master: `assets/objects/jupiter/jupiter-albedo-master-4096x2048.png`
-- Runtime: `assets/objects/jupiter/jupiter-albedo-runtime-2048x1024.webp`
-- Agent prompt: `docs/agent-prompts/jupiter.md`
+- Source master (not shipped): `art-source/objects/jupiter/jupiter-albedo-master-4096x2048.png`
+- Runtime asset: `assets/objects/jupiter/jupiter-albedo-runtime-2048x1024.webp`
+- Manifest and report: `art-source/objects/jupiter/manifest.json`, `art-source/objects/jupiter/report.md`
+- Agent prompts: `docs/agent-prompts/local/jupiter.md`, `docs/agent-prompts/github/jupiter.md`
 
 ### Procedural recipe (code)
 
@@ -480,9 +486,10 @@ Master 4096 × 2048 px equirectangular map (2:1, sRGB); runtime derivative 2048 
 
 ### Asset file names
 
-- Master: `assets/objects/saturn/saturn-albedo-master-4096x2048.png`
-- Runtime: `assets/objects/saturn/saturn-albedo-runtime-2048x1024.webp`
-- Agent prompt: `docs/agent-prompts/saturn.md`
+- Source master (not shipped): `art-source/objects/saturn/saturn-albedo-master-4096x2048.png`
+- Runtime asset: `assets/objects/saturn/saturn-albedo-runtime-2048x1024.webp`
+- Manifest and report: `art-source/objects/saturn/manifest.json`, `art-source/objects/saturn/report.md`
+- Agent prompts: `docs/agent-prompts/local/saturn.md`, `docs/agent-prompts/github/saturn.md`
 
 ### Procedural recipe (code)
 
@@ -542,9 +549,10 @@ Master 4096 × 2048 px equirectangular map (2:1, sRGB); runtime derivative 2048 
 
 ### Asset file names
 
-- Master: `assets/objects/uranus/uranus-albedo-master-4096x2048.png`
-- Runtime: `assets/objects/uranus/uranus-albedo-runtime-2048x1024.webp`
-- Agent prompt: `docs/agent-prompts/uranus.md`
+- Source master (not shipped): `art-source/objects/uranus/uranus-albedo-master-4096x2048.png`
+- Runtime asset: `assets/objects/uranus/uranus-albedo-runtime-2048x1024.webp`
+- Manifest and report: `art-source/objects/uranus/manifest.json`, `art-source/objects/uranus/report.md`
+- Agent prompts: `docs/agent-prompts/local/uranus.md`, `docs/agent-prompts/github/uranus.md`
 
 ### Procedural recipe (code)
 
@@ -604,9 +612,10 @@ Master 4096 × 2048 px equirectangular map (2:1, sRGB); runtime derivative 2048 
 
 ### Asset file names
 
-- Master: `assets/objects/neptune/neptune-albedo-master-4096x2048.png`
-- Runtime: `assets/objects/neptune/neptune-albedo-runtime-2048x1024.webp`
-- Agent prompt: `docs/agent-prompts/neptune.md`
+- Source master (not shipped): `art-source/objects/neptune/neptune-albedo-master-4096x2048.png`
+- Runtime asset: `assets/objects/neptune/neptune-albedo-runtime-2048x1024.webp`
+- Manifest and report: `art-source/objects/neptune/manifest.json`, `art-source/objects/neptune/report.md`
+- Agent prompts: `docs/agent-prompts/local/neptune.md`, `docs/agent-prompts/github/neptune.md`
 
 ### Procedural recipe (code)
 
@@ -667,9 +676,10 @@ Master 4096 × 2048 px equirectangular map (2:1, sRGB); runtime derivative 2048 
 
 ### Asset file names
 
-- Master: `assets/objects/moon/moon-albedo-master-4096x2048.png`
-- Runtime: `assets/objects/moon/moon-albedo-runtime-2048x1024.webp`
-- Agent prompt: `docs/agent-prompts/moon.md`
+- Source master (not shipped): `art-source/objects/moon/moon-albedo-master-4096x2048.png`
+- Runtime asset: `assets/objects/moon/moon-albedo-runtime-2048x1024.webp`
+- Manifest and report: `art-source/objects/moon/manifest.json`, `art-source/objects/moon/report.md`
+- Agent prompts: `docs/agent-prompts/local/moon.md`, `docs/agent-prompts/github/moon.md`
 
 ### Procedural recipe (code)
 
@@ -731,9 +741,10 @@ Master 2048 × 2048 px square sprite (sRGB) on a pure black background, object c
 
 ### Asset file names
 
-- Master: `assets/objects/m42/m42-sprite-master-2048x2048.png`
-- Runtime: `assets/objects/m42/m42-sprite-runtime-1024x1024.webp`
-- Agent prompt: `docs/agent-prompts/m42.md`
+- Source master (not shipped): `art-source/objects/m42/m42-sprite-master-2048x2048.png`
+- Runtime asset: `assets/objects/m42/m42-sprite-runtime-1024x1024.webp`
+- Manifest and report: `art-source/objects/m42/manifest.json`, `art-source/objects/m42/report.md`
+- Agent prompts: `docs/agent-prompts/local/m42.md`, `docs/agent-prompts/github/m42.md`
 
 ### Procedural recipe (code)
 
@@ -795,9 +806,10 @@ Master 2048 × 2048 px square sprite (sRGB) on a pure black background, object c
 
 ### Asset file names
 
-- Master: `assets/objects/m1/m1-sprite-master-2048x2048.png`
-- Runtime: `assets/objects/m1/m1-sprite-runtime-1024x1024.webp`
-- Agent prompt: `docs/agent-prompts/m1.md`
+- Source master (not shipped): `art-source/objects/m1/m1-sprite-master-2048x2048.png`
+- Runtime asset: `assets/objects/m1/m1-sprite-runtime-1024x1024.webp`
+- Manifest and report: `art-source/objects/m1/manifest.json`, `art-source/objects/m1/report.md`
+- Agent prompts: `docs/agent-prompts/local/m1.md`, `docs/agent-prompts/github/m1.md`
 
 ### Procedural recipe (code)
 
@@ -859,9 +871,10 @@ Master 2048 × 2048 px square sprite (sRGB) on a pure black background, object c
 
 ### Asset file names
 
-- Master: `assets/objects/m45/m45-sprite-master-2048x2048.png`
-- Runtime: `assets/objects/m45/m45-sprite-runtime-1024x1024.webp`
-- Agent prompt: `docs/agent-prompts/m45.md`
+- Source master (not shipped): `art-source/objects/m45/m45-sprite-master-2048x2048.png`
+- Runtime asset: `assets/objects/m45/m45-sprite-runtime-1024x1024.webp`
+- Manifest and report: `art-source/objects/m45/manifest.json`, `art-source/objects/m45/report.md`
+- Agent prompts: `docs/agent-prompts/local/m45.md`, `docs/agent-prompts/github/m45.md`
 
 ### Procedural recipe (code)
 
@@ -922,9 +935,10 @@ Master 2048 × 2048 px square sprite (sRGB) on a pure black background, object c
 
 ### Asset file names
 
-- Master: `assets/objects/m8/m8-sprite-master-2048x2048.png`
-- Runtime: `assets/objects/m8/m8-sprite-runtime-1024x1024.webp`
-- Agent prompt: `docs/agent-prompts/m8.md`
+- Source master (not shipped): `art-source/objects/m8/m8-sprite-master-2048x2048.png`
+- Runtime asset: `assets/objects/m8/m8-sprite-runtime-1024x1024.webp`
+- Manifest and report: `art-source/objects/m8/manifest.json`, `art-source/objects/m8/report.md`
+- Agent prompts: `docs/agent-prompts/local/m8.md`, `docs/agent-prompts/github/m8.md`
 
 ### Procedural recipe (code)
 
@@ -985,9 +999,10 @@ Master 2048 × 2048 px square sprite (sRGB) on a pure black background, object c
 
 ### Asset file names
 
-- Master: `assets/objects/m16/m16-sprite-master-2048x2048.png`
-- Runtime: `assets/objects/m16/m16-sprite-runtime-1024x1024.webp`
-- Agent prompt: `docs/agent-prompts/m16.md`
+- Source master (not shipped): `art-source/objects/m16/m16-sprite-master-2048x2048.png`
+- Runtime asset: `assets/objects/m16/m16-sprite-runtime-1024x1024.webp`
+- Manifest and report: `art-source/objects/m16/manifest.json`, `art-source/objects/m16/report.md`
+- Agent prompts: `docs/agent-prompts/local/m16.md`, `docs/agent-prompts/github/m16.md`
 
 ### Procedural recipe (code)
 
@@ -1048,9 +1063,10 @@ Master 2048 × 2048 px square sprite (sRGB) on a pure black background, object c
 
 ### Asset file names
 
-- Master: `assets/objects/m17/m17-sprite-master-2048x2048.png`
-- Runtime: `assets/objects/m17/m17-sprite-runtime-1024x1024.webp`
-- Agent prompt: `docs/agent-prompts/m17.md`
+- Source master (not shipped): `art-source/objects/m17/m17-sprite-master-2048x2048.png`
+- Runtime asset: `assets/objects/m17/m17-sprite-runtime-1024x1024.webp`
+- Manifest and report: `art-source/objects/m17/manifest.json`, `art-source/objects/m17/report.md`
+- Agent prompts: `docs/agent-prompts/local/m17.md`, `docs/agent-prompts/github/m17.md`
 
 ### Procedural recipe (code)
 
@@ -1111,9 +1127,10 @@ Master 2048 × 2048 px square sprite (sRGB) on a pure black background, object c
 
 ### Asset file names
 
-- Master: `assets/objects/m57/m57-sprite-master-2048x2048.png`
-- Runtime: `assets/objects/m57/m57-sprite-runtime-1024x1024.webp`
-- Agent prompt: `docs/agent-prompts/m57.md`
+- Source master (not shipped): `art-source/objects/m57/m57-sprite-master-2048x2048.png`
+- Runtime asset: `assets/objects/m57/m57-sprite-runtime-1024x1024.webp`
+- Manifest and report: `art-source/objects/m57/manifest.json`, `art-source/objects/m57/report.md`
+- Agent prompts: `docs/agent-prompts/local/m57.md`, `docs/agent-prompts/github/m57.md`
 
 ### Procedural recipe (code)
 
@@ -1174,9 +1191,10 @@ Master 2048 × 2048 px square sprite (sRGB) on a pure black background, object c
 
 ### Asset file names
 
-- Master: `assets/objects/m27/m27-sprite-master-2048x2048.png`
-- Runtime: `assets/objects/m27/m27-sprite-runtime-1024x1024.webp`
-- Agent prompt: `docs/agent-prompts/m27.md`
+- Source master (not shipped): `art-source/objects/m27/m27-sprite-master-2048x2048.png`
+- Runtime asset: `assets/objects/m27/m27-sprite-runtime-1024x1024.webp`
+- Manifest and report: `art-source/objects/m27/manifest.json`, `art-source/objects/m27/report.md`
+- Agent prompts: `docs/agent-prompts/local/m27.md`, `docs/agent-prompts/github/m27.md`
 
 ### Procedural recipe (code)
 
@@ -1237,9 +1255,10 @@ Master 2048 × 2048 px square sprite (sRGB) on a pure black background, object c
 
 ### Asset file names
 
-- Master: `assets/objects/m97/m97-sprite-master-2048x2048.png`
-- Runtime: `assets/objects/m97/m97-sprite-runtime-1024x1024.webp`
-- Agent prompt: `docs/agent-prompts/m97.md`
+- Source master (not shipped): `art-source/objects/m97/m97-sprite-master-2048x2048.png`
+- Runtime asset: `assets/objects/m97/m97-sprite-runtime-1024x1024.webp`
+- Manifest and report: `art-source/objects/m97/manifest.json`, `art-source/objects/m97/report.md`
+- Agent prompts: `docs/agent-prompts/local/m97.md`, `docs/agent-prompts/github/m97.md`
 
 ### Procedural recipe (code)
 

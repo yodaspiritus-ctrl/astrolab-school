@@ -107,15 +107,20 @@ languages, and Russian summaries can be duplicated in chat for review.
    camera language, palette, background, lighting, illustration level, no
    text/watermarks, negative prompts, licensing/record-keeping, and how to
    request pseudo-equirectangular planet maps for later wrapping on spheres.
-5. **Asset folder and manifest** — `assets/objects/<id>/` and a small manifest
+5. **Asset folder and manifest** — `art-source/objects/<id>/` (masters, not
+   shipped) plus `assets/objects/<id>/` (runtime only), and a small manifest
    consumed by the theme/renderer. Initially empty of AI images; procedural
    recipes provide the default visuals.
-6. **Agent hand-off prompts** — `docs/OBJECT_AGENT_PROMPTS.md` and
-   `docs/agent-prompts/<id>.md`: one self-contained task prompt per object for
-   an AI agent with working-folder access. The prompt names the object, tells
-   the agent to read the compendium/guide/catalog itself, and specifies the
-   image-or-code requirement, output paths, manifest, validation, and the
-   restriction to write only under `assets/objects/<id>/`.
+6. **Agent hand-off prompts, two variants** — `docs/OBJECT_AGENT_PROMPTS.md`
+   and `docs/agent-prompts/local/<id>.md` + `docs/agent-prompts/github/<id>.md`:
+   one self-contained task prompt per object for each way of running the
+   agent. The local variant works with a local checkout and touches the disk
+   only; the GitHub variant clones the repository, works on an `art/<id>`
+   branch, commits, pushes, and opens a pull request without merging. Both name
+   the object, tell the agent to read the compendium/guide/catalog itself, and
+   specify the image-or-code requirement, output paths (master under
+   `art-source/objects/<id>/`, runtime under `assets/objects/<id>/`), manifest,
+   validation, and a strict STOP CONDITION.
 
 ### 4.3 Image prompt format
 
@@ -134,10 +139,11 @@ Negative: text, watermark, signature, cartoon, oversaturated colors, extra
 rings, misspelled labels, ...
 ```
 
-For planets the target is a flat **2:1 equirectangular map** that can be
-wrapped onto a sphere (seam-safe, poles not visible in the prompt as caps);
-for the Sun and deep-sky objects it is a square soft sprite. Every generated
-file records prompt text, model, seed/version, and license in the manifest.
+For the Sun, planets, and the Moon the target is a flat **2:1 equirectangular
+map** that can be wrapped onto a sphere (seam-safe, poles not visible in the
+prompt as caps); for the deep-sky objects it is a square soft sprite on a pure
+black background. Every generated file records prompt text, model,
+seed/version, and license in the manifest.
 
 ### 4.4 Code path
 
@@ -171,10 +177,11 @@ file records prompt text, model, seed/version, and license in the manifest.
   nine deep-sky objects — in the canonical catalog
   (`src/data/celestialCatalog.ts`), the generated
   `docs/CELESTIAL_OBJECTS.md`, `docs/OBJECT_PROMPT_GUIDE.md`,
-  `docs/OBJECT_AGENT_PROMPTS.md` plus 19 per-object files in
-  `docs/agent-prompts/`, the Vite-backed generator (`scripts/generate-celestial-doc.mjs`,
-  `pnpm docs:objects` and `docs:objects:check`), and seven unit checks. The
-  unit suite is at 127 checks.
+  `docs/OBJECT_AGENT_PROMPTS.md` plus 38 per-object files in
+  `docs/agent-prompts/local/` and `docs/agent-prompts/github/`, the Vite-backed
+  generator
+  (`scripts/generate-celestial-doc.mjs`, `pnpm docs:objects` and
+  `docs:objects:check`), and seven unit checks. The unit suite is at 127 checks.
 - **Next for Stage 1:** the in-app Compendium view, the asset
   manifest/validator, and the procedural object generators that render the
   code recipes in the app.
@@ -335,8 +342,10 @@ src/domain/        celestial (facts/prompts schema), flight.ts, missions.ts,
 src/scene/         existing labs + starship/ (rig, modes, views, effects)
 src/ui/            app.ts + CompendiumView, StarshipView, HangarView
 scripts/           generate-celestial-doc.mjs, validate-assets.mjs
-assets/objects/    <id>/{albedo,height,normal,roughness,emissive,sprite}.*
+art-source/objects/ <id>/ masters, manifest.json, report.md (not shipped)
+assets/objects/    <id>/ runtime derivatives (webp) only
 docs/              CELESTIAL_OBJECTS.md, OBJECT_PROMPT_GUIDE.md,
+                   OBJECT_AGENT_PROMPTS.md, agent-prompts/{local,github}/,
                    NEXT_STAGES.md, ROADMAP.md, CHANGELOG.md
 tests/unit/        catalog, flight model, missions, rewards, migration
 tests/e2e/         compendium, starship modes/views, missions, hangar

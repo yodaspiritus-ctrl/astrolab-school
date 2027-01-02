@@ -1,14 +1,14 @@
-You are working inside the AstroLab School repository. You have access to the current working folder. Your task is to produce the visual asset for ONE celestial object and then stop. Do not modify anything outside `assets/objects/neptune/`.
+You are working inside the AstroLab School repository. You have access to the current working folder. Your task is to produce the visual asset for ONE celestial object and then stop. Do not modify anything outside `art-source/objects/sun/` and `assets/objects/sun/`.
 
 TARGET OBJECT
-- Name: Neptune
-- Object id: `neptune`
+- Name: Sun
+- Object id: `sun`
 - Asset kind: flat 2:1 equirectangular surface map (texture wrapped on a sphere in the app)
 
 READ FIRST (these files are the source of truth; do not rely on memory or invent details)
-- `docs/CELESTIAL_OBJECTS.md` — find and read the section "## Neptune".
+- `docs/CELESTIAL_OBJECTS.md` — find and read the section "## Sun".
 - `docs/OBJECT_PROMPT_GUIDE.md` — follow every rule on style, formats, naming, validation, and licensing.
-- `src/data/celestialCatalog.ts` — find the entry with id `neptune`; use its prompt, negative prompt, output spec, and procedural recipe.
+- `src/data/celestialCatalog.ts` — find the entry with id `sun`; use its prompt, negative prompt, output spec, and procedural recipe.
 - `src/data/bodies.ts` — the existing description and reference facts for this object.
 - If you cannot read these files, stop and ask for access to the repository folder instead of guessing.
 
@@ -23,10 +23,10 @@ HOW TO MAKE IT
 - Do not invent extra objects, labels, borders, spacecraft, or text. Do not edit app source, the catalog, generated docs, tests, or other assets.
 
 SAVE (create folders if needed; write only here)
-- `assets/objects/neptune/neptune-albedo-master-4096x2048.png` — master image.
-- `assets/objects/neptune/neptune-albedo-runtime-2048x1024.webp` — runtime derivative.
-- `assets/objects/neptune/manifest.json` — include: objectId, objectName, assetKind, masterFile, runtimeFile, dimensions, aspectRatio, source ("ai" or "procedural"), modelOrTool, modelVersion, promptUsed, negativePromptUsed, seedOrAttempt, generatedAtUtc, licenseOrUsageNote, validation (the checks and their results).
-- `assets/objects/neptune/report.md` — short summary of what you made, how, which tools you used, and the validation results.
+- `art-source/objects/sun/sun-photosphere-master-4096x2048.png` — source master image. It lives outside the Vite public folder and is not shipped to the browser.
+- `assets/objects/sun/sun-photosphere-runtime-2048x1024.webp` — runtime derivative for the app (this folder is the Vite public folder).
+- `art-source/objects/sun/manifest.json` — include: objectId, objectName, assetKind, masterFile, runtimeFile, dimensions, aspectRatio, source ("ai" or "procedural"), modelOrTool, modelVersion, promptUsed, negativePromptUsed, seedOrAttempt, generatedAtUtc, licenseOrUsageNote, validation (the checks and their results). Use repository-relative paths for masterFile and runtimeFile.
+- `art-source/objects/sun/report.md` — short summary of what you made, how, which tools you used, and the validation results.
 
 VALIDATE (iterate until every check passes; report anything you could not verify)
 - Exact 4096×2048 master and 2048×1024 runtime, 2:1 aspect; left and right edges wrap with no visible seam; no text, labels, watermark, border, black space, star field, terminator, or unrelated moons/rings; the object’s palette and subject match the prompt; the negative-prompt items are absent.

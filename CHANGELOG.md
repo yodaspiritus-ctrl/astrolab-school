@@ -20,13 +20,18 @@ and versions follow [Semantic Versioning](https://semver.org/).
   localized body and deep-sky descriptions and facts. The shared style, file
   naming, manifest, licensing, and validation rules live in
   `docs/OBJECT_PROMPT_GUIDE.md`.
-- **Agent hand-off prompts.** `docs/OBJECT_AGENT_PROMPTS.md` and one
-  copy-ready file per object in `docs/agent-prompts/<id>.md` tell an AI agent
-  with workspace access to read the compendium, guide, and catalog itself, then
-  either generate the image or render the procedural recipe with code. The
-  agent writes the master, runtime asset, `manifest.json`, and `report.md`
-  under `assets/objects/<id>/` and changes nothing else. The same prompt is
-  designed to work across different image-capable and code-capable models.
+- **Agent hand-off prompts, dual variants.** `docs/OBJECT_AGENT_PROMPTS.md`
+  holds two self-contained task prompts per object: a **local** variant
+  (`docs/agent-prompts/local/<id>.md`, for an agent opened in a local checkout)
+  and a **GitHub** variant (`docs/agent-prompts/github/<id>.md`, for a cloud
+  agent that clones the repository, works on a branch, commits, pushes, and
+  opens a pull request without merging it). The agent reads the compendium,
+  guide, and catalog itself, then either generates the image or renders the
+  procedural recipe with code. It writes the master, `manifest.json`, and
+  `report.md` under `art-source/objects/<id>/` (outside the shipped bundle) and
+  only the runtime asset under `assets/objects/<id>/`, changing nothing else.
+  The same prompt is designed to work across different image-capable and
+  code-capable models.
 - **Compendium tooling.** `scripts/generate-celestial-doc.mjs` and the
   `pnpm docs:objects` / `pnpm docs:objects:check` commands keep the Markdown in
   sync with the catalog.

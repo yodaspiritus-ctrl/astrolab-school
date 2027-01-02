@@ -5,7 +5,9 @@ import { createServer } from 'vite';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const docsDir = path.join(repoRoot, 'docs');
-const agentDir = path.join(docsDir, 'agent-prompts');
+const agentRoot = path.join(docsDir, 'agent-prompts');
+const agentLocalDir = path.join(agentRoot, 'local');
+const agentGithubDir = path.join(agentRoot, 'github');
 const compendiumPath = path.join(docsDir, 'CELESTIAL_OBJECTS.md');
 const agentIndexPath = path.join(docsDir, 'OBJECT_AGENT_PROMPTS.md');
 const checkOnly = process.argv.includes('--check');
@@ -108,13 +110,13 @@ function buildCompendium({ catalog, infos }) {
     '- **Deep-sky objects** (M42, M1, M45, M8, M16, M17, M57, M27, M97) target a **square soft sprite** at 2048×2048 on a pure black background, blended additively over the star field.',
   );
   lines.push(
-    '- Keep the generated master outside the runtime bundle; derive the smaller runtime WebP for the application and record the model, prompt, seed/version, and license in the object asset manifest.',
+    '- Keep the generated master **outside the Vite public folder** (`art-source/objects/<id>/`) so it is not shipped in the app bundle; put only the smaller runtime WebP under `assets/objects/<id>/`, and record model, prompt, seed/version, and license in the object asset manifest under `art-source/objects/<id>/`.',
   );
   lines.push(
     '- The **Procedural recipe (code)** is the deterministic fallback and the “code path” for each object: maps, geometry/material, palette, noise layers, animation, performance, and the existing fallback asset.',
   );
   lines.push(
-    '- To hand a job to an AI agent with access to this working folder, use the per-object prompt in [`docs/OBJECT_AGENT_PROMPTS.md`](OBJECT_AGENT_PROMPTS.md) (one prompt per object, also available as `docs/agent-prompts/<id>.md`). The agent reads this compendium and the style guide itself.',
+    '- To hand a job to an AI agent, open [`docs/OBJECT_AGENT_PROMPTS.md`](OBJECT_AGENT_PROMPTS.md). There are two self-contained variants per object: **local** (`docs/agent-prompts/local/<id>.md`, for an agent with access to a local checkout) and **GitHub** (`docs/agent-prompts/github/<id>.md`, for a cloud agent that clones the repository, works in a branch, commits, pushes, and opens a pull request). The agent reads this compendium and the style guide itself.',
   );
   lines.push(
     '- The full prompt style guide is in [`OBJECT_PROMPT_GUIDE.md`](OBJECT_PROMPT_GUIDE.md).',
@@ -186,9 +188,10 @@ function buildCompendium({ catalog, infos }) {
     lines.push('');
     lines.push('### Asset file names');
     lines.push('');
-    lines.push(`- Master: \`assets/objects/${entry.id}/${files.master}\``);
-    lines.push(`- Runtime: \`assets/objects/${entry.id}/${files.runtime}\``);
-    lines.push(`- Agent prompt: \`docs/agent-prompts/${entry.id}.md\``);
+    lines.push(`- Source master (not shipped): \`art-source/objects/${entry.id}/${files.master}\``);
+    lines.push(`- Runtime asset: \`assets/objects/${entry.id}/${files.runtime}\``);
+    lines.push(`- Manifest and report: \`art-source/objects/${entry.id}/manifest.json\`, \`art-source/objects/${entry.id}/report.md\``);
+    lines.push(`- Agent prompts: \`docs/agent-prompts/local/${entry.id}.md\`, \`docs/agent-prompts/github/${entry.id}.md\``);
     lines.push('');
     lines.push('### Procedural recipe (code)');
     lines.push('');
@@ -221,19 +224,33 @@ function buildCompendium({ catalog, infos }) {
   return `${lines.join('\n')}\n`;
 }
 
-function buildAgentPrompt(info, catalog) {
+function buildAgentPrompt(info, catalog, variant) {
   const { entry, kind, name } = info;
   const files = catalog.getAssetFileNames(entry);
   const isSprite = entry.prompt.style === 'deep-sky-sprite';
+  const isLocal = variant === 'local';
+  const sourceDir = `art-source/objects/${entry.id}`;
+  const runtimeDir = `assets/objects/${entry.id}`;
   const lines = [];
 
-  lines.push('You are working inside the AstroLab School repository. You have access to the current working folder. Your task is to produce the visual asset for ONE celestial object and then stop. Do not modify anything outside `assets/objects/' + entry.id + '/`.');
+  if (isLocal) {
+    lines.push(`You are working inside the AstroLab School repository. You have access to the current working folder. Your task is to produce the visual asset for ONE celestial object and then stop. Do not modify anything outside \`${sourceDir}/\` and \`${runtimeDir}/\`.`);
+  } else {
+    lines.push('You are working with the AstroLab School GitHub repository: https://github.com/yodaspiritus-ctrl/astrolab-school (private; default branch `main`). Your task is to produce the visual asset for ONE celestial object and then stop. Do not modify anything outside the object’s source/runtime asset folders listed below.');
+  }
   lines.push('');
   lines.push('TARGET OBJECT');
   lines.push(`- Name: ${name}`);
   lines.push(`- Object id: \`${entry.id}\``);
   lines.push(`- Asset kind: ${isSprite ? 'square deep-sky sprite (soft object on black, additive in the app)' : 'flat 2:1 equirectangular surface map (texture wrapped on a sphere in the app)'}`);
   lines.push('');
+  if (!isLocal) {
+    lines.push('REPOSITORY SETUP');
+    lines.push('- Use your authenticated GitHub access. If the repository is not already in your working environment, clone it. Do not embed, print, or commit tokens or credentials.');
+    lines.push('- If you cannot access the private repository, stop and ask me to grant access or provide a local checkout instead of guessing.');
+    lines.push('- Start from the latest `main`, then create and switch to a new branch named `art/' + entry.id + '` (if that branch already exists, add a short unique suffix). Do not work directly on `main`.');
+    lines.push('');
+  }
   lines.push('READ FIRST (these files are the source of truth; do not rely on memory or invent details)');
   lines.push(`- \`docs/CELESTIAL_OBJECTS.md\` — find and read the section "## ${name}".`);
   lines.push('- `docs/OBJECT_PROMPT_GUIDE.md` — follow every rule on style, formats, naming, validation, and licensing.');
@@ -243,7 +260,11 @@ function buildAgentPrompt(info, catalog) {
   } else {
     lines.push('- `src/data/deepSky.ts` — the catalog entry for this object (type, coordinates, distance, apparent size).');
   }
-  lines.push('- If you cannot read these files, stop and ask for access to the repository folder instead of guessing.');
+  if (isLocal) {
+    lines.push('- If you cannot read these files, stop and ask for access to the repository folder instead of guessing.');
+  } else {
+    lines.push('- If you cannot read these files after cloning, stop and report which file is missing instead of guessing.');
+  }
   lines.push('');
   lines.push('PRODUCE');
   if (isSprite) {
@@ -261,10 +282,10 @@ function buildAgentPrompt(info, catalog) {
   lines.push('- Do not invent extra objects, labels, borders, spacecraft, or text. Do not edit app source, the catalog, generated docs, tests, or other assets.');
   lines.push('');
   lines.push('SAVE (create folders if needed; write only here)');
-  lines.push(`- \`assets/objects/${entry.id}/${files.master}\` — master image.`);
-  lines.push(`- \`assets/objects/${entry.id}/${files.runtime}\` — runtime derivative.`);
-  lines.push(`- \`assets/objects/${entry.id}/manifest.json\` — include: objectId, objectName, assetKind, masterFile, runtimeFile, dimensions, aspectRatio, source ("ai" or "procedural"), modelOrTool, modelVersion, promptUsed, negativePromptUsed, seedOrAttempt, generatedAtUtc, licenseOrUsageNote, validation (the checks and their results).`);
-  lines.push(`- \`assets/objects/${entry.id}/report.md\` — short summary of what you made, how, which tools you used, and the validation results.`);
+  lines.push(`- \`${sourceDir}/${files.master}\` — source master image. It lives outside the Vite public folder and is not shipped to the browser.`);
+  lines.push(`- \`${runtimeDir}/${files.runtime}\` — runtime derivative for the app (this folder is the Vite public folder).`);
+  lines.push(`- \`${sourceDir}/manifest.json\` — include: objectId, objectName, assetKind, masterFile, runtimeFile, dimensions, aspectRatio, source ("ai" or "procedural"), modelOrTool, modelVersion, promptUsed, negativePromptUsed, seedOrAttempt, generatedAtUtc, licenseOrUsageNote, validation (the checks and their results). Use repository-relative paths for masterFile and runtimeFile.`);
+  lines.push(`- \`${sourceDir}/report.md\` — short summary of what you made, how, which tools you used, and the validation results.`);
   lines.push('');
   lines.push('VALIDATE (iterate until every check passes; report anything you could not verify)');
   if (isSprite) {
@@ -274,11 +295,23 @@ function buildAgentPrompt(info, catalog) {
   }
   lines.push('- Check the file format and runtime file size; keep runtime derivatives optimized.');
   lines.push('');
-  lines.push('STOP CONDITION');
-  lines.push('When the files above exist and validation passes, stop. Do not start another object, do not update the app, and do not regenerate any documentation.');
+  if (isLocal) {
+    lines.push('STOP CONDITION');
+    lines.push('When the files above exist and validation passes, stop. Do not start another object, do not update the app, and do not regenerate any documentation.');
+  } else {
+    lines.push('COMMIT, PUSH, AND OPEN A PULL REQUEST');
+    lines.push(`- Commit only the files you created for this object (\`${sourceDir}/\` and \`${runtimeDir}/\`) on the working branch, with a message like \`art(${entry.id}): add ${name} visual asset\`.`);
+    lines.push('- Push the branch to GitHub and open a pull request against `main` with a title like `Add ' + name + ' visual asset` and a body listing the files, source (ai or procedural), tool and version, validation results, and any caveats.');
+    lines.push('- Do not merge the pull request. If your environment cannot open a PR, push the branch and report its name and remote URL for manual handling.');
+    lines.push('- Do not start another object, do not update the app, and do not regenerate any documentation.');
+  }
   lines.push('');
   lines.push('FINAL RESPONSE');
-  lines.push('Return a short summary: object, source (ai or procedural), master/runtime file paths and dimensions, manifest path, validation results (pass/fail per check), and any caveats.');
+  if (isLocal) {
+    lines.push('Return a short summary: object, source (ai or procedural), master/runtime file paths and dimensions, manifest path, validation results (pass/fail per check), and any caveats.');
+  } else {
+    lines.push('Return a short summary: object, source (ai or procedural), master/runtime file paths and dimensions, manifest path, validation results (pass/fail per check), branch name, pull-request URL (or branch URL if a PR was not possible), and any caveats.');
+  }
   lines.push('');
   lines.push('Begin now.');
   return `${lines.join('\n')}\n`;
@@ -293,23 +326,26 @@ function buildAgentIndex({ catalog, infos }) {
   );
   lines.push('');
   lines.push(
-    'Each block below is a **self-contained task prompt for an AI agent with access to this repository folder**. Paste one block into the agent, or send the matching file in [`docs/agent-prompts/`](agent-prompts/). The agent is told to read the object entry in [`CELESTIAL_OBJECTS.md`](CELESTIAL_OBJECTS.md), the style guide [`OBJECT_PROMPT_GUIDE.md`](OBJECT_PROMPT_GUIDE.md), and the catalog itself, then create the master and runtime image under `assets/objects/<id>/` with a manifest and validation report. The prompts work with different image-capable or code-capable agents: if the agent has an image-generation tool it makes the picture; if not, it renders the procedural recipe with code instead of stopping.',
+    'There are **two self-contained task prompts for every object**, one file per object in each folder. Pick the variant that matches how you will run the agent. The agent reads the object entry in [`CELESTIAL_OBJECTS.md`](CELESTIAL_OBJECTS.md), the style guide [`OBJECT_PROMPT_GUIDE.md`](OBJECT_PROMPT_GUIDE.md), and the catalog itself, then makes the master and runtime image plus a manifest and validation report. The prompt works with different image-capable or code-capable agents: if the agent has an image-generation tool it makes the picture; if not, it renders the procedural recipe with code instead of stopping.',
   );
   lines.push('');
-  lines.push('The task prompt deliberately does **not** duplicate the full style text or description: the agent reads them from the files. It also forbids changes outside `assets/objects/<id>/`, so the app, catalog, and generated documents stay untouched until you review the asset.');
+  lines.push('| Variant | For which agent | Prompt location | What it does |');
+  lines.push('|---|---|---|---|');
+  lines.push('| **local** | An agent opened in your local checkout with access to this working folder | [`docs/agent-prompts/local/<id>.md`](agent-prompts/local/) | Reads local files, saves files on your disk under `art-source/objects/<id>/` and `assets/objects/<id>/`; no git operations. |');
+  lines.push('| **github** | A cloud agent with authenticated GitHub access | [`docs/agent-prompts/github/<id>.md`](agent-prompts/github/) | Clones the private repository if needed, works on branch `art/<id>`, commits only the object files, pushes, and opens a pull request against `main` (never merges). |');
+  lines.push('');
+  lines.push('Both variants keep the source master, manifest, and report in `art-source/objects/<id>/` (outside the Vite public folder, so masters are not shipped) and put only the runtime WebP under `assets/objects/<id>/`. They do not modify app source, the catalog, generated docs, tests, or other assets.');
+  lines.push('');
+  lines.push('The **github** prompt never contains or asks to print tokens; the agent uses its own authenticated GitHub access and stops if the private repository is unavailable. If it cannot open a pull request, it pushes the branch and reports the branch name.');
   lines.push('');
   lines.push('## Object prompts');
   lines.push('');
+  lines.push('| Object | id | Local prompt | GitHub prompt |');
+  lines.push('|---|---|---|---|');
   for (const info of infos) {
     const { entry, name } = info;
-    lines.push(`### ${name} (\`${entry.id}\`)`);
-    lines.push('');
-    lines.push('```text');
-    lines.push(buildAgentPrompt(info, catalog).trimEnd());
-    lines.push('```');
-    lines.push('');
+    lines.push(`| ${name} | \`${entry.id}\` | [\`local/${entry.id}.md\`](agent-prompts/local/${entry.id}.md) | [\`github/${entry.id}.md\`](agent-prompts/github/${entry.id}.md) |`);
   }
-  while (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
   return `${lines.join('\n')}\n`;
 }
 
@@ -339,16 +375,19 @@ try {
   });
   const compendium = buildCompendium({ catalog, infos });
   const agentIndex = buildAgentIndex({ catalog, infos });
-  const agentFiles = infos.map((info) => ({
-    id: info.entry.id,
-    content: buildAgentPrompt(info, catalog),
-  }));
+  const agentFiles = infos.flatMap((info) =>
+    ['local', 'github'].map((variant) => ({
+      variant,
+      id: info.entry.id,
+      content: buildAgentPrompt(info, catalog, variant),
+    })),
+  );
 
   const generated = [
     { file: compendiumPath, content: compendium },
     { file: agentIndexPath, content: agentIndex },
-    ...agentFiles.map(({ id, content }) => ({
-      file: path.join(agentDir, `${id}.md`),
+    ...agentFiles.map(({ variant, id, content }) => ({
+      file: path.join(variant === 'local' ? agentLocalDir : agentGithubDir, `${id}.md`),
       content,
     })),
   ];
@@ -368,16 +407,17 @@ try {
       process.exitCode = 1;
     } else {
       console.log(
-        `Generated object docs and ${agentFiles.length} agent prompts are up to date.`,
+        `Generated object docs and ${agentFiles.length} agent prompts (local + GitHub) are up to date.`,
       );
     }
   } else {
-    await mkdir(agentDir, { recursive: true });
+    await mkdir(agentLocalDir, { recursive: true });
+    await mkdir(agentGithubDir, { recursive: true });
     for (const { file, content } of generated) {
       await writeFile(file, content, 'utf8');
     }
     console.log(
-      `wrote docs/CELESTIAL_OBJECTS.md, docs/OBJECT_AGENT_PROMPTS.md, and ${agentFiles.length} prompts (${infos.length} objects)`,
+      `wrote docs/CELESTIAL_OBJECTS.md, docs/OBJECT_AGENT_PROMPTS.md, and ${agentFiles.length} prompts (${infos.length} objects × local + GitHub)`,
     );
   }
 } finally {

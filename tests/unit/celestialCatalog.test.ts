@@ -169,8 +169,10 @@ describe('celestial compendium catalog', () => {
       expect(doc).toContain(getNegativePrompt(entry));
       expect(doc).toContain(entry.recipe.fallback);
       const files = getAssetFileNames(entry);
-      expect(doc).toContain(`assets/objects/${entry.id}/${files.master}`);
+      expect(doc).toContain(`art-source/objects/${entry.id}/${files.master}`);
       expect(doc).toContain(`assets/objects/${entry.id}/${files.runtime}`);
+      expect(doc).toContain(`docs/agent-prompts/local/${entry.id}.md`);
+      expect(doc).toContain(`docs/agent-prompts/github/${entry.id}.md`);
       if (isDeepSkyCatalogId(entry.id)) {
         expect(doc).toContain((en as Record<string, string>)[`deepSky.${entry.id}.description`]);
         expect(doc).toContain((en as Record<string, string>)[`deepSky.${entry.id}.highlight`]);
@@ -183,31 +185,47 @@ describe('celestial compendium catalog', () => {
     }
   });
 
-  it('writes one self-contained agent prompt per object and an index with all of them', () => {
+  it('writes local and GitHub agent prompt variants for every object and an index with all of them', () => {
     expect(agentIndex).toContain('Agent Task Prompts');
+    expect(agentIndex).toContain('two self-contained task prompts for every object');
+    expect(agentIndex).toContain('| **local** |');
+    expect(agentIndex).toContain('| **github** |');
     for (const entry of CELESTIAL_CATALOG) {
       const name = objectName(entry.id);
-      const promptPath = `${agentDir}${entry.id}.md`;
-      expect(existsSync(promptPath)).toBe(true);
-      const prompt = readFileSync(promptPath, 'utf8');
+      const localPath = `${agentDir}local/${entry.id}.md`;
+      const githubPath = `${agentDir}github/${entry.id}.md`;
+      expect(existsSync(localPath)).toBe(true);
+      expect(existsSync(githubPath)).toBe(true);
+      const localPrompt = readFileSync(localPath, 'utf8');
+      const githubPrompt = readFileSync(githubPath, 'utf8');
       const files = getAssetFileNames(entry);
-      expect(prompt).toContain('TARGET OBJECT');
-      expect(prompt).toContain(`- Name: ${name}`);
-      expect(prompt).toContain(`- Object id: \`${entry.id}\``);
-      expect(prompt).toContain('READ FIRST');
-      expect(prompt).toContain('`docs/CELESTIAL_OBJECTS.md`');
-      expect(prompt).toContain('`docs/OBJECT_PROMPT_GUIDE.md`');
-      expect(prompt).toContain('`src/data/celestialCatalog.ts`');
-      expect(prompt).toContain('HOW TO MAKE IT');
-      expect(prompt).toContain('Procedural recipe (code)');
-      expect(prompt).toContain(`assets/objects/${entry.id}/${files.master}`);
-      expect(prompt).toContain(`assets/objects/${entry.id}/${files.runtime}`);
-      expect(prompt).toContain(`assets/objects/${entry.id}/manifest.json`);
-      expect(prompt).toContain(`assets/objects/${entry.id}/report.md`);
-      expect(prompt).toContain(`Do not modify anything outside \`assets/objects/${entry.id}/\``);
-      expect(prompt).toContain('Begin now.');
-      expect(agentIndex).toContain(`### ${name} (\`${entry.id}\`)`);
-      expect(agentIndex).toContain(prompt.trimEnd());
+      for (const prompt of [localPrompt, githubPrompt]) {
+        expect(prompt).toContain('TARGET OBJECT');
+        expect(prompt).toContain(`- Name: ${name}`);
+        expect(prompt).toContain(`- Object id: \`${entry.id}\``);
+        expect(prompt).toContain('READ FIRST');
+        expect(prompt).toContain('`docs/CELESTIAL_OBJECTS.md`');
+        expect(prompt).toContain('`docs/OBJECT_PROMPT_GUIDE.md`');
+        expect(prompt).toContain('`src/data/celestialCatalog.ts`');
+        expect(prompt).toContain('HOW TO MAKE IT');
+        expect(prompt).toContain('Procedural recipe (code)');
+        expect(prompt).toContain(`art-source/objects/${entry.id}/${files.master}`);
+        expect(prompt).toContain(`assets/objects/${entry.id}/${files.runtime}`);
+        expect(prompt).toContain(`art-source/objects/${entry.id}/manifest.json`);
+        expect(prompt).toContain(`art-source/objects/${entry.id}/report.md`);
+        expect(prompt).toContain(`Do not modify anything outside`);
+        expect(prompt).toContain('Begin now.');
+      }
+      expect(localPrompt).toContain('You have access to the current working folder');
+      expect(localPrompt).not.toContain('pull request');
+      expect(localPrompt).toContain('STOP CONDITION');
+      expect(githubPrompt).toContain('https://github.com/yodaspiritus-ctrl/astrolab-school');
+      expect(githubPrompt).toContain('REPOSITORY SETUP');
+      expect(githubPrompt).toContain(`create and switch to a new branch named \`art/${entry.id}\``);
+      expect(githubPrompt).toContain('Do not embed, print, or commit tokens or credentials.');
+      expect(githubPrompt).toContain('COMMIT, PUSH, AND OPEN A PULL REQUEST');
+      expect(githubPrompt).toContain('Do not merge the pull request.');
+      expect(agentIndex).toContain(`| ${name} | \`${entry.id}\` | [\`local/${entry.id}.md\`](agent-prompts/local/${entry.id}.md) | [\`github/${entry.id}.md\`](agent-prompts/github/${entry.id}.md) |`);
     }
   });
 

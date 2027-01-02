@@ -6,17 +6,28 @@ assets, and how those assets enter the codebase. The per-object prompts live in
 into [`CELESTIAL_OBJECTS.md`](CELESTIAL_OBJECTS.md); do not edit prompts in the
 Markdown by hand.
 
-## Agent hand-off (one prompt per object)
+## Agent hand-off (one prompt per object, two variants)
 
-To delegate an object to an AI agent that has access to this working folder,
-use [`OBJECT_AGENT_PROMPTS.md`](OBJECT_AGENT_PROMPTS.md), or the matching file
-in [`agent-prompts/<id>.md`](agent-prompts/). Each block is self-contained: it
-names the object and then tells the agent to read the object's entry in this
-compendium, the style guide, and the catalog, so the full style text and
-description live in one place. The prompt works with image-capable and
-code-capable agents: if the agent lacks an image-generation tool it must render
-the procedural recipe with code instead of stopping. It writes only under
-`assets/objects/<id>/` and returns a manifest and validation report.
+To delegate an object to an AI agent, open
+[`OBJECT_AGENT_PROMPTS.md`](OBJECT_AGENT_PROMPTS.md) and pick the variant that
+matches how the agent is run:
+
+- **Local** — [`agent-prompts/local/<id>.md`](agent-prompts/local/) for an
+  agent opened in your local checkout with access to this working folder. It
+  reads files from disk, saves everything on disk, and never touches git.
+- **GitHub** — [`agent-prompts/github/<id>.md`](agent-prompts/github/) for a
+  cloud agent that clones the public/private repository, works on its own
+  `art/<id>` branch, commits, pushes, and opens a pull request against `main`
+  (without merging). It must not embed or print tokens or credentials.
+
+Each block is self-contained: it names the object and then tells the agent to
+read the object's entry in this compendium, the style guide, and the catalog,
+so the full style text and description live in one place. The prompt works with
+image-capable and code-capable agents: if the agent lacks an image-generation
+tool it must render the procedural recipe with code instead of stopping. It
+writes the master, `manifest.json`, and `report.md` under
+`art-source/objects/<id>/` and only the runtime asset under
+`assets/objects/<id>/`, then stops.
 
 ## Goal
 
@@ -81,26 +92,29 @@ map”, or “Green or purple cast on Neptune”.
 
 ## File naming and manifest
 
-Place generated files under `assets/objects/<id>/` (the `id` from the catalog).
-The generated agent prompts use these exact names:
+Masters live **outside the Vite public folder** under
+`art-source/objects/<id>/` (not shipped to the browser); only the runtime
+derivative goes under `assets/objects/<id>/`. The generated agent prompts use
+these exact names:
 
 ```
-assets/objects/sun/sun-photosphere-master-4096x2048.png
+art-source/objects/sun/sun-photosphere-master-4096x2048.png
 assets/objects/sun/sun-photosphere-runtime-2048x1024.webp
-assets/objects/jupiter/jupiter-albedo-master-4096x2048.png
+art-source/objects/jupiter/jupiter-albedo-master-4096x2048.png
 assets/objects/jupiter/jupiter-albedo-runtime-2048x1024.webp
-assets/objects/moon/moon-albedo-master-4096x2048.png
-assets/objects/m42/m42-sprite-master-2048x2048.png
+art-source/objects/moon/moon-albedo-master-4096x2048.png
+art-source/objects/m42/m42-sprite-master-2048x2048.png
 assets/objects/m42/m42-sprite-runtime-1024x1024.webp
-assets/objects/<id>/manifest.json
-assets/objects/<id>/report.md
+art-source/objects/<id>/manifest.json
+art-source/objects/<id>/report.md
 ```
 
 Each manifest records the asset type, source (`procedural`, `ai`, or
 `existing-cc`), model/tool and version, the exact prompt and seed, generation
-date, license, reviewer, and runtime path. AI images are not added to the repo
-until their source and license are recorded. The runtime loader prefers an
-approved manifest entry and falls back to the procedural recipe otherwise.
+date, license, reviewer, and runtime path, with repository-relative paths for
+the master and runtime files. AI images are not added to the repo until their
+source and license are recorded. The runtime loader prefers an approved
+manifest entry and falls back to the procedural recipe otherwise.
 
 ## Validation checklist
 
