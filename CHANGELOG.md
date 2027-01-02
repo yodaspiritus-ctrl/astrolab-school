@@ -35,10 +35,33 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - **Compendium tooling.** `scripts/generate-celestial-doc.mjs` and the
   `pnpm docs:objects` / `pnpm docs:objects:check` commands keep the Markdown in
   sync with the catalog.
+- **In-app Compendium tab.** A new **Compendium** mode lists all 19 objects in
+  four groups (star, planets, Moon, deep-sky) and shows a live preview: the
+  generated runtime image when `assets/objects/manifest.json` has an entry,
+  otherwise the existing CC BY 4.0 texture for bodies or a freshly painted
+  procedural sprite for deep-sky objects. Each entry shows the localized
+  description, facts, the copy-ready English AI prompt (with a copy button),
+  the negative prompt, the procedural recipe, and the master/runtime/agent
+  prompt paths. Deep links use `#compendium-<id>` (for example
+  `#compendium-mars`), and the debug API exposes `openCompendium(id)` and
+  `compendiumId`.
+- **Runtime asset manifest and validator.** `src/domain/objectAssets.ts`
+  defines the versioned index schema and a strict per-entry validator;
+  `src/domain/imageSize.ts` reads PNG, WebP, and JPEG dimensions from the file
+  header. `scripts/validate-assets.mjs` (`pnpm assets:validate`,
+  `pnpm assets:validate:check`) checks every `art-source/objects/<id>/manifest.json`
+  (required fields, exact master/runtime paths and sizes, format, source) and
+  the runtime size budget, then rewrites the compact `assets/objects/manifest.json`.
+  With no generated assets yet, the index is empty and the app falls back to
+  the built-in previews.
+- **Shared deep-sky sprite painter.** The nebula painting code moved from
+  `src/scene/deepSkyObjects.ts` into `src/domain/nebulaPainter.ts`, so the sky
+  layer and the Compendium preview draw the same deterministic sprite.
 - **Compendium unit checks.** Seven checks cover all 19 objects, style-specific
   prompts/recipes, science cues, generated Markdown, the agent prompts and
-  index, and the complete style assignment. The unit suite grows from 120 to
-  **127 checks**.
+  index, and the complete style assignment. Nine more asset checks cover the
+  image header reader, manifest schema, expected sizes, and the shipped index.
+  The unit suite grows from 120 to **136 checks**.
 - The next-stage plan now records the confirmed decisions: Batch 1 starts with
   the Sun and planets; the Starship is a separate quiz-gated tab with a preview
   unlock; hovering uses cheap relative parallax; warp energy is a hold-to-burn

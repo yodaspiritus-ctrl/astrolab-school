@@ -116,6 +116,18 @@ the master and runtime files. AI images are not added to the repo until their
 source and license are recorded. The runtime loader prefers an approved
 manifest entry and falls back to the procedural recipe otherwise.
 
+## Running the validator
+
+`pnpm assets:validate` checks every `art-source/objects/<id>/manifest.json`
+that exists: required fields, the exact master and runtime file names,
+dimensions and format (master PNG, runtime WebP), the runtime size budget
+(1.5 MB), and the source value. It then writes the compact runtime index
+`assets/objects/manifest.json` that the app reads; `pnpm assets:validate:check`
+fails if that index is stale. Objects without a manifest are listed as pending
+and simply keep their built-in preview in the app. The index currently ships
+empty (`{"version": 1, "objects": {}}`) because no generated asset has been
+added yet.
+
 ## Validation checklist
 
 - Dimensions exactly match the table; 2:1 aspect for surface maps and square

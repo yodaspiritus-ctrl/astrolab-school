@@ -473,9 +473,11 @@ pnpm exec playwright install chromium   # first browser-test run only
 pnpm test:e2e
 pnpm docs:objects                       # regenerate compendium + agent prompts
 pnpm docs:objects:check                 # verify generated files are current
+pnpm assets:validate                    # check art-source manifests and runtime assets
+pnpm assets:validate:check              # verify the runtime asset index is current
 ```
 
-The unit suite currently includes **127 checks**: the reference dataset, fact
+The unit suite currently includes **136 checks**: the reference dataset, fact
 formatting, illustrative motion, the seeded generator, ambient harmony, a
 Kepler-equation solver, Kepler's third law, the vis-viva speed law, equal-area
 sector comparison, the Moon phase model, the real-time pace helpers, and the
@@ -496,7 +498,10 @@ The compendium checks cover all 19 objects (Sun, planets, Moon, deep-sky
 objects): required description/fact fields, style-specific prompts, output
 specifications, negative prompts, procedural recipes, palette validity,
 generated Markdown, the per-object agent prompts, and the agent prompt index.
-The Playwright suite runs **46 scenarios** in desktop and mobile Chromium:
+The asset checks cover the PNG/WebP/JPEG header reader, the runtime manifest
+schema, expected master/runtime dimensions per style, and the shipped
+`assets/objects/manifest.json` index.
+The Playwright suite runs **48 scenarios** in desktop and mobile Chromium:
 the 3D scene and direct picking, deep links, the music toggle and audio state,
 Orbit lab presets/sliders/live
 readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, the
@@ -526,7 +531,9 @@ button, `Escape`, empty-sky dismissal, and label suppression in photo mode. A
 VR check covers the modal notice, its close button, and `Escape`. The
 accessibility scenarios verify the main landmark, the localized skip link and
 its keyboard focus handoff, and 44 px touch targets with no overlap at 390 and
-320 px.
+320 px. The compendium scenario deep-links to Mars, checks the 19-item list and
+four groups, opens the prompt details, switches to Earth and to the Orion
+Nebula (procedural canvas preview), and confirms the tab hides when leaving.
 
 ## Under the hood
 
@@ -562,6 +569,10 @@ The main modules are:
 | [`src/ui/app.ts`](src/ui/app.ts) | Lab modes, controls, readouts, URL state, loading/fallback states |
 | [`src/ui/lessonSpace.ts`](src/ui/lessonSpace.ts) | Asteroid animation behind the glass Lessons window, with reduced-motion handling |
 | [`src/ui/LessonsView.ts`](src/ui/LessonsView.ts) | Lesson and quiz hub, progress dashboard, achievements and unlock notices, reset, four-step player, checks, review screens, and local progress |
+| [`src/ui/CompendiumView.ts`](src/ui/CompendiumView.ts) | In-app Celestial Objects Compendium: grouped object list, live preview (AI asset, texture, or procedural sprite), facts, AI prompt with copy button, recipe, and asset paths |
+| [`src/domain/objectAssets.ts`](src/domain/objectAssets.ts) | Runtime asset manifest schema, validation, and resolver shared by the app and the validator |
+| [`src/domain/imageSize.ts`](src/domain/imageSize.ts) | Header-only PNG, WebP, and JPEG dimension reader used by the asset validator |
+| [`src/domain/nebulaPainter.ts`](src/domain/nebulaPainter.ts) | Shared procedural deep-sky sprite painter for the sky layer and the compendium preview |
 | [`tests/unit/`](tests/unit) | Vitest checks for data and pure helpers |
 | [`tests/e2e/`](tests/e2e) | Playwright browser scenarios |
 
@@ -591,8 +602,18 @@ agent that clones the repository, works on a branch, commits, pushes, and opens
 a pull request). The agent reads the compendium, guide, and catalog itself,
 then creates the master under `art-source/objects/<id>/` (outside the Vite
 public folder, so it is not shipped) plus the runtime asset, manifest, and
-validation report under `assets/objects/<id>/`. An in-app compendium view and
-the procedural object generators will follow on the same catalog.
+validation report under `assets/objects/<id>/`.
+
+The **Compendium** tab in the app lists all 19 objects in four groups. For each
+one it shows a live preview — the generated runtime image when
+`assets/objects/manifest.json` has an entry, otherwise the existing CC BY 4.0
+texture (bodies) or the procedural sprite (deep-sky objects) — plus the
+localized description, facts, the copy-ready AI prompt, negative prompt,
+procedural recipe, and the master/runtime/agent-prompt paths. `pnpm
+assets:validate` checks every `art-source/objects/<id>/manifest.json`, the
+image dimensions and formats, the runtime size budget, and rewrites the compact
+runtime index; with no generated assets yet the index is empty and the app
+falls back to the built-in previews.
 
 The curriculum, progress, achievements, accessibility, and visual-depth pass
 are in place. The next planned stages — a celestial compendium with AI and
@@ -641,7 +662,7 @@ any device, without installation, accounts, ads, or tracking.
 | **v0.13** | Eight constellations, breathing lines, fact cards, photo switch, VR notice | 1 day | Implemented on `main` (release 0.13.0) |
 | **v0.14** | Shared living deep-sky background, realistic photo mode, nine real nebulae | 1 day | Implemented on `main` (release 0.14.0) |
 | **v0.14.1** | Photo mode hides the planet and Moon orbit lines | 1 hour | Implemented on `main` (release 0.14.1) |
-| **v0.15.0** | Celestial compendium, AI image prompts, procedural object recipes | 2–3 days | Planned |
+| **v0.15.0** | Celestial compendium, AI image prompts, procedural object recipes | 2–3 days | Implemented on `main` |
 | **v0.16.0** | Starship: three flight modes, cockpit and left/right porthole views | 3–5 days | Planned |
 | **v0.17.0** | Flight achievements, artifacts, 3–4 unlockable ships, hangar | 2–4 days | Planned |
 | **v0.18.0** | WebXR bridge with head tracking and controllers; projector mode | 1–2 weeks | Planned |

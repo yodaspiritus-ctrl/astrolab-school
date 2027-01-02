@@ -78,6 +78,9 @@
         <button class="mode-button" type="button" data-mode="eclipses" aria-label="Eclipses">
           <span class="mode-label-full">Eclipses</span><span class="mode-label-short" aria-hidden="true">Eclipses</span>
         </button>
+        <button class="mode-button" type="button" data-mode="compendium" aria-label="Compendium">
+          <span class="mode-label-full">Compendium</span><span class="mode-label-short" aria-hidden="true">Catalog</span>
+        </button>
         <button class="mode-button mode-button--lessons" type="button" data-mode="lessons" aria-label="Lessons">
           <span class="mode-label-full">Lessons</span><span class="mode-label-short" aria-hidden="true">Lessons</span>
         </button>
@@ -511,6 +514,15 @@
           hidden
         ></section>
       </div>
+
+      <section
+        id="compendium-frame"
+        class="compendium-frame"
+        aria-label="Celestial objects compendium"
+        hidden
+      >
+        <div id="compendium-view" class="compendium-view"></div>
+      </section>
 
       <div id="interaction-hint" class="interaction-hint" aria-hidden="true">
         <span class="mouse-glyph"></span>

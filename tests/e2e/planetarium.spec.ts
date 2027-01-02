@@ -1357,6 +1357,7 @@ test.describe('AstroLab School accessibility', () => {
         'orbit-lab',
         'moon-phases',
         'eclipses',
+        'compendium',
         'lessons',
       ]) {
         await page.locator(`.mode-button[data-mode="${mode}"]`).click();
@@ -2534,6 +2535,82 @@ test.describe('AstroLab School deep-sky nebulae', () => {
         page.evaluate(() => window.__astrolab?.getConstellationState()?.linesVisible),
       )
       .toBe(true);
+
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('AstroLab School celestial compendium', () => {
+  test('lists all nineteen objects, shows a planet and a nebula, and deep-links', async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    // Deep link straight into the Compendium at Mars.
+    await page.goto('/?lang=en#compendium-mars');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+      .toBe('compendium');
+    expect(await page.evaluate(() => window.__astrolab?.getState().compendiumId)).toBe(
+      'mars',
+    );
+    await expect(page.locator('.compendium-name')).toHaveText('Mars');
+    await expect(page.locator('#compendium-view .compendium-item')).toHaveCount(19);
+    await expect(page.locator('#compendium-view .compendium-group')).toHaveCount(4);
+
+    // The AI prompt details hold the copy-ready English prompt and paths.
+    await page.locator('.compendium-details[open] , .compendium-details').first().evaluate((el) => {
+      if (!el.hasAttribute('open')) el.setAttribute('open', '');
+    });
+    await expect(page.locator('.compendium-prompt').first()).toContainText(
+      'equirectangular',
+    );
+    await expect(page.locator('.compendium-file-list code').first()).toContainText(
+      'art-source/objects/mars',
+    );
+
+    // Pick a planet from the list through the hash and the debug API.
+    const earthItem = page.locator('.compendium-item').filter({ hasText: 'Earth' });
+    await earthItem.click();
+    await expect(page.locator('.compendium-name')).toHaveText('Earth');
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().compendiumId))
+      .toBe('earth');
+    await expect(page).toHaveURL(/#compendium-earth/);
+    await expect(page.locator('.compendium-badge')).toContainText('CC BY');
+
+    // Open a deep-sky object; the preview is a procedural canvas sprite.
+    await page.evaluate(() => window.__astrolab?.openCompendium('m42'));
+    await expect(page.locator('.compendium-name')).toHaveText('Orion Nebula');
+    await expect(page.locator('.compendium-badge')).toContainText('Procedural');
+    await expect(page.locator('.compendium-preview canvas')).toBeVisible();
+    const nonEmpty = await page.evaluate(() => {
+      const canvas = document.querySelector('.compendium-preview canvas') as
+        | HTMLCanvasElement
+        | null;
+      if (!canvas) return false;
+      const data = canvas
+        .getContext('2d')!
+        .getImageData(0, 0, canvas.width, canvas.height).data;
+      for (let i = 0; i < data.length; i += 16) {
+        if (data[i] + data[i + 1] + data[i + 2] > 24) return true;
+      }
+      return false;
+    });
+    expect(nonEmpty).toBe(true);
+
+    // Switching modes hides the compendium and shows the planetarium.
+    await page.locator('button[data-mode="planetarium"]').click();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+      .toBe('planetarium');
+    await expect(page.locator('#compendium-frame')).toBeHidden();
 
     expect(errors).toEqual([]);
   });

@@ -659,6 +659,10 @@ export function isDeepSkyCatalogId(id: CatalogObjectId): id is DeepSkyCatalogId 
   return DEEP_SKY_IDS.has(id);
 }
 
+export function isCatalogObjectId(value: string): value is CatalogObjectId {
+  return (CELESTIAL_CATALOG_IDS as readonly string[]).includes(value);
+}
+
 export function getCatalogEntry(id: CatalogObjectId): CelestialCatalogEntry {
   const entry = CELESTIAL_CATALOG.find((item) => item.id === id);
   if (!entry) throw new Error(`Unknown compendium object: ${id}`);

@@ -16,7 +16,9 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "docs:objects": "node scripts/generate-celestial-doc.mjs",
-    "docs:objects:check": "node scripts/generate-celestial-doc.mjs --check"
+    "docs:objects:check": "node scripts/generate-celestial-doc.mjs --check",
+    "assets:validate": "node scripts/validate-assets.mjs",
+    "assets:validate:check": "node scripts/validate-assets.mjs --check"
   },
   "dependencies": {
     "three": "^0.188.0"

@@ -185,6 +185,18 @@ seed/version, and license in the manifest.
 - **Next for Stage 1:** the in-app Compendium view, the asset
   manifest/validator, and the procedural object generators that render the
   code recipes in the app.
+- **Delivered (2 January 2027, second pass):** the in-app **Compendium** tab
+  (`src/ui/CompendiumView.ts`, `#compendium-<id>` deep links) with all 19
+  objects, live previews, localized facts, the AI prompt with copy button,
+  negative prompt, recipe, and asset paths; the runtime manifest schema and
+  validator (`src/domain/objectAssets.ts`, `src/domain/imageSize.ts`,
+  `scripts/validate-assets.mjs`, `pnpm assets:validate` and
+  `assets:validate:check`) with an empty `assets/objects/manifest.json` index;
+  the shared `src/domain/nebulaPainter.ts`; nine asset unit checks (136 total)
+  and a new browser scenario (48 total).
+- **Next for Stage 1:** the procedural object generators that render the code
+  recipes in the app (the previews currently use the existing textures and the
+  deep-sky painter), and generated screenshots of the Compendium.
 
 ## 5. Stage 2 — Starflight (v0.16.0)
 
