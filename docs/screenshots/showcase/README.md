@@ -1,7 +1,7 @@
 # Publication images
 
 High-resolution captures of the AstroLab School interface for the README,
-presentations, and social posts: the v0.14.0 Solar System labs with the shared
+presentations, and social posts: the v0.14.1 Solar System labs with the shared
 twinkling WebGL star field, the eight nearby constellation figures and nine
 deep-sky nebulae, the four-language interface, the labelled photo-mode switch,
 the VR notice, constellation and nebula fact cards, an interface-free

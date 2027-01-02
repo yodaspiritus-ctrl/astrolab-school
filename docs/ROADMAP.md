@@ -26,8 +26,9 @@ on/off switch, and adds a VR notice that explains the external-headset
 requirement. Release 0.14.0 shares the Planetarium's living WebGL star field
 with every other tab, adds nine real nebulae and a star cluster as procedural
 deep-sky glows with labels and fact cards, and hides the schematic
-constellation lines in photo mode. The application has not yet been publicly
-deployed.
+constellation lines in photo mode. Release 0.14.1 completes that clean photo
+view by hiding the planet and Moon orbit lines as well. The application has
+not yet been publicly deployed.
 Timelines are planning estimates, not commitments. Progress is tracked through
 issues and milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md)
 for what is currently implemented.
@@ -49,6 +50,7 @@ for what is currently implemented.
 | **v0.12** | Nearby stars and three real constellations with hover labels | 1 day | Implemented on `main` (release 0.12.0) |
 | **v0.13** | Eight constellations, breathing lines, fact cards, photo switch, VR notice | 1 day | Implemented on `main` (release 0.13.0) |
 | **v0.14** | Shared living deep-sky background, realistic photo mode, nine real nebulae | 1 day | Implemented on `main` (release 0.14.0) |
+| **v0.14.1** | Photo mode hides the planet and Moon orbit lines | 1 hour | Implemented on `main` (release 0.14.1) |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
 
 ## Short-term goals (6–12 months)
@@ -322,7 +324,8 @@ ready-to-teach methodological materials.
   catalog, distance, apparent size, a description, and a highlight. The same
   close conventions as the constellation card apply.
 - **Honest photo mode** — photo mode hides the schematic constellation lines,
-  glows, and labels, leaving real stars and nebulae against the dark sky.
+  glows, and labels, together with the planet and Moon orbit lines, leaving
+  real stars and nebulae against the dark sky.
 - **Limits** — the nebulae and constellations are a curated educational
   catalog, not a live ephemeris; deep-sky distances and apparent sizes are
   schematic (sizes exaggerated about three times), and there is no seasonal

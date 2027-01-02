@@ -1972,6 +1972,10 @@ test.describe('AstroLab School photo mode', () => {
     expect(
       await page.evaluate(() => window.__astrolab?.getConstellationState()?.linesVisible),
     ).toBe(false);
+    // The planet and Moon orbit lines disappear too.
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().orbitLinesVisible))
+      .toBe(false);
 
     // The whole scene-control cluster fades away and returns on pointer input.
     await expect(controls).toHaveCSS('opacity', '0', { timeout: 5_000 });
@@ -1993,6 +1997,9 @@ test.describe('AstroLab School photo mode', () => {
       .poll(() =>
         page.evaluate(() => window.__astrolab?.getConstellationState()?.linesVisible),
       )
+      .toBe(true);
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().orbitLinesVisible))
       .toBe(true);
 
     await photoSwitch.click();

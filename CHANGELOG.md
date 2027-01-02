@@ -6,6 +6,17 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.14.1] — 2027-01-02
+
+### Fixed
+
+- **Photo mode now hides the planet and Moon orbit lines.** The schematic
+  ellipses around the Sun were still drawn while the rest of the interface and
+  constellation figures were hidden. They now disappear with photo mode and
+  return when it is switched off; the selected-world highlight state is kept.
+- The debug state exposes `orbitLinesVisible` so the browser test can assert
+  that every orbit line is hidden in photo mode and restored afterwards.
+
 ## [0.14.0] — 2027-01-02
 
 ### Added

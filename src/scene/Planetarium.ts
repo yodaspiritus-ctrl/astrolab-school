@@ -228,8 +228,17 @@ export class Planetarium {
       this.setHoveredConstellation(null);
       this.setHoveredDeepSky(null);
     }
+    // Photo mode is the realistic view: the schematic planet and Moon orbit
+    // lines disappear together with the interface and the constellation lines.
+    this.setOrbitLinesVisible(!active);
     this.constellations?.setPhotoMode(active);
     this.deepSkyObjects?.setPhotoMode(active);
+  }
+
+  private setOrbitLinesVisible(visible: boolean): void {
+    for (const view of this.bodyViews.values()) {
+      if (view.orbitLine) view.orbitLine.visible = visible;
+    }
   }
 
   /** Keep a clicked constellation highlighted while its info panel is open. */
@@ -1291,5 +1300,12 @@ export class Planetarium {
 
   debugDeepSkyState(): DeepSkyObjectDebugState | null {
     return this.deepSkyObjects ? this.deepSkyObjects.debugState() : null;
+  }
+
+  /** True when every planet and Moon orbit line is visible. */
+  debugOrbitLinesVisible(): boolean {
+    return [...this.bodyViews.values()].every(
+      (view) => !view.orbitLine || view.orbitLine.visible,
+    );
   }
 }

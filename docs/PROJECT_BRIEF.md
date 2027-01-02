@@ -2,7 +2,7 @@
 
 Public version for partner organizations.
 
-> **Implementation status:** v0.14.0 is implemented and playable locally. The
+> **Implementation status:** v0.14.1 is implemented and playable locally. The
 > four labs, ten mini-lessons, three unit quizzes, and four interface languages
 > are complete, together with progress, achievements, glass lesson windows,
 > keyboard, touch, and mobile accessibility, and twinkling star fields across

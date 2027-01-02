@@ -118,6 +118,8 @@ interface DebugState {
   /** Shared deep-sky background clock; null in the Planetarium. */
   readonly backdropTime: number | null;
   readonly photoMode: boolean;
+  /** False while photo mode hides the schematic planet and Moon orbit lines. */
+  readonly orbitLinesVisible: boolean;
   readonly constellationId: string | null;
   readonly deepSkyId: string | null;
 }
@@ -1673,6 +1675,7 @@ export function createAstroLabApp(): void {
       lessonSpaceAnimating: lessonSpace.animating,
       backdropTime: activeBackdropTime(),
       photoMode,
+      orbitLinesVisible: planetarium?.debugOrbitLinesVisible() ?? false,
       constellationId: state.constellationId,
       deepSkyId: state.deepSkyId,
     }),

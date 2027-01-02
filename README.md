@@ -6,7 +6,7 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.14.0 Nebula** is implemented on `main`. All four
+> **Project status:** **v0.14.1 Nebula** is implemented on `main`. All four
 > labs are playable locally, and the **Lessons** tab includes the full
 > ten-lesson course and three unit quizzes in **English, Spanish, Russian, and
 > Turkish**, with a unified progress summary, daily streaks, a confirmed reset,
@@ -26,7 +26,7 @@ The application is intended to run in any modern browser, with no installation a
 > project is not yet publicly deployed; **v1.0** is the public-launch and
 > teacher-pilot milestone.
 
-![AstroLab School v0.14.0: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
+![AstroLab School v0.14.1: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
 
 *The 3D planetarium. Sizes, distances, positions, and motion are schematic; the
 open fact card uses NASA reference data.*
@@ -77,7 +77,7 @@ Astronomy is one of the most visual subjects in school, yet it is often taught t
 
 As a result, topics from Moon phases to Kepler's laws can become a list of facts to memorize instead of a living picture of the world. AstroLab School aims to make that picture interactive and accessible.
 
-## What you can do in v0.14.0
+## What you can do in v0.14.1
 
 Use the tabs under the header to move between the four labs and the guided **Lessons** section.
 
@@ -138,8 +138,9 @@ Use the tabs under the header to move between the four labs and the guided **Les
   planetary nebulae remain visible at this illustrative scale.
 - **Switch photo mode on or off** — the labelled **Photo mode** switch in the
   lower-right corner hides the top bar, navigation, fact cards, interaction
-  hint, and scene labels, and it hides the schematic constellation lines and
-  glows, leaving real stars and nebulae against the dark sky. Scrolling out
+  hint, and scene labels, and it hides the schematic planet and Moon orbit
+  lines, constellation lines, and glows, leaving real stars and nebulae against
+  the dark sky. Scrolling out
   until the camera reaches its farthest distance turns it on automatically.
   The switch fades away with the rest of the scene controls and returns when
   the pointer moves, the screen is tapped, or a key is pressed; `Escape` turns
