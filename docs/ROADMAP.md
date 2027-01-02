@@ -51,6 +51,10 @@ for what is currently implemented.
 | **v0.13** | Eight constellations, breathing lines, fact cards, photo switch, VR notice | 1 day | Implemented on `main` (release 0.13.0) |
 | **v0.14** | Shared living deep-sky background, realistic photo mode, nine real nebulae | 1 day | Implemented on `main` (release 0.14.0) |
 | **v0.14.1** | Photo mode hides the planet and Moon orbit lines | 1 hour | Implemented on `main` (release 0.14.1) |
+| **v0.15.0** | Celestial compendium, AI image prompts, procedural object recipes | 2–3 days | Planned |
+| **v0.16.0** | Starship: three flight modes, cockpit and left/right porthole views | 3–5 days | Planned |
+| **v0.17.0** | Flight achievements, artifacts, 3–4 unlockable ships, hangar | 2–4 days | Planned |
+| **v0.18.0** | WebXR bridge with head tracking and controllers; projector mode | 1–2 weeks | Planned |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
 
 ## Short-term goals (6–12 months)
@@ -300,8 +304,10 @@ head tracking, controller input, in-world rather than DOM panels, and a
   the web build does not start a VR session. The notice is a placeholder, not
   WebXR support.
 
-The next milestone, v1.0, is public launch with a teacher pilot and
-ready-to-teach methodological materials.
+The next stages — Celestial Compendium (v0.15.0), Starflight (v0.16.0),
+Starfleet rewards (v0.17.0), and the VR/projector bridge (v0.18.0) — are
+planned in [NEXT_STAGES.md](NEXT_STAGES.md). Public launch (v1.0) with a
+teacher pilot and ready-to-teach methodological materials follows them.
 
 ## Deep sky and living backgrounds (release 0.14.0)
 

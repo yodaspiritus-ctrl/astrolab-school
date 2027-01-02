@@ -143,6 +143,11 @@ We believe that:
 | **v0.12** | Nearby stars and three real constellations with hover labels | 1 day |
 | **v0.13** | Eight constellations, breathing lines, fact cards, photo switch, VR notice | 1 day |
 | **v0.14** | Shared living deep-sky background, realistic photo mode, nine real nebulae | 1 day |
+| **v0.14.1** | Photo mode hides the planet and Moon orbit lines | 1 hour |
+| **v0.15.0** | Celestial compendium, AI image prompts, procedural object recipes | 2–3 days |
+| **v0.16.0** | Starship: three flight modes, cockpit and left/right porthole views | 3–5 days |
+| **v0.17.0** | Flight achievements, artifacts, 3–4 unlockable ships, hangar | 2–4 days |
+| **v0.18.0** | WebXR bridge with head tracking and controllers; projector mode | 1–2 weeks |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks |
 
 ## For partners: why support AstroLab School

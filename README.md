@@ -559,10 +559,13 @@ The main modules are:
 | [`tests/e2e/`](tests/e2e) | Playwright browser scenarios |
 
 The curriculum, progress, achievements, accessibility, and visual-depth pass
-are in place. The next milestone is public deployment and a teacher pilot;
-longer-term plans add more lessons, languages, and classroom materials.
-Everything is intended to stay in one browser tab, on any device, without
-installation, accounts, ads, or tracking.
+are in place. The next planned stages — a celestial compendium with AI and
+procedural visual recipes, a three-mode Starship with cockpit and side views,
+and a rewards system with artifacts and ships — are described in
+[docs/NEXT_STAGES.md](docs/NEXT_STAGES.md). Public deployment and a teacher
+pilot remain the v1.0 goal; longer-term plans add more lessons, languages, and
+classroom materials. Everything is intended to stay in one browser tab, on
+any device, without installation, accounts, ads, or tracking.
 
 ## Who it is for
 
@@ -601,6 +604,11 @@ installation, accounts, ads, or tracking.
 | **v0.12** | Nearby stars and three real constellations with hover labels | 1 day | Implemented on `main` (release 0.12.0) |
 | **v0.13** | Eight constellations, breathing lines, fact cards, photo switch, VR notice | 1 day | Implemented on `main` (release 0.13.0) |
 | **v0.14** | Shared living deep-sky background, realistic photo mode, nine real nebulae | 1 day | Implemented on `main` (release 0.14.0) |
+| **v0.14.1** | Photo mode hides the planet and Moon orbit lines | 1 hour | Implemented on `main` (release 0.14.1) |
+| **v0.15.0** | Celestial compendium, AI image prompts, procedural object recipes | 2–3 days | Planned |
+| **v0.16.0** | Starship: three flight modes, cockpit and left/right porthole views | 3–5 days | Planned |
+| **v0.17.0** | Flight achievements, artifacts, 3–4 unlockable ships, hangar | 2–4 days | Planned |
+| **v0.18.0** | WebXR bridge with head tracking and controllers; projector mode | 1–2 weeks | Planned |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list of goals and scientific
