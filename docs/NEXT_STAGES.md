@@ -110,6 +110,12 @@ languages, and Russian summaries can be duplicated in chat for review.
 5. **Asset folder and manifest** — `assets/objects/<id>/` and a small manifest
    consumed by the theme/renderer. Initially empty of AI images; procedural
    recipes provide the default visuals.
+6. **Agent hand-off prompts** — `docs/OBJECT_AGENT_PROMPTS.md` and
+   `docs/agent-prompts/<id>.md`: one self-contained task prompt per object for
+   an AI agent with working-folder access. The prompt names the object, tells
+   the agent to read the compendium/guide/catalog itself, and specifies the
+   image-or-code requirement, output paths, manifest, validation, and the
+   restriction to write only under `assets/objects/<id>/`.
 
 ### 4.3 Image prompt format
 
@@ -161,14 +167,17 @@ file records prompt text, model, seed/version, and license in the manifest.
 
 ### 4.6 Progress
 
-- **Delivered (2 January 2027):** Batch 1 canonical catalog
-  (`src/data/celestialCatalog.ts`), generated `docs/CELESTIAL_OBJECTS.md` for
-  the Sun and eight planets, `docs/OBJECT_PROMPT_GUIDE.md`, the Vite-backed
-  generator (`scripts/generate-celestial-doc.mjs`, `pnpm docs:objects` and
-  `docs:objects:check`), and six unit checks. The unit suite is at 126 checks.
-- **Next for Stage 1:** Batch 2 (Moon + nine deep-sky objects), the in-app
-  Compendium view, the asset manifest/validator, and the procedural object
-  generators that render the code recipes.
+- **Delivered (2 January 2027):** both batches — Sun, eight planets, Moon, and
+  nine deep-sky objects — in the canonical catalog
+  (`src/data/celestialCatalog.ts`), the generated
+  `docs/CELESTIAL_OBJECTS.md`, `docs/OBJECT_PROMPT_GUIDE.md`,
+  `docs/OBJECT_AGENT_PROMPTS.md` plus 19 per-object files in
+  `docs/agent-prompts/`, the Vite-backed generator (`scripts/generate-celestial-doc.mjs`,
+  `pnpm docs:objects` and `docs:objects:check`), and seven unit checks. The
+  unit suite is at 127 checks.
+- **Next for Stage 1:** the in-app Compendium view, the asset
+  manifest/validator, and the procedural object generators that render the
+  code recipes in the app.
 
 ## 5. Stage 2 — Starflight (v0.16.0)
 

@@ -8,23 +8,32 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- **Celestial Objects Compendium, Batch 1.** The canonical
-  `src/data/celestialCatalog.ts` now documents the Sun and the eight planets
-  with a copy-ready English image prompt (flat 2:1 equirectangular texture
-  map), a negative prompt, output specifications, and a deterministic
-  procedural code recipe (maps, geometry/material, palette, noise layers,
-  animation, performance, and the existing CC BY 4.0 fallback texture).
+- **Celestial Objects Compendium, complete.** The canonical
+  `src/data/celestialCatalog.ts` now documents all 19 objects: the Sun, the
+  eight planets, the Moon, and the nine deep-sky objects (M42, M1, M45, M8,
+  M16, M17, M57, M27, M97). Every entry has a copy-ready English image prompt,
+  a negative prompt, output specifications, and a deterministic procedural
+  code recipe. Sun/planets/Moon target flat 2:1 equirectangular maps; deep-sky
+  objects use a separate square-sprite style on a pure black background for
+  additive blending.
 - **Generated `docs/CELESTIAL_OBJECTS.md`.** Built from the catalog plus the
-  localized body descriptions and facts; Batch 2 (Moon and the nine deep-sky
-  objects) is listed as planned. The shared style, file naming, manifest,
-  licensing, and validation rules live in `docs/OBJECT_PROMPT_GUIDE.md`.
+  localized body and deep-sky descriptions and facts. The shared style, file
+  naming, manifest, licensing, and validation rules live in
+  `docs/OBJECT_PROMPT_GUIDE.md`.
+- **Agent hand-off prompts.** `docs/OBJECT_AGENT_PROMPTS.md` and one
+  copy-ready file per object in `docs/agent-prompts/<id>.md` tell an AI agent
+  with workspace access to read the compendium, guide, and catalog itself, then
+  either generate the image or render the procedural recipe with code. The
+  agent writes the master, runtime asset, `manifest.json`, and `report.md`
+  under `assets/objects/<id>/` and changes nothing else. The same prompt is
+  designed to work across different image-capable and code-capable models.
 - **Compendium tooling.** `scripts/generate-celestial-doc.mjs` and the
   `pnpm docs:objects` / `pnpm docs:objects:check` commands keep the Markdown in
   sync with the catalog.
-- **Compendium unit checks.** Six checks cover the Sun + eight-planet catalog,
-  required prompt/recipe fields, science cues, and the generated Markdown
-  containing every description, prompt, fact, and fallback. The unit suite
-  grows from 120 to **126 checks**.
+- **Compendium unit checks.** Seven checks cover all 19 objects, style-specific
+  prompts/recipes, science cues, generated Markdown, the agent prompts and
+  index, and the complete style assignment. The unit suite grows from 120 to
+  **127 checks**.
 - The next-stage plan now records the confirmed decisions: Batch 1 starts with
   the Sun and planets; the Starship is a separate quiz-gated tab with a preview
   unlock; hovering uses cheap relative parallax; warp energy is a hold-to-burn

@@ -6,6 +6,18 @@ assets, and how those assets enter the codebase. The per-object prompts live in
 into [`CELESTIAL_OBJECTS.md`](CELESTIAL_OBJECTS.md); do not edit prompts in the
 Markdown by hand.
 
+## Agent hand-off (one prompt per object)
+
+To delegate an object to an AI agent that has access to this working folder,
+use [`OBJECT_AGENT_PROMPTS.md`](OBJECT_AGENT_PROMPTS.md), or the matching file
+in [`agent-prompts/<id>.md`](agent-prompts/). Each block is self-contained: it
+names the object and then tells the agent to read the object's entry in this
+compendium, the style guide, and the catalog, so the full style text and
+description live in one place. The prompt works with image-capable and
+code-capable agents: if the agent lacks an image-generation tool it must render
+the procedural recipe with code instead of stopping. It writes only under
+`assets/objects/<id>/` and returns a manifest and validation report.
+
 ## Goal
 
 Two visual layers, one catalog:
@@ -21,10 +33,9 @@ Two visual layers, one catalog:
 
 | Object class | Target asset | Master size | Runtime asset |
 |---|---|---|---|
-| Sun and planets (Batch 1) | Flat 2:1 equirectangular surface map, full 360° × 180°, seamless left/right, north pole at the top | 4096 × 2048 px | 2048 × 1024 WebP |
+| Sun, planets, and Moon | Flat 2:1 equirectangular surface map, full 360° × 180°, seamless left/right, north pole at the top | 4096 × 2048 px | 2048 × 1024 WebP |
 | Sun corona (optional) | Soft square sprite on transparent/black | 1024 × 1024 px | 512 × 512 WebP |
-| Moon (Batch 2) | Flat 2:1 equirectangular surface map | 4096 × 2048 px | 2048 × 1024 WebP |
-| Deep-sky objects (Batch 2) | Soft square sprite on a dark background | 2048 × 2048 px | 1024 × 1024 WebP |
+| Deep-sky objects | Soft square sprite on a pure black background, centered, additive in the app | 2048 × 2048 px | 1024 × 1024 WebP |
 | Ships (Stage 3) | Three-quarter beauty render plus a clean side profile on transparent/black | 2048 × 2048 px | WebP + SVG emblem |
 
 Equirectangular maps are **flat rectangular texture maps**, not pictures of a
@@ -70,15 +81,19 @@ map”, or “Green or purple cast on Neptune”.
 
 ## File naming and manifest
 
-Place generated masters under `assets/objects/<id>/` (the `id` from the
-catalog) with descriptive names, for example:
+Place generated files under `assets/objects/<id>/` (the `id` from the catalog).
+The generated agent prompts use these exact names:
 
 ```
-assets/objects/sun/photosphere-master-4096x2048.png
-assets/objects/sun/photosphere-runtime-2048x1024.webp
-assets/objects/jupiter/albedo-runtime-2048x1024.webp
-assets/objects/saturn/ring-runtime.png
+assets/objects/sun/sun-photosphere-master-4096x2048.png
+assets/objects/sun/sun-photosphere-runtime-2048x1024.webp
+assets/objects/jupiter/jupiter-albedo-master-4096x2048.png
+assets/objects/jupiter/jupiter-albedo-runtime-2048x1024.webp
+assets/objects/moon/moon-albedo-master-4096x2048.png
+assets/objects/m42/m42-sprite-master-2048x2048.png
+assets/objects/m42/m42-sprite-runtime-1024x1024.webp
 assets/objects/<id>/manifest.json
+assets/objects/<id>/report.md
 ```
 
 Each manifest records the asset type, source (`procedural`, `ai`, or
@@ -89,12 +104,15 @@ approved manifest entry and falls back to the procedural recipe otherwise.
 
 ## Validation checklist
 
-- Dimensions exactly match the table and aspect ratio is 2:1 for surface maps.
-- Left and right strips are visually continuous when wrapped; no duplicated
-  continents on both edges.
-- No text, watermark, border, black background, terminator, or lens flare.
-- Surface maps have even illumination; color and value stay within the
-  object’s palette (no fantasy neon).
+- Dimensions exactly match the table; 2:1 aspect for surface maps and square
+  for deep-sky sprites.
+- Surface maps: left and right strips are visually continuous when wrapped; no
+  duplicated continents on both edges; no black background, terminator, or
+  stars.
+- Deep-sky sprites: pure black background, object centered with an even margin,
+  soft fade, no frame, telescope, unrelated stars, planets, or spacecraft.
+- No text, watermark, border, or lens flare anywhere.
+- Color and value stay within the object’s palette (no fantasy neon).
 - The corner cases from the object’s negative prompt are absent.
 - Runtime WebP stays within the performance budget; masters are not shipped.
 - The compendium and in-app preview show the new map as soon as the manifest is

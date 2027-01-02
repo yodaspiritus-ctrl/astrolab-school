@@ -1,33 +1,85 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outputPath = path.join(repoRoot, 'docs', 'CELESTIAL_OBJECTS.md');
+const docsDir = path.join(repoRoot, 'docs');
+const agentDir = path.join(docsDir, 'agent-prompts');
+const compendiumPath = path.join(docsDir, 'CELESTIAL_OBJECTS.md');
+const agentIndexPath = path.join(docsDir, 'OBJECT_AGENT_PROMPTS.md');
 const checkOnly = process.argv.includes('--check');
-
-const BATCH_2 = [
-  'Moon',
-  'Orion Nebula (M42)',
-  'Crab Nebula (M1)',
-  'Pleiades (M45)',
-  'Lagoon Nebula (M8)',
-  'Eagle Nebula (M16)',
-  'Omega Nebula (M17)',
-  'Ring Nebula (M57)',
-  'Dumbbell Nebula (M27)',
-  'Owl Nebula (M97)',
-];
 
 function escapeTable(value) {
   return String(value).replace(/\|/g, '\\|').replace(/\n/g, ' ');
 }
 
-function buildMarkdown({ catalog, bodiesModule, factsModule }) {
-  const entries = catalog.CELESTIAL_CATALOG;
-  const lines = [];
+function formatNumber(value, maximumFractionDigits = 0) {
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits }).format(value);
+}
 
+function formatRa(hours) {
+  const wholeHours = Math.floor(hours);
+  const minutes = (hours - wholeHours) * 60;
+  return `${wholeHours}h ${minutes.toFixed(1)}m`;
+}
+
+function formatDec(degrees) {
+  const sign = degrees < 0 ? '−' : '+';
+  const absolute = Math.abs(degrees);
+  const wholeDegrees = Math.floor(absolute);
+  const minutes = Math.round((absolute - wholeDegrees) * 60);
+  return `${sign}${wholeDegrees}° ${String(minutes).padStart(2, '0')}′`;
+}
+
+function getObjectInfo({ catalog, bodiesModule, factsModule, deepSkyObjects, english }) {
+  return catalog.CELESTIAL_CATALOG.map((entry) => {
+    if (catalog.isDeepSkyCatalogId(entry.id)) {
+      const object = deepSkyObjects.find((item) => item.id === entry.id);
+      if (!object) throw new Error(`No deep-sky data for ${entry.id}`);
+      const name = english[`deepSky.${entry.id}`];
+      const description = english[`deepSky.${entry.id}.description`];
+      const highlight = english[`deepSky.${entry.id}.highlight`];
+      if (!name || !description || !highlight) {
+        throw new Error(`Missing English deep-sky text for ${entry.id}`);
+      }
+      return {
+        entry,
+        kind: 'deep-sky',
+        name,
+        description,
+        highlight,
+        facts: [
+          { label: 'Type', value: entry.kindLabel },
+          { label: 'Catalog', value: object.catalog },
+          {
+            label: 'Distance',
+            value: `${formatNumber(object.distanceLy, 0)} light-years`,
+          },
+          {
+            label: 'Apparent size',
+            value: `${formatNumber(object.angularSizeArcMin, 2)} arcmin`,
+          },
+          { label: 'Right ascension', value: formatRa(object.raHours) },
+          { label: 'Declination', value: formatDec(object.decDeg) },
+        ],
+      };
+    }
+    const body = bodiesModule.getBody(entry.id);
+    if (!body) throw new Error(`No body data for ${entry.id}`);
+    return {
+      entry,
+      kind: 'body',
+      name: body.name,
+      description: body.description,
+      highlight: body.highlight,
+      facts: factsModule.getFacts(body, 'en'),
+    };
+  });
+}
+
+function buildCompendium({ catalog, infos }) {
+  const lines = [];
   lines.push('# Celestial Objects Compendium');
   lines.push('');
   lines.push(
@@ -35,14 +87,13 @@ function buildMarkdown({ catalog, bodiesModule, factsModule }) {
   );
   lines.push('');
   lines.push(
-    'This is the working compendium of the celestial objects shown in AstroLab School. **Batch 1** covers the Sun and the eight planets, starting with the Sun. Descriptions, highlights, and numeric facts come from the existing localized app catalog; the AI prompts, output specifications, and procedural recipes are stored next to them in the canonical catalog. **Batch 2** (Moon and the nine deep-sky objects) will be appended through the same schema.',
+    'The complete compendium of celestial objects shown in AstroLab School: the **Sun**, the **eight planets**, the **Moon**, and the **nine deep-sky objects** (seven nebulae, the Crab Nebula, and the Pleiades). Descriptions, highlights, and numeric facts come from the existing localized app catalog; the AI prompts, output specifications, and procedural recipes are stored in the canonical catalog.',
   );
   lines.push('');
   lines.push('## Contents');
   lines.push('');
-  entries.forEach((entry, index) => {
-    const body = bodiesModule.getBody(entry.id);
-    lines.push(`${index + 1}. [${body.name}](#${entry.id})`);
+  infos.forEach((info, index) => {
+    lines.push(`${index + 1}. [${info.name}](#${info.entry.id})`);
   });
   lines.push('');
   lines.push('## How to use the prompts');
@@ -51,36 +102,53 @@ function buildMarkdown({ catalog, bodiesModule, factsModule }) {
     '- Every prompt below is copy-ready and written in English (image models follow English best). Paste the block under “Image prompt” into the generator, then apply the matching negative prompt if the tool supports one.',
   );
   lines.push(
-    '- The target is a **flat 2:1 equirectangular surface map** at 4096×2048, which can be wrapped directly onto a sphere in the app. Do not request a spherical render with a black background; that cannot be wrapped.',
+    '- **Sun, Mercury–Neptune, and the Moon** target a **flat 2:1 equirectangular surface map** at 4096×2048, wrapped onto a sphere in the app.',
   );
   lines.push(
-    '- Keep the generated master outside the runtime bundle; derive a 2048×1024 WebP for the application and record the model, prompt, seed/version, and license in the object asset manifest.',
+    '- **Deep-sky objects** (M42, M1, M45, M8, M16, M17, M57, M27, M97) target a **square soft sprite** at 2048×2048 on a pure black background, blended additively over the star field.',
   );
   lines.push(
-    '- The **Procedural recipe (code)** is the deterministic fallback and the “code path” for each object. It describes what to generate without AI: maps, geometry/material, palette, noise layers, animation, performance, and the existing texture used until a replacement passes review.',
+    '- Keep the generated master outside the runtime bundle; derive the smaller runtime WebP for the application and record the model, prompt, seed/version, and license in the object asset manifest.',
   );
   lines.push(
-    '- The full prompt style guide is in [`OBJECT_PROMPT_GUIDE.md`](OBJECT_PROMPT_GUIDE.md). Batch 2 entries are listed at the end.',
+    '- The **Procedural recipe (code)** is the deterministic fallback and the “code path” for each object: maps, geometry/material, palette, noise layers, animation, performance, and the existing fallback asset.',
+  );
+  lines.push(
+    '- To hand a job to an AI agent with access to this working folder, use the per-object prompt in [`docs/OBJECT_AGENT_PROMPTS.md`](OBJECT_AGENT_PROMPTS.md) (one prompt per object, also available as `docs/agent-prompts/<id>.md`). The agent reads this compendium and the style guide itself.',
+  );
+  lines.push(
+    '- The full prompt style guide is in [`OBJECT_PROMPT_GUIDE.md`](OBJECT_PROMPT_GUIDE.md).',
   );
   lines.push('');
-  lines.push('## Shared style (every planet map)');
+  lines.push('## Shared style — equirectangular maps');
   lines.push('');
   lines.push('```text');
   lines.push(catalog.EQUIRECTANGULAR_MAP_STYLE);
   lines.push('```');
   lines.push('');
-  lines.push('## Shared negative prompt');
+  lines.push('## Shared negative prompt — equirectangular maps');
   lines.push('');
   lines.push('```text');
   lines.push(catalog.SHARED_NEGATIVE_PROMPT);
   lines.push('```');
   lines.push('');
+  lines.push('## Shared style — deep-sky sprites');
+  lines.push('');
+  lines.push('```text');
+  lines.push(catalog.DEEP_SKY_SPRITE_STYLE);
+  lines.push('```');
+  lines.push('');
+  lines.push('## Shared negative prompt — deep-sky sprites');
+  lines.push('');
+  lines.push('```text');
+  lines.push(catalog.SHARED_DEEP_SKY_NEGATIVE_PROMPT);
+  lines.push('```');
+  lines.push('');
 
-  for (const entry of entries) {
-    const body = bodiesModule.getBody(entry.id);
-    if (!body) throw new Error(`Catalog id ${entry.id} has no body entry`);
-    const facts = factsModule.getFacts(body, 'en');
-    lines.push(`## ${body.name}`);
+  for (const info of infos) {
+    const { entry } = info;
+    const files = catalog.getAssetFileNames(entry);
+    lines.push(`## ${info.name}`);
     lines.push('');
     lines.push(
       `**ID:** \`${entry.id}\` · **Class:** ${entry.kindLabel} · **Where in the app:** ${entry.location}`,
@@ -88,15 +156,15 @@ function buildMarkdown({ catalog, bodiesModule, factsModule }) {
     lines.push('');
     lines.push('**Description (English):**');
     lines.push('');
-    lines.push(body.description);
+    lines.push(info.description);
     lines.push('');
-    lines.push(`**Did you know?** ${body.highlight}`);
+    lines.push(`**Did you know?** ${info.highlight}`);
     lines.push('');
     lines.push('**Facts**');
     lines.push('');
     lines.push('| Fact | Value |');
     lines.push('|---|---|');
-    for (const fact of facts) {
+    for (const fact of info.facts) {
       lines.push(`| ${escapeTable(fact.label)} | ${escapeTable(fact.value)} |`);
     }
     lines.push('');
@@ -116,6 +184,12 @@ function buildMarkdown({ catalog, bodiesModule, factsModule }) {
     lines.push('');
     lines.push(entry.prompt.output);
     lines.push('');
+    lines.push('### Asset file names');
+    lines.push('');
+    lines.push(`- Master: \`assets/objects/${entry.id}/${files.master}\``);
+    lines.push(`- Runtime: \`assets/objects/${entry.id}/${files.runtime}\``);
+    lines.push(`- Agent prompt: \`docs/agent-prompts/${entry.id}.md\``);
+    lines.push('');
     lines.push('### Procedural recipe (code)');
     lines.push('');
     lines.push('```text');
@@ -133,23 +207,109 @@ function buildMarkdown({ catalog, bodiesModule, factsModule }) {
     lines.push('');
   }
 
-  lines.push('## Batch 2 (planned)');
+  lines.push('## Style assignment');
   lines.push('');
-  lines.push(
-    'The following objects are planned for the next batch and are not yet in the catalog:',
-  );
+  lines.push('**Equirectangular maps (2:1, 4096×2048 master):** Sun, Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Moon.');
   lines.push('');
-  for (const name of BATCH_2) lines.push(`- ${name}`);
-  lines.push('');
-  lines.push(
-    'Batch 2 will use the same fields. The Moon will get an equirectangular map and a short procedural crater recipe; deep-sky objects will use square soft sprites on a dark background instead of equirectangular maps, with their own shared style wrapper and negative prompt.',
-  );
+  lines.push('**Square sprites (2048×2048 master, additive):** Orion (M42), Crab (M1), Pleiades (M45), Lagoon (M8), Eagle (M16), Omega (M17), Ring (M57), Dumbbell (M27), Owl (M97).');
   lines.push('');
   lines.push('## Seeing the Russian content');
   lines.push('');
   lines.push(
-    'The in-app descriptions and facts already exist in English, Spanish, Russian, and Turkish. The Markdown compendium is kept in English for the project documentation and image prompts; a Russian summary of this batch can be duplicated in chat for review, and the app will show the Russian descriptions from the existing locale files.',
+    'The in-app descriptions and facts already exist in English, Spanish, Russian, and Turkish. The Markdown compendium is kept in English for the project documentation and image prompts; Russian summaries can be duplicated in chat for review, and the app shows the Russian descriptions from the existing locale files.',
   );
+  return `${lines.join('\n')}\n`;
+}
+
+function buildAgentPrompt(info, catalog) {
+  const { entry, kind, name } = info;
+  const files = catalog.getAssetFileNames(entry);
+  const isSprite = entry.prompt.style === 'deep-sky-sprite';
+  const lines = [];
+
+  lines.push('You are working inside the AstroLab School repository. You have access to the current working folder. Your task is to produce the visual asset for ONE celestial object and then stop. Do not modify anything outside `assets/objects/' + entry.id + '/`.');
+  lines.push('');
+  lines.push('TARGET OBJECT');
+  lines.push(`- Name: ${name}`);
+  lines.push(`- Object id: \`${entry.id}\``);
+  lines.push(`- Asset kind: ${isSprite ? 'square deep-sky sprite (soft object on black, additive in the app)' : 'flat 2:1 equirectangular surface map (texture wrapped on a sphere in the app)'}`);
+  lines.push('');
+  lines.push('READ FIRST (these files are the source of truth; do not rely on memory or invent details)');
+  lines.push(`- \`docs/CELESTIAL_OBJECTS.md\` — find and read the section "## ${name}".`);
+  lines.push('- `docs/OBJECT_PROMPT_GUIDE.md` — follow every rule on style, formats, naming, validation, and licensing.');
+  lines.push(`- \`src/data/celestialCatalog.ts\` — find the entry with id \`${entry.id}\`; use its prompt, negative prompt, output spec, and procedural recipe.`);
+  if (kind === 'body') {
+    lines.push('- `src/data/bodies.ts` — the existing description and reference facts for this object.');
+  } else {
+    lines.push('- `src/data/deepSky.ts` — the catalog entry for this object (type, coordinates, distance, apparent size).');
+  }
+  lines.push('- If you cannot read these files, stop and ask for access to the repository folder instead of guessing.');
+  lines.push('');
+  lines.push('PRODUCE');
+  if (isSprite) {
+    lines.push('- A square soft sprite on a pure black background: master 2048×2048 px PNG (sRGB), runtime derivative 1024×1024 px WebP for additive blending.');
+    lines.push('- Use the exact Image prompt and Negative prompt from the compendium entry. The object must be centered, fill about 75–80% of the frame with an even margin, and fade smoothly into black.');
+  } else {
+    lines.push('- A flat 2:1 equirectangular surface map: master 4096×2048 px PNG (sRGB), runtime derivative 2048×1024 px WebP.');
+    lines.push('- Use the exact Image prompt and Negative prompt from the compendium entry. Neutral even lighting, no black background, no stars, no terminator, left and right edges must wrap seamlessly.');
+  }
+  lines.push('');
+  lines.push('HOW TO MAKE IT');
+  lines.push('- If you have an image-generation tool, generate the master from the object prompt, applying the negative prompt if the tool supports it. Iterate until it passes validation.');
+  lines.push('- If you have no image-generation tool, do NOT stop and do NOT use a stock, web, or random image. Render the asset with code following the "Procedural recipe (code)" for this object (Python/Node/Canvas/shader or any local renderer you can run), and state clearly that it is code-made.');
+  lines.push('- Do not use the existing files in `assets/textures/` as your generated output; those CC BY 4.0 files are only the app fallback.');
+  lines.push('- Do not invent extra objects, labels, borders, spacecraft, or text. Do not edit app source, the catalog, generated docs, tests, or other assets.');
+  lines.push('');
+  lines.push('SAVE (create folders if needed; write only here)');
+  lines.push(`- \`assets/objects/${entry.id}/${files.master}\` — master image.`);
+  lines.push(`- \`assets/objects/${entry.id}/${files.runtime}\` — runtime derivative.`);
+  lines.push(`- \`assets/objects/${entry.id}/manifest.json\` — include: objectId, objectName, assetKind, masterFile, runtimeFile, dimensions, aspectRatio, source ("ai" or "procedural"), modelOrTool, modelVersion, promptUsed, negativePromptUsed, seedOrAttempt, generatedAtUtc, licenseOrUsageNote, validation (the checks and their results).`);
+  lines.push(`- \`assets/objects/${entry.id}/report.md\` — short summary of what you made, how, which tools you used, and the validation results.`);
+  lines.push('');
+  lines.push('VALIDATE (iterate until every check passes; report anything you could not verify)');
+  if (isSprite) {
+    lines.push('- Exact 2048×2048 master and 1024×1024 runtime, square aspect; pure black background; object centered with even margin, filling about 75–80%; no border, frame, text, watermark, telescope, unrelated star field, planets, or spacecraft; the object’s distinctive structure and colors are present; the negative-prompt items are absent.');
+  } else {
+    lines.push('- Exact 4096×2048 master and 2048×1024 runtime, 2:1 aspect; left and right edges wrap with no visible seam; no text, labels, watermark, border, black space, star field, terminator, or unrelated moons/rings; the object’s palette and subject match the prompt; the negative-prompt items are absent.');
+  }
+  lines.push('- Check the file format and runtime file size; keep runtime derivatives optimized.');
+  lines.push('');
+  lines.push('STOP CONDITION');
+  lines.push('When the files above exist and validation passes, stop. Do not start another object, do not update the app, and do not regenerate any documentation.');
+  lines.push('');
+  lines.push('FINAL RESPONSE');
+  lines.push('Return a short summary: object, source (ai or procedural), master/runtime file paths and dimensions, manifest path, validation results (pass/fail per check), and any caveats.');
+  lines.push('');
+  lines.push('Begin now.');
+  return `${lines.join('\n')}\n`;
+}
+
+function buildAgentIndex({ catalog, infos }) {
+  const lines = [];
+  lines.push('# Celestial Objects — Agent Task Prompts');
+  lines.push('');
+  lines.push(
+    '> Generated from [`src/data/celestialCatalog.ts`](../src/data/celestialCatalog.ts) by [`scripts/generate-celestial-doc.mjs`](../scripts/generate-celestial-doc.mjs). Do not edit this file by hand.',
+  );
+  lines.push('');
+  lines.push(
+    'Each block below is a **self-contained task prompt for an AI agent with access to this repository folder**. Paste one block into the agent, or send the matching file in [`docs/agent-prompts/`](agent-prompts/). The agent is told to read the object entry in [`CELESTIAL_OBJECTS.md`](CELESTIAL_OBJECTS.md), the style guide [`OBJECT_PROMPT_GUIDE.md`](OBJECT_PROMPT_GUIDE.md), and the catalog itself, then create the master and runtime image under `assets/objects/<id>/` with a manifest and validation report. The prompts work with different image-capable or code-capable agents: if the agent has an image-generation tool it makes the picture; if not, it renders the procedural recipe with code instead of stopping.',
+  );
+  lines.push('');
+  lines.push('The task prompt deliberately does **not** duplicate the full style text or description: the agent reads them from the files. It also forbids changes outside `assets/objects/<id>/`, so the app, catalog, and generated documents stay untouched until you review the asset.');
+  lines.push('');
+  lines.push('## Object prompts');
+  lines.push('');
+  for (const info of infos) {
+    const { entry, name } = info;
+    lines.push(`### ${name} (\`${entry.id}\`)`);
+    lines.push('');
+    lines.push('```text');
+    lines.push(buildAgentPrompt(info, catalog).trimEnd());
+    lines.push('```');
+    lines.push('');
+  }
+  while (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
   return `${lines.join('\n')}\n`;
 }
 
@@ -165,22 +325,59 @@ try {
   const catalog = await server.ssrLoadModule('/src/data/celestialCatalog.ts');
   const bodiesModule = await server.ssrLoadModule('/src/data/bodies.ts');
   const factsModule = await server.ssrLoadModule('/src/domain/facts.ts');
-  const markdown = buildMarkdown({ catalog, bodiesModule, factsModule });
+  const deepSkyModule = await server.ssrLoadModule('/src/data/deepSky.ts');
+  const english = JSON.parse(
+    await readFile(path.join(repoRoot, 'src/i18n/locales/en.json'), 'utf8'),
+  );
+
+  const infos = getObjectInfo({
+    catalog,
+    bodiesModule,
+    factsModule,
+    deepSkyObjects: deepSkyModule.DEEP_SKY_OBJECTS,
+    english,
+  });
+  const compendium = buildCompendium({ catalog, infos });
+  const agentIndex = buildAgentIndex({ catalog, infos });
+  const agentFiles = infos.map((info) => ({
+    id: info.entry.id,
+    content: buildAgentPrompt(info, catalog),
+  }));
+
+  const generated = [
+    { file: compendiumPath, content: compendium },
+    { file: agentIndexPath, content: agentIndex },
+    ...agentFiles.map(({ id, content }) => ({
+      file: path.join(agentDir, `${id}.md`),
+      content,
+    })),
+  ];
 
   if (checkOnly) {
-    const existing = await readFile(outputPath, 'utf8').catch(() => '');
-    if (existing !== markdown) {
-      console.error(
-        'docs/CELESTIAL_OBJECTS.md is stale. Run `node scripts/generate-celestial-doc.mjs`.',
-      );
+    let stale = false;
+    for (const { file, content } of generated) {
+      const existing = await readFile(file, 'utf8').catch(() => '');
+      if (existing !== content) {
+        console.error(
+          `${path.relative(repoRoot, file)} is stale. Run \`node scripts/generate-celestial-doc.mjs\`.`,
+        );
+        stale = true;
+      }
+    }
+    if (stale) {
       process.exitCode = 1;
     } else {
-      console.log('docs/CELESTIAL_OBJECTS.md is up to date.');
+      console.log(
+        `Generated object docs and ${agentFiles.length} agent prompts are up to date.`,
+      );
     }
   } else {
-    await writeFile(outputPath, markdown, 'utf8');
+    await mkdir(agentDir, { recursive: true });
+    for (const { file, content } of generated) {
+      await writeFile(file, content, 'utf8');
+    }
     console.log(
-      `wrote docs/CELESTIAL_OBJECTS.md (${catalog.CELESTIAL_CATALOG.length} objects)`,
+      `wrote docs/CELESTIAL_OBJECTS.md, docs/OBJECT_AGENT_PROMPTS.md, and ${agentFiles.length} prompts (${infos.length} objects)`,
     );
   }
 } finally {

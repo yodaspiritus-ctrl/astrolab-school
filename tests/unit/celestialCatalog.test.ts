@@ -1,27 +1,46 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   CELESTIAL_CATALOG,
   CELESTIAL_CATALOG_IDS,
+  DEEP_SKY_SPRITE_STYLE,
   EQUIRECTANGULAR_MAP_STYLE,
+  SHARED_DEEP_SKY_NEGATIVE_PROMPT,
   SHARED_NEGATIVE_PROMPT,
-  asBodyId,
+  getAssetFileNames,
   getCatalogEntry,
   getFullPrompt,
   getNegativePrompt,
+  isDeepSkyCatalogId,
 } from '../../src/data/celestialCatalog';
 import { getBody } from '../../src/data/bodies';
+import { DEEP_SKY_OBJECTS } from '../../src/data/deepSky';
 import { getFacts } from '../../src/domain/facts';
+import en from '../../src/i18n/locales/en.json';
 
 const docPath = fileURLToPath(
   new URL('../../docs/CELESTIAL_OBJECTS.md', import.meta.url),
 );
+const agentIndexPath = fileURLToPath(
+  new URL('../../docs/OBJECT_AGENT_PROMPTS.md', import.meta.url),
+);
+const agentDir = fileURLToPath(new URL('../../docs/agent-prompts/', import.meta.url));
 const doc = readFileSync(docPath, 'utf8');
+const agentIndex = readFileSync(agentIndexPath, 'utf8');
 
-describe('celestial compendium catalog (Batch 1)', () => {
-  it('covers the Sun and eight planets, with the Sun first', () => {
-    expect(CELESTIAL_CATALOG_IDS).toEqual([
+function objectName(id: string): string {
+  if (isDeepSkyCatalogId(id as never)) {
+    const value = (en as Record<string, string>)[`deepSky.${id}`];
+    if (!value) throw new Error(`Missing English name for ${id}`);
+    return value;
+  }
+  return getBody(id as never).name;
+}
+
+describe('celestial compendium catalog', () => {
+  it('covers the Sun, eight planets, Moon, and nine deep-sky objects in order', () => {
+    const expected = [
       'sun',
       'mercury',
       'venus',
@@ -31,99 +50,171 @@ describe('celestial compendium catalog (Batch 1)', () => {
       'saturn',
       'uranus',
       'neptune',
-    ]);
-    expect(CELESTIAL_CATALOG).toHaveLength(9);
+      'moon',
+      'm42',
+      'm1',
+      'm45',
+      'm8',
+      'm16',
+      'm17',
+      'm57',
+      'm27',
+      'm97',
+    ];
+    expect(CELESTIAL_CATALOG_IDS).toEqual(expected);
+    expect(CELESTIAL_CATALOG).toHaveLength(19);
     expect(CELESTIAL_CATALOG[0]?.id).toBe('sun');
-    expect(new Set(CELESTIAL_CATALOG_IDS).size).toBe(9);
+    expect(new Set(CELESTIAL_CATALOG_IDS).size).toBe(19);
+    for (const id of ['m42', 'm1', 'm45', 'm8', 'm16', 'm17', 'm57', 'm27', 'm97'] as const) {
+      expect(isDeepSkyCatalogId(id)).toBe(true);
+    }
+    expect(isDeepSkyCatalogId('sun')).toBe(false);
+    expect(isDeepSkyCatalogId('moon')).toBe(false);
   });
 
-  it('maps every entry onto a body with a description, highlight, and facts', () => {
+  it('maps every entry onto a body or deep-sky description with facts', () => {
     for (const entry of CELESTIAL_CATALOG) {
-      const body = getBody(entry.id);
-      expect(body.name.length).toBeGreaterThan(0);
-      expect(body.description.length).toBeGreaterThan(40);
-      expect(body.highlight.length).toBeGreaterThan(10);
-      expect(getFacts(body, 'en').length).toBeGreaterThanOrEqual(3);
-      expect(asBodyId(entry.id)).toBe(entry.id);
       expect(getCatalogEntry(entry.id)).toBe(entry);
+      if (isDeepSkyCatalogId(entry.id)) {
+        const object = DEEP_SKY_OBJECTS.find((item) => item.id === entry.id);
+        expect(object).toBeDefined();
+        expect(entry.kindLabel).toBe(
+          (en as Record<string, string>)[`deepSky.kind.${object?.kind}`],
+        );
+        const name = (en as Record<string, string>)[`deepSky.${entry.id}`];
+        const description = (en as Record<string, string>)[`deepSky.${entry.id}.description`];
+        const highlight = (en as Record<string, string>)[`deepSky.${entry.id}.highlight`];
+        expect(name).toBeTruthy();
+        expect(description?.length).toBeGreaterThan(60);
+        expect(highlight?.length).toBeGreaterThan(20);
+      } else {
+        const body = getBody(entry.id as never);
+        expect(body.description.length).toBeGreaterThan(40);
+        expect(body.highlight.length).toBeGreaterThan(10);
+        expect(getFacts(body, 'en').length).toBeGreaterThanOrEqual(3);
+      }
     }
   });
 
-  it('provides a prompt, output spec, negative prompt, and procedural recipe for every object', () => {
+  it('provides style-appropriate prompts, negative prompts, output specs, recipes, and file names', () => {
     for (const entry of CELESTIAL_CATALOG) {
       expect(entry.kindLabel.trim().length).toBeGreaterThan(0);
       expect(entry.location.trim().length).toBeGreaterThan(0);
       expect(entry.prompt.subject.length).toBeGreaterThan(100);
-      expect(entry.prompt.output).toContain('4096');
-      expect(entry.prompt.output).toContain('2048');
-      expect(entry.prompt.output).toContain('2:1');
-      expect(getFullPrompt(entry)).toContain(EQUIRECTANGULAR_MAP_STYLE);
-      expect(getFullPrompt(entry)).toContain(entry.prompt.subject);
-      expect(getFullPrompt(entry)).toContain(entry.prompt.output);
-      expect(getNegativePrompt(entry)).toContain(SHARED_NEGATIVE_PROMPT);
-      if (entry.prompt.negativeExtra) {
-        expect(getNegativePrompt(entry)).toContain(entry.prompt.negativeExtra);
-      }
+      expect(entry.prompt.output.length).toBeGreaterThan(20);
       expect(entry.recipe.maps.length).toBeGreaterThan(10);
       expect(entry.recipe.geometryMaterial.length).toBeGreaterThan(20);
       expect(entry.recipe.layers.length).toBeGreaterThanOrEqual(4);
       expect(entry.recipe.animation.length).toBeGreaterThan(10);
       expect(entry.recipe.performance.length).toBeGreaterThan(10);
-      expect(entry.recipe.fallback).toContain('assets/textures/');
-      expect(entry.recipe.palette.length).toBeGreaterThanOrEqual(5);
+      expect(entry.recipe.palette.length).toBeGreaterThanOrEqual(3);
       for (const color of entry.recipe.palette) {
         expect(color).toMatch(/^#[0-9a-f]{6}$/i);
       }
-    }
-  });
-
-  it('keeps the key science cues for the Sun, Jupiter, and Saturn in their prompts', () => {
-    const sun = getCatalogEntry('sun');
-    expect(sun.prompt.subject).toContain('photosphere');
-    expect(sun.prompt.subject).toContain('granulation');
-    const jupiter = getCatalogEntry('jupiter');
-    expect(jupiter.prompt.subject).toContain('Great Red Spot');
-    expect(jupiter.prompt.subject).toContain('zonal belts');
-    const saturn = getCatalogEntry('saturn');
-    expect(saturn.prompt.subject).toContain('pale gold');
-    expect(saturn.prompt.subject).toContain('no Great Red Spot');
-    expect(saturn.recipe.layers.some((layer) => layer.includes('Cassini division'))).toBe(true);
-    expect(getCatalogEntry('saturn').recipe.fallback).toContain('saturn-ring.png');
-  });
-
-  it('generates a Markdown compendium containing every entry, prompt, fact, and recipe', () => {
-    expect(doc).toContain('Generated from [`src/data/celestialCatalog.ts`]');
-    expect(doc).toContain('## Batch 2 (planned)');
-    expect(doc).toContain('## Shared style (every planet map)');
-    for (const entry of CELESTIAL_CATALOG) {
-      const body = getBody(entry.id);
-      expect(doc).toContain(`## ${body.name}`);
-      expect(doc).toContain(body.description);
-      expect(doc).toContain(body.highlight);
-      expect(doc).toContain(getFullPrompt(entry));
-      expect(doc).toContain(getNegativePrompt(entry));
-      expect(doc).toContain(entry.recipe.fallback);
-      for (const fact of getFacts(body, 'en')) {
-        expect(doc).toContain(fact.value);
+      const files = getAssetFileNames(entry);
+      const fullPrompt = getFullPrompt(entry);
+      const negative = getNegativePrompt(entry);
+      if (isDeepSkyCatalogId(entry.id)) {
+        expect(entry.prompt.style).toBe('deep-sky-sprite');
+        expect(entry.prompt.output).toContain('2048 × 2048');
+        expect(entry.prompt.output).toContain('1024 × 1024');
+        expect(fullPrompt).toContain(DEEP_SKY_SPRITE_STYLE);
+        expect(fullPrompt).toContain(entry.prompt.subject);
+        expect(negative).toContain(SHARED_DEEP_SKY_NEGATIVE_PROMPT);
+        expect(files.master).toContain('2048x2048');
+        expect(files.runtime).toContain('1024x1024');
+        expect(entry.recipe.fallback).toContain('deepSkyObjects.ts');
+      } else {
+        expect(entry.prompt.style).toBe('equirectangular-map');
+        expect(entry.prompt.output).toContain('4096 × 2048');
+        expect(entry.prompt.output).toContain('2:1');
+        expect(fullPrompt).toContain(EQUIRECTANGULAR_MAP_STYLE);
+        expect(fullPrompt).toContain(entry.prompt.subject);
+        expect(negative).toContain(SHARED_NEGATIVE_PROMPT);
+        expect(files.master).toContain('4096x2048');
+        expect(files.runtime).toContain('2048x1024');
+        expect(entry.recipe.fallback).toContain('assets/textures/');
+      }
+      if (entry.prompt.negativeExtra) {
+        expect(negative).toContain(entry.prompt.negativeExtra);
       }
     }
   });
 
-  it('documents the Moon and nine deep-sky objects as the next batch', () => {
-    for (const name of [
-      'Moon',
-      'Orion Nebula (M42)',
-      'Crab Nebula (M1)',
-      'Pleiades (M45)',
-      'Lagoon Nebula (M8)',
-      'Eagle Nebula (M16)',
-      'Omega Nebula (M17)',
-      'Ring Nebula (M57)',
-      'Dumbbell Nebula (M27)',
-      'Owl Nebula (M97)',
-    ]) {
-      expect(doc).toContain(name);
+  it('keeps the key science cues in the Sun, planets, Moon, and deep-sky prompts', () => {
+    expect(getCatalogEntry('sun').prompt.subject).toContain('photosphere');
+    expect(getCatalogEntry('sun').prompt.subject).toContain('granulation');
+    expect(getCatalogEntry('jupiter').prompt.subject).toContain('Great Red Spot');
+    expect(getCatalogEntry('jupiter').prompt.subject).toContain('zonal belts');
+    expect(getCatalogEntry('saturn').prompt.subject).toContain('no Great Red Spot');
+    expect(getCatalogEntry('saturn').prompt.subject).toContain('pale gold');
+    expect(getCatalogEntry('saturn').recipe.layers.some((layer) => layer.includes('Cassini division'))).toBe(true);
+    expect(getCatalogEntry('moon').prompt.subject).toContain('near side');
+    expect(getCatalogEntry('moon').prompt.subject).toContain('far side');
+    expect(getCatalogEntry('m42').prompt.subject).toContain('pink-magenta');
+    expect(getCatalogEntry('m57').prompt.subject).toContain('smoke-ring');
+    expect(getCatalogEntry('m97').prompt.subject).toContain('owl eyes');
+  });
+
+  it('generates a Markdown compendium containing every entry, prompt, description, and recipe', () => {
+    expect(doc).toContain('Generated from [`src/data/celestialCatalog.ts`]');
+    expect(doc).toContain('## Shared style — equirectangular maps');
+    expect(doc).toContain('## Shared style — deep-sky sprites');
+    expect(doc).toContain('## Style assignment');
+    expect(doc).toContain('docs/OBJECT_AGENT_PROMPTS.md');
+    for (const entry of CELESTIAL_CATALOG) {
+      const bodyName = objectName(entry.id);
+      expect(doc).toContain(`## ${bodyName}`);
+      expect(doc).toContain(getFullPrompt(entry));
+      expect(doc).toContain(getNegativePrompt(entry));
+      expect(doc).toContain(entry.recipe.fallback);
+      const files = getAssetFileNames(entry);
+      expect(doc).toContain(`assets/objects/${entry.id}/${files.master}`);
+      expect(doc).toContain(`assets/objects/${entry.id}/${files.runtime}`);
+      if (isDeepSkyCatalogId(entry.id)) {
+        expect(doc).toContain((en as Record<string, string>)[`deepSky.${entry.id}.description`]);
+        expect(doc).toContain((en as Record<string, string>)[`deepSky.${entry.id}.highlight`]);
+      } else {
+        const body = getBody(entry.id as never);
+        expect(doc).toContain(body.description);
+        expect(doc).toContain(body.highlight);
+        for (const fact of getFacts(body, 'en')) expect(doc).toContain(fact.value);
+      }
     }
-    expect(doc).not.toContain('## Moon');
+  });
+
+  it('writes one self-contained agent prompt per object and an index with all of them', () => {
+    expect(agentIndex).toContain('Agent Task Prompts');
+    for (const entry of CELESTIAL_CATALOG) {
+      const name = objectName(entry.id);
+      const promptPath = `${agentDir}${entry.id}.md`;
+      expect(existsSync(promptPath)).toBe(true);
+      const prompt = readFileSync(promptPath, 'utf8');
+      const files = getAssetFileNames(entry);
+      expect(prompt).toContain('TARGET OBJECT');
+      expect(prompt).toContain(`- Name: ${name}`);
+      expect(prompt).toContain(`- Object id: \`${entry.id}\``);
+      expect(prompt).toContain('READ FIRST');
+      expect(prompt).toContain('`docs/CELESTIAL_OBJECTS.md`');
+      expect(prompt).toContain('`docs/OBJECT_PROMPT_GUIDE.md`');
+      expect(prompt).toContain('`src/data/celestialCatalog.ts`');
+      expect(prompt).toContain('HOW TO MAKE IT');
+      expect(prompt).toContain('Procedural recipe (code)');
+      expect(prompt).toContain(`assets/objects/${entry.id}/${files.master}`);
+      expect(prompt).toContain(`assets/objects/${entry.id}/${files.runtime}`);
+      expect(prompt).toContain(`assets/objects/${entry.id}/manifest.json`);
+      expect(prompt).toContain(`assets/objects/${entry.id}/report.md`);
+      expect(prompt).toContain(`Do not modify anything outside \`assets/objects/${entry.id}/\``);
+      expect(prompt).toContain('Begin now.');
+      expect(agentIndex).toContain(`### ${name} (\`${entry.id}\`)`);
+      expect(agentIndex).toContain(prompt.trimEnd());
+    }
+  });
+
+  it('documents the complete list instead of a planned second batch', () => {
+    expect(doc).not.toContain('## Batch 2 (planned)');
+    expect(doc).toContain('the **Sun**, the **eight planets**, the **Moon**, and the **nine deep-sky objects**');
+    expect(doc).toContain('**Equirectangular maps (2:1, 4096×2048 master):** Sun, Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Moon.');
+    expect(doc).toContain('**Square sprites (2048×2048 master, additive):** Orion (M42), Crab (M1), Pleiades (M45), Lagoon (M8), Eagle (M16), Omega (M17), Ring (M57), Dumbbell (M27), Owl (M97).');
   });
 });

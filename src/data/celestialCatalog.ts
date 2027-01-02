@@ -7,23 +7,27 @@
  * pipeline: English AI-image prompts, output specifications, and deterministic
  * procedural recipes used by the code path.
  *
- * Batch 1: Sun + eight planets. Batch 2 (Moon and deep-sky objects) will be
- * appended here through the same schema.
+ * Complete Batch 1+2: Sun, eight planets, the Moon, and the nine deep-sky
+ * objects. Body entries reuse the localized facts from `bodies.ts`/`facts.ts`;
+ * deep-sky entries reuse the catalog in `deepSky.ts` and the English
+ * descriptions from the locale files.
  */
 import type { BodyId } from './bodies';
 
-export type CatalogObjectId =
-  | 'sun'
-  | 'mercury'
-  | 'venus'
-  | 'earth'
-  | 'mars'
-  | 'jupiter'
-  | 'saturn'
-  | 'uranus'
-  | 'neptune';
+export type DeepSkyCatalogId =
+  | 'm42'
+  | 'm1'
+  | 'm45'
+  | 'm8'
+  | 'm16'
+  | 'm17'
+  | 'm57'
+  | 'm27'
+  | 'm97';
 
-export type CatalogPromptStyle = 'equirectangular-map';
+export type CatalogObjectId = BodyId | DeepSkyCatalogId;
+
+export type CatalogPromptStyle = 'equirectangular-map' | 'deep-sky-sprite';
 
 /** Shared prompt wrapper that keeps every planet map in one visual family. */
 export const EQUIRECTANGULAR_MAP_STYLE =
@@ -32,6 +36,14 @@ export const EQUIRECTANGULAR_MAP_STYLE =
 /** Shared negative prompt for every equirectangular map. */
 export const SHARED_NEGATIVE_PROMPT =
   'sphere, globe, circular disc, perspective view, black space background, stars, nebula, vignette, half-lit planet, dramatic side lighting, cast shadow, text, labels, captions, watermark, signature, border, frame, cartoon, flat vector, low resolution, blurred, seam line, duplicated feature at left or right edge, moons, spacecraft, people';
+
+/** Shared prompt wrapper for the square deep-sky sprites (nebulae, cluster). */
+export const DEEP_SKY_SPRITE_STYLE =
+  'Square deep-space atlas sprite for a planetarium background: the object centered on a pure black background with a generous even margin, filling roughly 75–80% of the frame, soft luminous gas and dust with smooth fade to black at the edges, deep natural color with fine internal structure, delicate glow, no frame, no border, no telescope, no labels, no text, no watermark, scientifically informed but softly illustrative, designed for additive blending over a star field.';
+
+/** Shared negative prompt for the square deep-sky sprites. */
+export const SHARED_DEEP_SKY_NEGATIVE_PROMPT =
+  'text, labels, captions, watermark, signature, border, frame, telescope, eyepiece, square crop of a larger scene, cartoon, flat vector, hard outline, neon oversaturation, lens flare, planets, moons, spacecraft, people, unrelated star field, tiny object in an empty frame, completely black frame, duplicate object';
 
 export interface CelestialObjectPrompt {
   readonly style: CatalogPromptStyle;
@@ -60,6 +72,8 @@ export interface CelestialCatalogEntry {
 
 const OUTPUT_SPEC =
   'Master 4096 × 2048 px equirectangular map (2:1, sRGB); runtime derivative 2048 × 1024 px WebP. No alpha channel for the surface map.';
+const DEEP_SKY_OUTPUT_SPEC =
+  'Master 2048 × 2048 px square sprite (sRGB) on a pure black background, object centered with an even margin; runtime derivative 1024 × 1024 px WebP for additive blending.';
 const STANDARD_MATERIAL =
   'UV SphereGeometry (48 × 32 segments), MeshStandardMaterial with roughness 0.92 and metalness 0; rotation driven by the catalog rotation period.';
 const STANDARD_PERFORMANCE =
@@ -329,11 +343,321 @@ export const CELESTIAL_CATALOG: readonly CelestialCatalogEntry[] = [
       fallback: 'Existing CC BY 4.0 texture `assets/textures/neptune.jpg`.',
     },
   },
+  {
+    id: 'moon',
+    kindLabel: 'Natural satellite',
+    location: 'Planetarium — Moon',
+    prompt: {
+      style: 'equirectangular-map',
+      subject:
+        'Unwrapped albedo map of the Moon covering the full 360 degrees of longitude, including both the familiar near side and the heavily cratered far side: bright feldspathic highlands, dark grey basaltic maria concentrated on the near side, dense overlapping impact craters with bright rims and ejecta rays (including Tycho and Copernicus), the huge South Pole–Aitken basin on the far side, subtle warm-grey and blue-grey color differences; no atmosphere, no clouds, no oceans, no color saturation and no Earth in the background.',
+      output: OUTPUT_SPEC,
+      negativeExtra:
+        'Earth continents, atmosphere, clouds, oceans, color tint, only one hemisphere, Earth in background, star field, glowing lava',
+    },
+    recipe: {
+      maps: 'Albedo (sRGB) for the full sphere + optional height/bump map for crater relief; equirectangular.',
+      geometryMaterial:
+        'Sphere radius 0.18 scene units, MeshStandardMaterial roughness 0.97, metalness 0; rotation driven by the catalog period; no atmosphere shell.',
+      palette: ['#dedbd4', '#b8b4ad', '#8a8782', '#5a5754', '#f0eee8'],
+      layers: [
+        'Light grey highlands base with low-frequency albedo variation.',
+        'Dark basalt maria as soft-edged patches concentrated on the near side.',
+        'Dense crater field with bright rims and a few bright ejecta-ray systems (Tycho, Copernicus), wrapped across the longitude seam.',
+        'South Pole–Aitken basin and heavily cratered far-side terrain.',
+        'Optional bump/height map from crater depth and basin relief.',
+      ],
+      animation: 'Catalog axial rotation only; the Moon is tidally locked in the app; no texture animation.',
+      performance:
+        'One 2048 × 1024 albedo map at runtime; optional 1024 × 512 bump only for close views; no atmosphere pass.',
+      fallback: 'Existing CC BY 4.0 texture `assets/textures/moon.jpg`.',
+    },
+  },
+  {
+    id: 'm42',
+    kindLabel: 'Emission nebula',
+    location: 'Planetarium — deep-sky layer',
+    prompt: {
+      style: 'deep-sky-sprite',
+      subject:
+        'Orion Nebula (M42): a luminous stellar nursery with a bright compact core and soft diagonal wings, turquoise-cyan and pale green-white emission around the heart, pink-magenta hydrogen clouds billowing outward, blue-violet reflection haze, a few dark dust lanes near the core, and a smooth fade into black; centered, no stars in front of the cloud.',
+      output: DEEP_SKY_OUTPUT_SPEC,
+      negativeExtra:
+        'hard core, black hole, only one color, stars covering the cloud, sharp cutout',
+    },
+    recipe: {
+      maps: 'Square additive sprite texture (1024 × 1024 runtime) generated procedurally in Canvas or shader; black transparent background.',
+      geometryMaterial:
+        'THREE.Sprite billboard on the deep-sky shell (159–175 units), additive blending, depthWrite false, depthTest true, toneMapped false; opacity shimmer 0.88–1.0.',
+      palette: ['#7ff0d6', '#ff9ad1', '#b6c8ff', '#ffffff', '#102a44'],
+      layers: [
+        'Large faint teal-blue haze blobs forming the outer wings.',
+        'Pink-magenta emission clouds layered around the centre.',
+        'Bright pale green-white core with a few tiny hot-star glints.',
+        'A subtle dark dust lane crossing near the core.',
+        'Soft additive falloff to transparent black at the sprite edge.',
+      ],
+      animation:
+        'No rotation; slow brightness shimmer (~0.32 rad/s with a per-object phase); hover/pin boosts opacity in the app; pauses with motion and under reduced motion.',
+      performance: 'One 1024 × 1024 sprite texture; no extra geometry or post-processing.',
+      fallback:
+        'Existing procedural sprite `m42` in `src/scene/deepSkyObjects.ts` (seed 4201).',
+    },
+  },
+  {
+    id: 'm1',
+    kindLabel: 'Supernova remnant',
+    location: 'Planetarium — deep-sky layer',
+    prompt: {
+      style: 'deep-sky-sprite',
+      subject:
+        'Crab Nebula (M1): a ragged oval supernova remnant, a dense web of orange, red and amber filaments surrounding a bluish-white synchrotron interior, fine wispy threads around the rim, a soft outer haze and no smooth ring; centered on black with a smooth fade.',
+      output: DEEP_SKY_OUTPUT_SPEC,
+      negativeExtra:
+        'perfectly smooth ring, only blue, missing orange filaments, clean geometric oval',
+    },
+    recipe: {
+      maps: 'Square additive sprite texture (1024 × 1024 runtime), procedural Canvas/shader.',
+      geometryMaterial:
+        'THREE.Sprite billboard, additive blending, depthWrite false, toneMapped false; opacity shimmer 0.88–1.0.',
+      palette: ['#ff8a5c', '#ffcf7a', '#8fd0ff', '#ffffff', '#3b1a10'],
+      layers: [
+        'Soft blue-white interior glow with a slightly brighter centre.',
+        'Warm orange-red filament network drawn as many small soft streaks and blobs.',
+        'Yellow-amber hot spots near the inner rim.',
+        'Faint outer halo and irregular ragged edge.',
+        'Additive falloff to transparent black.',
+      ],
+      animation: 'Slow brightness shimmer; pauses with motion and reduced motion.',
+      performance: 'One 1024 × 1024 sprite texture; no extra geometry.',
+      fallback:
+        'Existing procedural sprite `m1` in `src/scene/deepSkyObjects.ts` (seed 1101).',
+    },
+  },
+  {
+    id: 'm45',
+    kindLabel: 'Open star cluster',
+    location: 'Planetarium — deep-sky layer',
+    prompt: {
+      style: 'deep-sky-sprite',
+      subject:
+        'Pleiades (M45): a young open star cluster with roughly 14 bright blue-white stars in a loose dipper-like grouping, each with a tiny soft core, embedded in delicate blue reflection wisps and faint silky haze; only the cluster stars appear, with black space between them and an even margin.',
+      output: DEEP_SKY_OUTPUT_SPEC,
+      negativeExtra:
+        'dense Milky Way star field, bright nebulosity covering all stars, more than 20 bright stars, colored stars, sharp diffraction spikes',
+    },
+    recipe: {
+      maps: 'Square additive sprite texture (1024 × 1024 runtime), procedural Canvas/shader.',
+      geometryMaterial:
+        'THREE.Sprite billboard, additive blending, depthWrite false, toneMapped false; opacity shimmer 0.88–1.0.',
+      palette: ['#bcd7ff', '#dbe8ff', '#8fb8ff', '#ffffff', '#233a66'],
+      layers: [
+        'Faint blue reflection haze built from soft overlapping blobs.',
+        'Delicate wispy streaks around the brightest stars.',
+        'About 14 bright blue-white stellar cores with small halos, loosely arranged like a tiny dipper.',
+        'Black gaps between the stars and a smooth falloff to black at the edge.',
+      ],
+      animation: 'Slow brightness shimmer; pauses with motion and reduced motion.',
+      performance: 'One 1024 × 1024 sprite texture; no extra geometry.',
+      fallback:
+        'Existing procedural sprite `m45` in `src/scene/deepSkyObjects.ts` (seed 4501).',
+    },
+  },
+  {
+    id: 'm8',
+    kindLabel: 'Emission nebula',
+    location: 'Planetarium — deep-sky layer',
+    prompt: {
+      style: 'deep-sky-sprite',
+      subject:
+        'Lagoon Nebula (M8): a broad pink-magenta emission nebula split by a dark diagonal dust lane, a bright compact central core, teal-blue fringes and soft tendrils, expansive glowing gas filling most of the frame, smooth fade into black.',
+      output: DEEP_SKY_OUTPUT_SPEC,
+      negativeExtra:
+        'no dark dust lane, uniform pink blob, blue sky, hard cutout shape',
+    },
+    recipe: {
+      maps: 'Square additive sprite texture (1024 × 1024 runtime), procedural Canvas/shader.',
+      geometryMaterial:
+        'THREE.Sprite billboard, additive blending, depthWrite false, toneMapped false; opacity shimmer 0.88–1.0.',
+      palette: ['#ff7ab8', '#ff9ad1', '#7fd7ff', '#ffffff', '#3a1030'],
+      layers: [
+        'Large pale pink outer emission clouds.',
+        'Brighter magenta hydrogen regions around the centre.',
+        'A dark diagonal dust lane cutting through the glow.',
+        'Teal-blue edge wisps and a bright compact core.',
+      ],
+      animation: 'Slow brightness shimmer; pauses with motion and reduced motion.',
+      performance: 'One 1024 × 1024 sprite texture; no extra geometry.',
+      fallback:
+        'Existing procedural sprite `m8` in `src/scene/deepSkyObjects.ts` (seed 8011).',
+    },
+  },
+  {
+    id: 'm16',
+    kindLabel: 'Emission nebula',
+    location: 'Planetarium — deep-sky layer',
+    prompt: {
+      style: 'deep-sky-sprite',
+      subject:
+        'Eagle Nebula (M16): a green-teal emission cloud with tall dark dust columns rising near the centre, warm red-orange rims along the pillars, pink-red surrounding gas, a bright star-forming core and soft wispy edges fading into black.',
+      output: DEEP_SKY_OUTPUT_SPEC,
+      negativeExtra:
+        'tall pillars missing, only smooth cloud, green stars, hard cutout',
+    },
+    recipe: {
+      maps: 'Square additive sprite texture (1024 × 1024 runtime), procedural Canvas/shader.',
+      geometryMaterial:
+        'THREE.Sprite billboard, additive blending, depthWrite false, toneMapped false; opacity shimmer 0.88–1.0.',
+      palette: ['#9be08a', '#ff9b7a', '#ffd28a', '#ffffff', '#243a1c'],
+      layers: [
+        'Green-teal base emission clouds.',
+        'Warm red-orange glowing rims around the central region.',
+        'Three dark, soft-edged dust pillars rising through the centre with backlit edges.',
+        'Bright small star-forming knots and a smooth outer fade.',
+      ],
+      animation: 'Slow brightness shimmer; pauses with motion and reduced motion.',
+      performance: 'One 1024 × 1024 sprite texture; no extra geometry.',
+      fallback:
+        'Existing procedural sprite `m16` in `src/scene/deepSkyObjects.ts` (seed 1601).',
+    },
+  },
+  {
+    id: 'm17',
+    kindLabel: 'Emission nebula',
+    location: 'Planetarium — deep-sky layer',
+    prompt: {
+      style: 'deep-sky-sprite',
+      subject:
+        'Omega Nebula (M17): a bright red-orange emission nebula with a curved swan or omega silhouette, a luminous central bar, teal outer fringes, dark dust bays and soft glowing gas fading into black; centred with an even margin.',
+      output: DEEP_SKY_OUTPUT_SPEC,
+      negativeExtra:
+        'circular ring, no swan shape, no dark dust, uniform red blob',
+    },
+    recipe: {
+      maps: 'Square additive sprite texture (1024 × 1024 runtime), procedural Canvas/shader.',
+      geometryMaterial:
+        'THREE.Sprite billboard, additive blending, depthWrite false, toneMapped false; opacity shimmer 0.88–1.0.',
+      palette: ['#ff8f7a', '#ffb37a', '#7fd7ff', '#ffffff', '#3a1a12'],
+      layers: [
+        'Warm red-orange outer gas clouds.',
+        'Brighter orange-yellow curved central bar.',
+        'Teal-blue edge fringes and dark dust bays.',
+        'Soft wispy tendrils and additive falloff to black.',
+      ],
+      animation: 'Slow brightness shimmer; pauses with motion and reduced motion.',
+      performance: 'One 1024 × 1024 sprite texture; no extra geometry.',
+      fallback:
+        'Existing procedural sprite `m17` in `src/scene/deepSkyObjects.ts` (seed 1701).',
+    },
+  },
+  {
+    id: 'm57',
+    kindLabel: 'Planetary nebula',
+    location: 'Planetarium — deep-sky layer',
+    prompt: {
+      style: 'deep-sky-sprite',
+      subject:
+        'Ring Nebula (M57): a small elliptical smoke-ring nebula, blue-green inner ring with a red-orange outer rim, a darker hollow centre containing a tiny white dwarf, a very faint outer halo and soft outer fade into black; no solid fill in the middle.',
+      output: DEEP_SKY_OUTPUT_SPEC,
+      negativeExtra:
+        'filled bright centre, hard ring outline, spherical 3D ball, solid disc',
+    },
+    recipe: {
+      maps: 'Square additive sprite texture (1024 × 1024 runtime), procedural Canvas/shader.',
+      geometryMaterial:
+        'THREE.Sprite billboard, additive blending, depthWrite false, toneMapped false; opacity shimmer 0.88–1.0.',
+      palette: ['#8fe3ff', '#b7ffb0', '#ff9a8a', '#ffffff', '#16344a'],
+      layers: [
+        'Faint large outer halo.',
+        'Elliptical ring gradient: dark centre, blue-green inner ring, red-orange outer rim.',
+        'Subtle brightness variation around the ring.',
+        'Tiny white-dwarf core glow in the dark centre.',
+      ],
+      animation: 'Slow brightness shimmer; pauses with motion and reduced motion.',
+      performance: 'One 1024 × 1024 sprite texture; no extra geometry.',
+      fallback:
+        'Existing procedural sprite `m57` in `src/scene/deepSkyObjects.ts` (seed 5701).',
+    },
+  },
+  {
+    id: 'm27',
+    kindLabel: 'Planetary nebula',
+    location: 'Planetarium — deep-sky layer',
+    prompt: {
+      style: 'deep-sky-sprite',
+      subject:
+        'Dumbbell Nebula (M27): a two-lobed apple-core or dumbbell-shaped nebula, turquoise-green inner lobes, orange-red outer rims, faint extended wings, a tiny central white dwarf and soft outer glow fading smoothly into black.',
+      output: DEEP_SKY_OUTPUT_SPEC,
+      negativeExtra:
+        'round single blob, no twin lobes, bright uniform centre, hard outline',
+    },
+    recipe: {
+      maps: 'Square additive sprite texture (1024 × 1024 runtime), procedural Canvas/shader.',
+      geometryMaterial:
+        'THREE.Sprite billboard, additive blending, depthWrite false, toneMapped false; opacity shimmer 0.88–1.0.',
+      palette: ['#8fe6c0', '#ffb07a', '#6fb7ff', '#ffffff', '#173b33'],
+      layers: [
+        'Faint outer oval haze and wings.',
+        'Two bright overlapping lobes (apple-core/dumbbell silhouette) in turquoise-green.',
+        'Warm orange-red outer rims along the lobes.',
+        'Small white-dwarf core and soft additive edge.',
+      ],
+      animation: 'Slow brightness shimmer; pauses with motion and reduced motion.',
+      performance: 'One 1024 × 1024 sprite texture; no extra geometry.',
+      fallback:
+        'Existing procedural sprite `m27` in `src/scene/deepSkyObjects.ts` (seed 2701).',
+    },
+  },
+  {
+    id: 'm97',
+    kindLabel: 'Planetary nebula',
+    location: 'Planetarium — deep-sky layer',
+    prompt: {
+      style: 'deep-sky-sprite',
+      subject:
+        'Owl Nebula (M97): a round faint planetary nebula, soft teal-blue-green bubble with two dark circular hollows like owl eyes, subtle brightness variation around the rim, a tiny central white dwarf and a faint outer halo fading smoothly into black.',
+      output: DEEP_SKY_OUTPUT_SPEC,
+      negativeExtra:
+        'filled centre, no dark eyes, sharp hard ring, blue planet, crisp cutout',
+    },
+    recipe: {
+      maps: 'Square additive sprite texture (1024 × 1024 runtime), procedural Canvas/shader.',
+      geometryMaterial:
+        'THREE.Sprite billboard, additive blending, depthWrite false, toneMapped false; opacity shimmer 0.88–1.0.',
+      palette: ['#8fe3d0', '#7fb8ff', '#ffd08a', '#ffffff', '#163a44'],
+      layers: [
+        'Soft circular outer halo.',
+        'Teal-blue-green bubble with a gentle rim gradient.',
+        'Two dark circular hollows offset left and right of centre (owl eyes).',
+        'Small white-dwarf central glow and smooth additive fade.',
+      ],
+      animation: 'Slow brightness shimmer; pauses with motion and reduced motion.',
+      performance: 'One 1024 × 1024 sprite texture; no extra geometry.',
+      fallback:
+        'Existing procedural sprite `m97` in `src/scene/deepSkyObjects.ts` (seed 9701).',
+    },
+  },
 ] as const;
 
 export const CELESTIAL_CATALOG_IDS: readonly CatalogObjectId[] = CELESTIAL_CATALOG.map(
   (entry) => entry.id,
 );
+
+const DEEP_SKY_IDS = new Set<string>([
+  'm42',
+  'm1',
+  'm45',
+  'm8',
+  'm16',
+  'm17',
+  'm57',
+  'm27',
+  'm97',
+]);
+
+export function isDeepSkyCatalogId(id: CatalogObjectId): id is DeepSkyCatalogId {
+  return DEEP_SKY_IDS.has(id);
+}
 
 export function getCatalogEntry(id: CatalogObjectId): CelestialCatalogEntry {
   const entry = CELESTIAL_CATALOG.find((item) => item.id === id);
@@ -344,7 +668,9 @@ export function getCatalogEntry(id: CatalogObjectId): CelestialCatalogEntry {
 /** A copy-ready prompt: shared wrapper + object subject + output specification. */
 export function getFullPrompt(entry: CelestialCatalogEntry): string {
   return [
-    EQUIRECTANGULAR_MAP_STYLE,
+    entry.prompt.style === 'deep-sky-sprite'
+      ? DEEP_SKY_SPRITE_STYLE
+      : EQUIRECTANGULAR_MAP_STYLE,
     '',
     `Subject: ${entry.prompt.subject}`,
     '',
@@ -354,12 +680,33 @@ export function getFullPrompt(entry: CelestialCatalogEntry): string {
 
 /** Shared negative prompt plus any object-specific exclusions. */
 export function getNegativePrompt(entry: CelestialCatalogEntry): string {
+  const shared =
+    entry.prompt.style === 'deep-sky-sprite'
+      ? SHARED_DEEP_SKY_NEGATIVE_PROMPT
+      : SHARED_NEGATIVE_PROMPT;
   return entry.prompt.negativeExtra
-    ? `${SHARED_NEGATIVE_PROMPT}, ${entry.prompt.negativeExtra}`
-    : SHARED_NEGATIVE_PROMPT;
+    ? `${shared}, ${entry.prompt.negativeExtra}`
+    : shared;
 }
 
-/** Guard used by tests and generators: every catalog id must be a known body. */
-export function asBodyId(id: CatalogObjectId): BodyId {
-  return id;
+/** Stable master/runtime file names used by the agent hand-off prompts. */
+export function getAssetFileNames(entry: CelestialCatalogEntry): {
+  readonly master: string;
+  readonly runtime: string;
+  readonly prefix: string;
+} {
+  if (entry.prompt.style === 'deep-sky-sprite') {
+    const prefix = `${entry.id}-sprite`;
+    return {
+      prefix,
+      master: `${prefix}-master-2048x2048.png`,
+      runtime: `${prefix}-runtime-1024x1024.webp`,
+    };
+  }
+  const prefix = entry.id === 'sun' ? 'sun-photosphere' : `${entry.id}-albedo`;
+  return {
+    prefix,
+    master: `${prefix}-master-4096x2048.png`,
+    runtime: `${prefix}-runtime-2048x1024.webp`,
+  };
 }
