@@ -265,6 +265,12 @@ Deep link: add `#eclipses` to the local preview URL.
 - **22 destinations** — the Sun, planets, and Moon from the Solar System,
   the nine deep-sky objects, and three outer-sky waypoints (Vega, Sirius,
   Betelgeuse).
+- **Star chart** — open the destination chip to view every destination as a
+  route point on three lanes (Solar System, deep-sky, outer sky), ordered from
+  nearest to farthest. Hover or focus shows the name, the selected point is
+  ringed, and a curved route line runs from the current location to the chosen
+  destination. Click a point to set course; Escape or the backdrop closes the
+  chart.
 - **Missions and flight log** — First Flight (Moon), Red Frontier (Mars), Star
   Nursery (Orion Nebula), and Ring Runner (Ring Nebula). Arrivals, visited
   destinations, ship choice, and comfort preference stay in the browser.
@@ -281,9 +287,13 @@ Deep link: add `#eclipses` to the local preview URL.
   cycles views, arrow keys or WASD look around, and dragging the view turns
   the camera.
 
-![The Starship in Overdrive, with the warp plaque held, the HUD, and the destination preview](docs/screenshots/showcase/starship-overdrive.jpg)
+![The Starship in Overdrive, with the warp plaque held, the glass bottom dock, and the destination preview](docs/screenshots/showcase/starship-overdrive.jpg)
 
-*The Starship in Overdrive en route to the Orion Nebula: the warp plaque is held, the charge drains, and the HUD shows both the real distance and the compressed game route.*
+*The Starship in Overdrive en route to the Orion Nebula. The centre stays open for observation; the HUD sits in a translucent glass dock along the bottom.*
+
+![The Starship star chart: route points on three lanes with a curved route from Earth to the Orion Nebula](docs/screenshots/showcase/starship-chart.jpg)
+
+*The star chart shows all 22 destinations as route points on three lanes, ordered nearest to farthest, with the selected route drawn from the current location.*
 
 Deep link: `#starship`.
 

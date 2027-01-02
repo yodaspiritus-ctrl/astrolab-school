@@ -623,5 +623,16 @@
   "starship.courseSet": "Rota {name} için belirlendi.",
   "starship.warpCut": "Warp rezervi tükendi — soğuyor.",
   "starship.telemetry": "Telemetri",
-  "starship.controls": "Uçuş kontrolleri"
+  "starship.controls": "Uçuş kontrolleri",
+  "starship.courseHint": "Yıldız haritası",
+  "starship.courseOpen": "Yıldız haritasını aç, mevcut hedef {name}",
+  "starship.chart.kicker": "Seyir",
+  "starship.chart.title": "Yıldız haritası",
+  "starship.chart.subtitle": "Rota vermek için bir rota noktası seçin. Her şerit en yakın nesneden en uzağa doğru ilerler.",
+  "starship.chart.close": "Yıldız haritasını kapat",
+  "starship.chart.setCourse": "{name} yönüne rota ver, {distance}",
+  "starship.chart.plotAria": "Rota noktaları",
+  "starship.chart.route": "{from} → {to} · {distance}",
+  "starship.chart.opened": "Yıldız haritası açıldı.",
+  "starship.chart.closed": "Yıldız haritası kapatıldı."
 }

@@ -106,6 +106,21 @@ and versions follow [Semantic Versioning](https://semver.org/).
   unlock; hovering uses cheap relative parallax; warp energy is a hold-to-burn
   plaque; three light/medium/heavy ships will be documented with AI prompts.
 
+### Changed
+
+- **Open Starship cockpit and star-chart navigation.** The Starship HUD moved
+  from two centre panels into a translucent glass dock along the bottom, where
+  it holds the telemetry strip, destination chip, ship picker, warp plaque,
+  flight modes, view switch, and comfort option. The centre of the view stays
+  open for observation; the frame is reduced to slim side struts, a soft canopy
+  shade, a low dashboard sill, and a porthole ring in the side views. On narrow
+  screens the dock starts collapsed behind a **Flight controls** toggle. The
+  destination select was replaced by a star-chart dialog with 22 route points
+  on three lanes ordered nearest to farthest, a curved route line from the
+  current location to the selected point, hover/focus labels, Escape and
+  backdrop closing, and focus return to the destination chip. Added two
+  showcase screenshots (`starship-overdrive.jpg`, `starship-chart.jpg`).
+
 ## [0.14.1] — 2027-01-02
 
 ### Fixed

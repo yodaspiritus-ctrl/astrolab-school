@@ -623,5 +623,16 @@
   "starship.courseSet": "Курс проложен к {name}.",
   "starship.warpCut": "Запас варпа исчерпан — идёт остывание.",
   "starship.telemetry": "Телеметрия",
-  "starship.controls": "Управление полётом"
+  "starship.controls": "Управление полётом",
+  "starship.courseHint": "Звёздная карта",
+  "starship.courseOpen": "Открыть звёздную карту, текущий пункт: {name}",
+  "starship.chart.kicker": "Навигация",
+  "starship.chart.title": "Звёздная карта",
+  "starship.chart.subtitle": "Выберите точку маршрута, чтобы задать курс. Каждая полоса идёт от ближайшего объекта к самому дальнему.",
+  "starship.chart.close": "Закрыть звёздную карту",
+  "starship.chart.setCourse": "Курс на {name}, {distance}",
+  "starship.chart.plotAria": "Точки маршрута",
+  "starship.chart.route": "{from} → {to} · {distance}",
+  "starship.chart.opened": "Звёздная карта открыта.",
+  "starship.chart.closed": "Звёздная карта закрыта."
 }

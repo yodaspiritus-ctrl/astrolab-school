@@ -5668,3 +5668,378 @@ input:focus-visible {
     transition: none;
   }
 }
+
+/* ---------- v0.16: Starflight route chart ---------- */
+
+.starship-course {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid rgba(173, 199, 255, 0.2);
+  border-radius: 12px;
+  color: #e8eeff;
+  background: rgba(4, 8, 20, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.starship-course:hover {
+  border-color: rgba(255, 204, 127, 0.4);
+  background: rgba(255, 197, 107, 0.08);
+}
+
+.starship-course::after {
+  content: '›';
+  margin-left: auto;
+  color: var(--amber);
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.starship-course-value {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.starship-course-hint {
+  color: #8e9cba;
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.starship-chart {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(2, 4, 10, 0.55);
+  backdrop-filter: blur(14px) saturate(130%);
+}
+
+.starship-chart-panel {
+  width: min(1120px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(16, 28, 56, 0.8), rgba(4, 8, 20, 0.86));
+  box-shadow:
+    var(--glass-highlight),
+    0 30px 80px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(24px) saturate(160%);
+  scrollbar-color: rgba(165, 190, 240, 0.28) transparent;
+  scrollbar-width: thin;
+}
+
+.starship-chart-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.starship-chart-heading {
+  min-width: 0;
+}
+
+.starship-chart-title {
+  margin: 2px 0 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.starship-chart-subtitle {
+  max-width: 72ch;
+  margin: 5px 0 0;
+  color: #9fb0cf;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.starship-chart-close {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid rgba(173, 199, 255, 0.22);
+  border-radius: 50%;
+  color: #e8eeff;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.starship-chart-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.starship-chart-scroll {
+  margin-top: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 16px;
+  scrollbar-color: rgba(165, 190, 240, 0.28) transparent;
+  scrollbar-width: thin;
+}
+
+.starship-chart-plot {
+  position: relative;
+  height: clamp(240px, 38vh, 360px);
+  min-width: 760px;
+  overflow: hidden;
+  border: 1px solid rgba(173, 199, 255, 0.12);
+  border-radius: 16px;
+  background:
+    radial-gradient(90% 120% at 8% 50%, rgba(143, 227, 255, 0.08), transparent 55%),
+    linear-gradient(180deg, rgba(4, 8, 20, 0.5), rgba(2, 4, 10, 0.62));
+}
+
+.starship-chart-lane-line {
+  position: absolute;
+  right: 10px;
+  left: 10px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(173, 199, 255, 0.16) 8%,
+    rgba(173, 199, 255, 0.16) 92%,
+    transparent
+  );
+}
+
+.starship-chart-lane {
+  position: absolute;
+  left: 12px;
+  color: #8e9cba;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.starship-chart-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.starship-chart-path path {
+  fill: none;
+  stroke: rgba(143, 227, 255, 0.55);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(143, 227, 255, 0.45));
+}
+
+.starship-route-node {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.starship-route-node:hover,
+.starship-route-node:focus-visible {
+  z-index: 5;
+}
+
+.starship-route-node.is-current,
+.starship-route-node.is-selected {
+  z-index: 4;
+}
+
+.starship-route-dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  opacity: 0.82;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.starship-route-node:hover .starship-route-dot,
+.starship-route-node:focus-visible .starship-route-dot {
+  opacity: 1;
+  transform: scale(1.35);
+}
+
+.starship-route-node.is-current .starship-route-dot {
+  width: 12px;
+  height: 12px;
+  box-shadow:
+    0 0 0 3px rgba(143, 227, 255, 0.25),
+    0 0 14px var(--accent);
+}
+
+.starship-route-node.is-selected .starship-route-dot {
+  width: 14px;
+  height: 14px;
+  opacity: 1;
+  box-shadow:
+    0 0 0 4px rgba(255, 197, 107, 0.22),
+    0 0 18px var(--accent);
+}
+
+.starship-route-label {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  padding: 3px 8px;
+  border: 1px solid rgba(173, 199, 255, 0.24);
+  border-radius: 999px;
+  color: #e8eeff;
+  background: rgba(4, 8, 20, 0.92);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  font-size: 0.58rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-2px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s ease;
+}
+
+.starship-route-node:hover .starship-route-label,
+.starship-route-node:focus-visible .starship-route-label,
+.starship-route-node.is-selected .starship-route-label,
+.starship-route-node.is-current .starship-route-label {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.starship-route-node.is-label-above .starship-route-label {
+  top: auto;
+  bottom: calc(100% + 2px);
+}
+
+.starship-chart-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+
+.starship-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+}
+
+.starship-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #b7c4de;
+  font-size: 0.6rem;
+  font-weight: 600;
+}
+
+.starship-legend-chip::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot, #ccc);
+  box-shadow: 0 0 8px var(--dot, #ccc);
+}
+
+.starship-legend-chip--body {
+  --dot: #ffc56b;
+}
+
+.starship-legend-chip--deepSky {
+  --dot: #ff9ad1;
+}
+
+.starship-legend-chip--waypoint {
+  --dot: #dbe8ff;
+}
+
+.starship-chart-readout {
+  margin: 0;
+  color: #c3cfe7;
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .starship-chart {
+    padding: 8px;
+  }
+
+  .starship-chart-panel {
+    padding: 14px 12px 12px;
+    border-radius: 20px;
+  }
+
+  .starship-chart-title {
+    font-size: 1.15rem;
+  }
+
+  .starship-chart-plot {
+    height: clamp(220px, 34vh, 300px);
+  }
+
+  .starship-route-node {
+    width: 30px;
+    height: 30px;
+  }
+
+  .starship-route-dot {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starship-route-dot,
+  .starship-route-label,
+  .starship-course {
+    transition: none;
+  }
+}

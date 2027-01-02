@@ -186,7 +186,10 @@ export class StarshipView {
   private lastPointerX = 0;
   private lastPointerY = 0;
 
-  private select!: HTMLSelectElement;
+  private chart!: HTMLElement;
+  private chartOpen = false;
+  private courseButton!: HTMLButtonElement;
+  private courseValue!: HTMLElement;
   private readonly shipButtons = new Map<StarshipId, HTMLButtonElement>();
   private readonly viewButtons = new Map<ShipView, HTMLButtonElement>();
   private readonly modeButtons = new Map<FlightMode, HTMLButtonElement>();
@@ -241,6 +244,16 @@ export class StarshipView {
     }
     this.resetRoute();
     this.buildHud(hud);
+    this.chart = element('div', 'starship-chart');
+    this.chart.id = 'starship-chart';
+    this.chart.setAttribute('role', 'dialog');
+    this.chart.setAttribute('aria-modal', 'true');
+    this.chart.setAttribute('aria-labelledby', 'starship-chart-title');
+    this.chart.hidden = true;
+    this.chart.addEventListener('click', (event) => {
+      if (event.target === this.chart) this.closeChart();
+    });
+    this.stage.append(this.chart);
     this.refreshStatic();
     this.updateTelemetry(flightReadout(this.flight, this.ship));
     this.stage.dataset.view = this.view;
@@ -259,6 +272,174 @@ export class StarshipView {
     this.routeTotalUnits = gameRouteUnits(this.currentLocation, this.destinationId);
     this.arrived = this.destinationId === this.currentLocation || this.routeTotalUnits <= 0;
     this.routeRemainingUnits = this.arrived ? 0 : this.routeTotalUnits;
+  }
+
+  private openChart(): void {
+    if (!this.active || this.chartOpen) return;
+    this.setWarpHeld(false);
+    this.chartOpen = true;
+    this.renderChart();
+    this.chart.hidden = false;
+    this.courseButton.setAttribute('aria-expanded', 'true');
+    const target =
+      this.chart.querySelector<HTMLButtonElement>(
+        `.starship-route-node[data-destination="${this.destinationId}"]`,
+      ) ?? this.chart.querySelector<HTMLButtonElement>('.starship-chart-close');
+    target?.focus();
+    this.options.onAnnounce(t('starship.chart.opened'));
+  }
+
+  private closeChart(returnFocus = true): void {
+    if (!this.chartOpen) return;
+    this.chartOpen = false;
+    this.chart.hidden = true;
+    this.courseButton.setAttribute('aria-expanded', 'false');
+    if (returnFocus) this.courseButton.focus();
+    this.options.onAnnounce(t('starship.chart.closed'));
+  }
+
+  private renderChart(): void {
+    const chart = this.chart;
+    chart.replaceChildren();
+
+    const panel = element('div', 'starship-chart-panel');
+    const head = element('header', 'starship-chart-head');
+    const heading = element('div', 'starship-chart-heading');
+    const title = element('h2', 'starship-chart-title', t('starship.chart.title'));
+    title.id = 'starship-chart-title';
+    heading.append(
+      element('p', 'starship-kicker', t('starship.chart.kicker')),
+      title,
+      element('p', 'starship-chart-subtitle', t('starship.chart.subtitle')),
+    );
+    const close = element('button', 'starship-chart-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', t('starship.chart.close'));
+    close.addEventListener('click', () => this.closeChart());
+    head.append(heading, close);
+
+    const scroll = element('div', 'starship-chart-scroll');
+    const plot = element('div', 'starship-chart-plot');
+    plot.setAttribute('role', 'group');
+    plot.setAttribute('aria-label', t('starship.chart.plotAria'));
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'starship-chart-path');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.append(path);
+    plot.append(svg);
+
+    const lanes = [
+      { kind: 'body' as const, labelKey: 'starship.destinationGroup.bodies', y: 30 },
+      { kind: 'deepSky' as const, labelKey: 'starship.destinationGroup.deepSky', y: 56 },
+      { kind: 'waypoint' as const, labelKey: 'starship.destinationGroup.waypoints', y: 80 },
+    ];
+
+    const unitsById = new Map<DestinationId, number>();
+    for (const destination of DESTINATIONS) {
+      unitsById.set(destination.id, gameRouteUnits('earth', destination.id));
+    }
+
+    const positions = new Map<DestinationId, { x: number; y: number }>();
+    for (const lane of lanes) {
+      const items = DESTINATIONS.filter((item) => item.kind === lane.kind)
+        .map((destination) => ({
+          destination,
+          units: unitsById.get(destination.id) ?? 0,
+        }))
+        .sort((a, b) => a.units - b.units);
+      items.forEach((item, index) => {
+        const x =
+          items.length > 1 ? 8 + 84 * (index / (items.length - 1)) : 50;
+        positions.set(item.destination.id, { x, y: lane.y });
+      });
+    }
+
+    for (const lane of lanes) {
+      const line = element('span', 'starship-chart-lane-line');
+      line.style.top = `${lane.y}%`;
+      plot.append(line);
+      const label = element('span', 'starship-chart-lane', t(lane.labelKey));
+      label.style.top = `${lane.y - 16}%`;
+      plot.append(label);
+    }
+
+    const start = positions.get(this.currentLocation);
+    const end = positions.get(this.destinationId);
+    if (start && end && this.currentLocation !== this.destinationId) {
+      const span = Math.abs(end.x - start.x);
+      const control = Math.max(6, span * 0.45);
+      path.setAttribute(
+        'd',
+        `M ${start.x} ${start.y} C ${start.x + control} ${start.y}, ${end.x - control} ${end.y}, ${end.x} ${end.y}`,
+      );
+    }
+
+    for (const destination of DESTINATIONS) {
+      const position = positions.get(destination.id);
+      if (!position) continue;
+      const laneIndex = DESTINATIONS.filter(
+        (item) => item.kind === destination.kind,
+      ).findIndex((item) => item.id === destination.id);
+      const name = this.destinationName(destination.id);
+      const button = element('button', 'starship-route-node');
+      button.type = 'button';
+      button.dataset.destination = destination.id;
+      button.dataset.kind = destination.kind;
+      button.style.left = `${position.x}%`;
+      button.style.top = `${position.y}%`;
+      button.style.setProperty('--accent', destination.accent);
+      button.classList.toggle('is-current', destination.id === this.currentLocation);
+      if (laneIndex % 2 === 1) button.classList.add('is-label-above');
+      button.classList.toggle('is-selected', destination.id === this.destinationId);
+      const dot = element('span', 'starship-route-dot');
+      dot.setAttribute('aria-hidden', 'true');
+      const label = element('span', 'starship-route-label', name);
+      label.setAttribute('aria-hidden', 'true');
+      button.append(dot, label);
+      const distance = formatDistance(
+        destinationDistanceLy(this.currentLocation, destination.id),
+      );
+      button.setAttribute('aria-label', t('starship.chart.setCourse', { name, distance }));
+      button.addEventListener('click', () => {
+        this.setDestination(destination.id);
+        this.closeChart();
+      });
+      plot.append(button);
+    }
+
+    scroll.append(plot);
+
+    const foot = element('footer', 'starship-chart-foot');
+    const legend = element('div', 'starship-chart-legend');
+    const kinds = [
+      ['body', 'starship.destinationGroup.bodies'],
+      ['deepSky', 'starship.destinationGroup.deepSky'],
+      ['waypoint', 'starship.destinationGroup.waypoints'],
+    ] as const;
+    for (const [kind, labelKey] of kinds) {
+      const count = DESTINATIONS.filter((item) => item.kind === kind).length;
+      const chip = element('span', `starship-legend-chip starship-legend-chip--${kind}`);
+      chip.textContent = `${t(labelKey)} · ${count}`;
+      legend.append(chip);
+    }
+    const readout = element('p', 'starship-chart-readout');
+    readout.textContent = t('starship.chart.route', {
+      from: this.destinationName(this.currentLocation),
+      to: this.destinationName(this.destinationId),
+      distance: formatDistance(
+        destinationDistanceLy(this.currentLocation, this.destinationId),
+      ),
+    });
+    foot.append(legend, readout);
+
+    panel.append(head, scroll, foot);
+    chart.append(panel);
   }
 
   private buildHud(hud: HTMLElement): void {
@@ -299,7 +480,7 @@ export class StarshipView {
     controls.setAttribute('aria-label', t('starship.controls'));
 
     const navGroup = element('div', 'starship-control-group');
-    navGroup.append(this.buildDestinationControl(), this.buildShipControl());
+    navGroup.append(this.buildCourseControl(), this.buildShipControl());
 
     const warpGroup = element('div', 'starship-control-group starship-control-group--warp');
     warpGroup.append(this.buildWarpControl());
@@ -319,33 +500,19 @@ export class StarshipView {
     hud.append(header, mission, openView, dock);
   }
 
-  private buildDestinationControl(): HTMLElement {
+  private buildCourseControl(): HTMLElement {
     const block = element('div', 'starship-block');
-    const label = element('label', 'starship-label', t('starship.destination'));
-    label.htmlFor = 'starship-destination';
-    this.select = element('select', 'starship-select');
-    this.select.id = 'starship-destination';
-    this.select.setAttribute('aria-label', t('starship.destination'));
-    const groups: readonly { readonly labelKey: string; readonly kind: 'body' | 'deepSky' | 'waypoint' }[] = [
-      { labelKey: 'starship.destinationGroup.bodies', kind: 'body' },
-      { labelKey: 'starship.destinationGroup.deepSky', kind: 'deepSky' },
-      { labelKey: 'starship.destinationGroup.waypoints', kind: 'waypoint' },
-    ];
-    for (const group of groups) {
-      const optgroup = document.createElement('optgroup');
-      optgroup.label = t(group.labelKey);
-      for (const destination of DESTINATIONS.filter((item) => item.kind === group.kind)) {
-        const option = document.createElement('option');
-        option.value = destination.id;
-        option.textContent = this.destinationName(destination.id);
-        optgroup.append(option);
-      }
-      this.select.append(optgroup);
-    }
-    this.select.addEventListener('change', () => {
-      this.setDestination(this.select.value as DestinationId);
-    });
-    block.append(label, this.select);
+    const label = element('span', 'starship-label', t('starship.destination'));
+    this.courseButton = element('button', 'starship-course');
+    this.courseButton.id = 'starship-destination';
+    this.courseButton.type = 'button';
+    this.courseButton.setAttribute('aria-haspopup', 'dialog');
+    this.courseButton.setAttribute('aria-expanded', 'false');
+    this.courseValue = element('span', 'starship-course-value');
+    const hint = element('span', 'starship-course-hint', t('starship.courseHint'));
+    this.courseButton.append(this.courseValue, hint);
+    this.courseButton.addEventListener('click', () => this.openChart());
+    block.append(label, this.courseButton);
     return block;
   }
 
@@ -532,7 +699,11 @@ export class StarshipView {
     this.statusText.textContent = this.arrived
       ? t('starship.atDestination', { name: this.destinationName() })
       : t('starship.enRoute', { name: this.destinationName() });
-    this.select.value = this.destinationId;
+    this.courseValue.textContent = this.destinationName();
+    this.courseButton.setAttribute(
+      'aria-label',
+      t('starship.courseOpen', { name: this.destinationName() }),
+    );
     for (const [id, button] of this.shipButtons) {
       button.setAttribute('aria-pressed', String(id === this.shipId));
     }
@@ -775,6 +946,13 @@ export class StarshipView {
       return;
     }
     const key = event.key.toLowerCase();
+    if (this.chartOpen) {
+      if (key === 'escape') {
+        this.closeChart();
+        event.preventDefault();
+      }
+      return;
+    }
     if (key === 'h') this.setMode('hover');
     else if (key === 'f') this.setMode('flagship');
     else if (key === 'o') this.setMode('overdrive');
@@ -804,7 +982,7 @@ export class StarshipView {
   };
 
   private onCanvasPointerDown = (event: PointerEvent): void => {
-    if (!this.active || event.button !== 0) return;
+    if (!this.active || this.chartOpen || event.button !== 0) return;
     const target = event.target as HTMLElement | null;
     if (target?.closest('button, select, input, a, label, option')) return;
     this.dragPointerId = event.pointerId;
@@ -952,6 +1130,7 @@ export class StarshipView {
     } else {
       this.stopLoop();
       this.scene?.setActive(false);
+      if (this.chartOpen) this.closeChart(false);
       this.warpHeld = false;
       this.keys.clear();
       this.dragPointerId = null;

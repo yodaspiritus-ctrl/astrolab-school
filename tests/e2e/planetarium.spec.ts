@@ -2709,8 +2709,19 @@ test.describe('AstroLab School Starflight', () => {
     await expect(page.locator('.starship-log-list')).toContainText('Moon');
     expect((await shipState()).completedMissions).toContain('first-flight');
 
-    // Set a new course and jump to the destination's Compendium entry.
-    await page.locator('#starship-destination').selectOption('mars');
+    // Open the route chart, check Escape, then pick Mars as a route point.
+    await page.locator('#starship-destination').click();
+    await expect(page.locator('#starship-chart')).toBeVisible();
+    await expect(page.locator('.starship-route-node')).toHaveCount(22);
+    await expect(page.locator('.starship-route-node.is-selected')).toHaveAttribute(
+      'data-destination',
+      'moon',
+    );
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#starship-chart')).toBeHidden();
+    await page.locator('#starship-destination').click();
+    await page.locator('.starship-route-node[data-destination="mars"]').click();
+    await expect(page.locator('#starship-chart')).toBeHidden();
     await expect(page.locator('.starship-heading')).toHaveText('Mars');
     await expect.poll(async () => (await shipState()).destinationId).toBe('mars');
     await page.locator('.starship-compendium').click();

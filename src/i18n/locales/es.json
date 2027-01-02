@@ -623,5 +623,16 @@
   "starship.courseSet": "Rumbo fijado a {name}.",
   "starship.warpCut": "Reserva de curvatura vacía: enfriando.",
   "starship.telemetry": "Telemetría",
-  "starship.controls": "Controles de vuelo"
+  "starship.controls": "Controles de vuelo",
+  "starship.courseHint": "Carta estelar",
+  "starship.courseOpen": "Abrir carta estelar, destino actual {name}",
+  "starship.chart.kicker": "Navegación",
+  "starship.chart.title": "Carta estelar",
+  "starship.chart.subtitle": "Elige un punto de la ruta para fijar rumbo. Cada carril va del objeto más cercano al más lejano.",
+  "starship.chart.close": "Cerrar carta estelar",
+  "starship.chart.setCourse": "Fijar rumbo a {name}, {distance}",
+  "starship.chart.plotAria": "Puntos de ruta",
+  "starship.chart.route": "{from} → {to} · {distance}",
+  "starship.chart.opened": "Carta estelar abierta.",
+  "starship.chart.closed": "Carta estelar cerrada."
 }

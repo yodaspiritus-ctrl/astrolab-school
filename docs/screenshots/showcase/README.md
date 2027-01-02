@@ -5,7 +5,7 @@ presentations, and social posts: the v0.14.1 Solar System labs with the shared
 twinkling WebGL star field, the eight nearby constellation figures and nine
 deep-sky nebulae, the four-language interface, the labelled photo-mode switch,
 the VR notice, constellation and nebula fact cards, an interface-free
-photo-mode view, the Starship Overdrive flight, and the complete Lessons section
+photo-mode view, the Starship Overdrive flight, its star chart, and the complete Lessons section
 with glass windows, an animated asteroid sky, the unified progress dashboard,
 achievement badges, all ten mini-lessons, and three unit quizzes. Most desktop
 images are 2880×1800 (2× of a 1440×900 viewport); the lesson Idea and Check
@@ -28,6 +28,7 @@ uses a 1440×1500 viewport (2880×3000). Mobile images are 780×1688 (2× of
 | [`vr-notice.jpg`](vr-notice.jpg) | 2880×1800 | The VR mode notice explaining that an external headset is required |
 | [`photo-mode.jpg`](photo-mode.jpg) | 2880×1800 | The planetarium in photo mode, with every interface element and constellation line hidden |
 | [`starship-overdrive.jpg`](starship-overdrive.jpg) | 2880×1800 | The Starship in Overdrive en route to the Orion Nebula, with the warp plaque held and the HUD |
+| [`starship-chart.jpg`](starship-chart.jpg) | 2880×1800 | The Starship star chart with 22 route points on three lanes and the route from Earth to the Orion Nebula |
 | [`explore-earth.jpg`](explore-earth.jpg) | 2880×1800 | Earth selected, with the camera focused on the world and its fact card open |
 | [`experiment-orbit.jpg`](experiment-orbit.jpg) | 2880×1800 | Orbit lab with the comet preset and equal-area wedges enabled |
 | [`observe-moon.jpg`](observe-moon.jpg) | 2880×1800 | Moon phases at First Quarter, including the view from Earth |

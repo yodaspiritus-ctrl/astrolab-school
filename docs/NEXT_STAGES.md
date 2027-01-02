@@ -17,7 +17,7 @@ at a time; nothing described here is implemented yet.
   and a VR button that honestly explains that an external headset is required.
 - Local-only progress, no backend, no accounts, no tracking; the app is not
   publicly deployed; 120 unit checks, 46 browser scenarios, 460 layout states,
-  27 publication screenshots.
+  28 publication screenshots.
 
 ## 2. Design principles for the next stages
 
@@ -205,6 +205,13 @@ seed/version, and license in the manifest.
 
 ### 5.6 Progress
 
+- **Refinement (2 January 2027):** the Starship HUD moved into a translucent
+  glass dock at the bottom, leaving the centre of the view open (slim struts,
+  soft canopy shade, low dashboard sill, porthole ring in the side views); the
+  dock collapses behind a Flight controls toggle on phones. Destination
+  selection is now a star-chart dialog with 22 route points on three lanes
+  ordered nearest to farthest and a drawn route line from the current
+  location. Two showcase screenshots document the new view and chart.
 - **Delivered (2 January 2027):** Starflight v0.16.0 — the separate **Starship**
   tab (`#starship`) with cockpit and left/right porthole views, Hover /
   Flagship / Overdrive modes, the hold-to-burn warp plaque, 22 destinations,

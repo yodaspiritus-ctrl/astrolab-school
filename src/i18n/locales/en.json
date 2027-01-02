@@ -623,5 +623,16 @@
   "starship.courseSet": "Course set for {name}.",
   "starship.warpCut": "Warp reserve empty — cooling down.",
   "starship.telemetry": "Telemetry",
-  "starship.controls": "Flight controls"
+  "starship.controls": "Flight controls",
+  "starship.courseHint": "Star chart",
+  "starship.courseOpen": "Open star chart, current destination {name}",
+  "starship.chart.kicker": "Navigation",
+  "starship.chart.title": "Star chart",
+  "starship.chart.subtitle": "Pick a route point to set course. Each lane runs from the nearest object to the farthest.",
+  "starship.chart.close": "Close star chart",
+  "starship.chart.setCourse": "Set course to {name}, {distance}",
+  "starship.chart.plotAria": "Route points",
+  "starship.chart.route": "{from} → {to} · {distance}",
+  "starship.chart.opened": "Star chart opened.",
+  "starship.chart.closed": "Star chart closed."
 }
