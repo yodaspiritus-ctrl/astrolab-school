@@ -6,6 +6,30 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Celestial Objects Compendium, Batch 1.** The canonical
+  `src/data/celestialCatalog.ts` now documents the Sun and the eight planets
+  with a copy-ready English image prompt (flat 2:1 equirectangular texture
+  map), a negative prompt, output specifications, and a deterministic
+  procedural code recipe (maps, geometry/material, palette, noise layers,
+  animation, performance, and the existing CC BY 4.0 fallback texture).
+- **Generated `docs/CELESTIAL_OBJECTS.md`.** Built from the catalog plus the
+  localized body descriptions and facts; Batch 2 (Moon and the nine deep-sky
+  objects) is listed as planned. The shared style, file naming, manifest,
+  licensing, and validation rules live in `docs/OBJECT_PROMPT_GUIDE.md`.
+- **Compendium tooling.** `scripts/generate-celestial-doc.mjs` and the
+  `pnpm docs:objects` / `pnpm docs:objects:check` commands keep the Markdown in
+  sync with the catalog.
+- **Compendium unit checks.** Six checks cover the Sun + eight-planet catalog,
+  required prompt/recipe fields, science cues, and the generated Markdown
+  containing every description, prompt, fact, and fallback. The unit suite
+  grows from 120 to **126 checks**.
+- The next-stage plan now records the confirmed decisions: Batch 1 starts with
+  the Sun and planets; the Starship is a separate quiz-gated tab with a preview
+  unlock; hovering uses cheap relative parallax; warp energy is a hold-to-burn
+  plaque; three light/medium/heavy ships will be documented with AI prompts.
+
 ## [0.14.1] — 2027-01-02
 
 ### Fixed

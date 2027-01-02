@@ -14,7 +14,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "docs:objects": "node scripts/generate-celestial-doc.mjs",
+    "docs:objects:check": "node scripts/generate-celestial-doc.mjs --check"
   },
   "dependencies": {
     "three": "^0.188.0"

@@ -79,6 +79,11 @@ as M31 can be added later through the same schema; they are deliberately not
 part of this first pass. Stars and constellations stay in their own atlas
 catalog.
 
+**Implementation order:** Batch 1 (the first delivery) covers the **Sun and the
+eight planets**; Batch 2 adds the Moon and the nine deep-sky objects. Prompts
+are written in English; the in-app descriptions remain available in all four
+languages, and Russian summaries can be duplicated in chat for review.
+
 ### 4.2 Deliverables
 
 1. **`docs/CELESTIAL_OBJECTS.md`** — the human-readable compendium. Every entry
@@ -154,6 +159,17 @@ file records prompt text, model, seed/version, and license in the manifest.
   required, file size, and manifest completeness; screenshots of the compendium
   enter the showcase set.
 
+### 4.6 Progress
+
+- **Delivered (2 January 2027):** Batch 1 canonical catalog
+  (`src/data/celestialCatalog.ts`), generated `docs/CELESTIAL_OBJECTS.md` for
+  the Sun and eight planets, `docs/OBJECT_PROMPT_GUIDE.md`, the Vite-backed
+  generator (`scripts/generate-celestial-doc.mjs`, `pnpm docs:objects` and
+  `docs:objects:check`), and six unit checks. The unit suite is at 126 checks.
+- **Next for Stage 1:** Batch 2 (Moon + nine deep-sky objects), the in-app
+  Compendium view, the asset manifest/validator, and the procedural object
+  generators that render the code recipes.
+
 ## 5. Stage 2 — Starflight (v0.16.0)
 
 ### 5.1 Experience
@@ -168,6 +184,13 @@ Planetarium stays a quiet atlas). The pilot can:
   view respond;
 - receive a short mission brief and log arrival at a destination;
 - return to the atlas, compendium, or a related lesson at any time.
+
+**Unlock condition:** the tab is locked until the student has **passed at least
+one unit quiz** (using the existing pass rule). Hovering or focusing the locked
+tab shows a short tooltip explaining the condition and that the Starship opens
+new quests and missions. For the current test/preview build the tab is active
+immediately so the flight can be tried, while the same tooltip still explains
+the future unlock condition.
 
 ### 5.2 Views
 
@@ -188,6 +211,15 @@ decorative UI/3D over the existing WebGL sky, not a separate game engine.
 | **Hover / drifting** | passive flight without an internal power source: coasting on gravity and light pressure, attitude jets only | no main-engine energy; slow or no recharge | serene, slow parallax, almost still stars | observation, lining up a lesson or scanning an object |
 | **Flagship speed** | conventional high cruise, a fraction of light speed in the story | steady energy draw, efficient | stretching stars, gentle acceleration, engine hum | travel between nearby targets; trade-off between time and charge |
 | **Overdrive (warp / plasma)** | superluminal or plasma-sheath breakthrough | high energy draw, charge threshold, cooldown | star streaks, plasma bloom, mild lensing, cockpit vibration | long jumps and dramatic arrivals; not usable at zero charge |
+
+Hovering must never feel static: the ship and the sky move relative to each
+other through inexpensive visual parallax (slow rotation/drift of the existing
+star field and atlas shell, a gentle cockpit bob), without running a heavy new
+physics simulation. The warp energy is shown as a **warp-engine plaque/button**:
+pressing and holding it accelerates the ship and drains the warp charge;
+releasing lets the ship settle. The hold duration is tuned in playtesting,
+starting around 3–4 seconds of full-charge burn, and may vary with the space
+between bodies.
 
 The real distances are shown honestly. Because the browser scene compresses
 interstellar distances, the HUD presents both the real-light-year figure and
@@ -233,11 +265,14 @@ family driven by Starship and Compendium activity. A reward is one of:
 - **Artifact** — a small collectible model or emblem shown on the achievement
   board and in a Hangar; examples: Star Compass, Nebula Shard, Comet Core,
   Helix Relic (4 artifacts).
-- **Starship** — one of 3–4 unlockable simple ships with a distinct silhouette
-  and palette, for example: *Vega Skiff* (starter), *Orion Pathfinder*
-  (explorer), *Cygnus Voyager* (long-range), *Atlas Flagship* (completion).
-  Each ship starts as a lightweight procedural 3D model built from Three.js
-  primitives plus an SVG emblem; GLB upgrades are a later polish step.
+- **Starship** — one of **three** unlockable simple ships with distinct
+  silhouettes, palettes, and trade-offs: a **light** ship (small, fast, low
+  warp reserve), a **medium** ship (balanced), and a **heavy** ship (large,
+  slower, large warp reserve). Draft names: *Vesper* (light), *Wayfarer*
+  (medium), *Leviathan* (heavy). Each starts as a lightweight procedural 3D
+  model built from Three.js primitives plus an SVG emblem; GLB upgrades are a
+  later polish step. The ships also get their own `docs/STARSHIPS.md` with
+  descriptions and English visual-AI prompts, the same way the planets do.
 - **Badge** — a traditional achievement tile for milestones and streaks.
 
 Ships and artifacts are earned through play, never bought; bonuses are small,
@@ -319,21 +354,24 @@ tests/e2e/         compendium, starship modes/views, missions, hangar
 - **No real VR hardware test on every change:** architecture is made VR-ready
   first; WebXR work is scheduled as its own stage with a device checklist.
 
-## 10. Decisions to confirm before starting Stage 1
+## 10. Confirmed decisions (2 January 2027)
 
-1. Object list: 19 entries as above (Sun, 8 planets, Moon, 9 deep-sky objects)
-   — or add dwarf planets/comets/galaxies now?
-2. Compendium language: English descriptions and English prompts with
-   four-language in-app content, or should the Markdown itself also be provided
-   in Russian?
-3. Ship mode placement: a separate **Starship** tab (recommended) versus
-   entering it only from the Planetarium.
-4. Starflight story speeds for the HUD/simulation (e.g., flagship cruise as a
-   fraction of light speed, overdrive as a warp multiplier) and the
-   energy/charge economy.
-5. Reward names and the 3–4 ship roster (draft above), and whether ships may
-   give small gameplay bonuses or remain purely cosmetic.
-
-Once these are confirmed, Stage 1 starts with the catalog, the compendium
-document, and the prompt/style guide; no VR or starship code is started before
-that is reviewed.
+1. **Start with the Sun and the planets.** Batch 1 of the compendium covers the
+   Sun first, then the eight planets; the Moon and deep-sky objects follow in
+   Batch 2.
+2. **Languages.** The app keeps four interface/content languages; AI prompts
+   are written in English; Russian summaries of the content can be duplicated
+   in chat for review.
+3. **Starship tab.** It is a separate tab, unlocked after passing at least one
+   unit quiz. The locked state shows a hover/focus tooltip with the condition
+   and mentions the new quests and missions; the current preview/test build
+   keeps it active immediately so the flight can be tried.
+4. **Hover and energy.** Hovering must show relative motion between the ship
+   and the cosmos, using the cheapest visual approach (parallax/drift of the
+   existing sky, no heavy simulation). Energy is a warp-engine plaque button
+   held down to accelerate and drain the warp charge, starting around 3–4
+   seconds of burn and tuned in playtesting between bodies.
+5. **Ships.** Three variants — light (small, fast, small warp reserve),
+   medium (balanced), and heavy (big, slower, large warp reserve). Working
+   names: *Vesper*, *Wayfarer*, *Leviathan*. A `docs/STARSHIPS.md` with
+   descriptions and English visual-AI prompts will accompany the models.
