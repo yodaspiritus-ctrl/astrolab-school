@@ -2,17 +2,19 @@
 
 Public version for partner organizations.
 
-> **Implementation status:** v0.13.0 is implemented and playable locally. The
+> **Implementation status:** v0.14.0 is implemented and playable locally. The
 > four labs, ten mini-lessons, three unit quizzes, and four interface languages
 > are complete, together with progress, achievements, glass lesson windows,
 > keyboard, touch, and mobile accessibility, and twinkling star fields across
 > every screen. The Planetarium includes a photo mode that hides the interface
 > and can enter automatically at maximum wheel zoom-out. A real nearby-star
-> catalog places sixty-eight stars and eight constellations around the Solar
-> System, with slowly breathing figures, hover labels, and click-to-open fact
-> cards. A VR button explains that an external headset is required; real VR
-> and projector modes have not been implemented. Public deployment and teacher
-> pilots remain planned.
+> catalog places sixty-eight stars, eight constellations, and nine real
+> nebulae around the Solar System, with slowly breathing figures, hover
+> labels, and click-to-open fact cards. Every tab now shares the Planetarium's
+> twinkling WebGL star field, and photo mode hides the schematic lines. A VR
+> button explains that an external headset is required; real VR and projector
+> modes have not been implemented. Public deployment and teacher pilots remain
+> planned.
 
 ## In a nutshell
 
@@ -140,6 +142,7 @@ We believe that:
 | **v0.11** | Photo mode with maximum-zoom auto entry | 1 day |
 | **v0.12** | Nearby stars and three real constellations with hover labels | 1 day |
 | **v0.13** | Eight constellations, breathing lines, fact cards, photo switch, VR notice | 1 day |
+| **v0.14** | Shared living deep-sky background, realistic photo mode, nine real nebulae | 1 day |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks |
 
 ## For partners: why support AstroLab School

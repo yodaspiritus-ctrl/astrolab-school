@@ -6,6 +6,68 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.14.0] — 2027-01-02
+
+### Added
+
+- **The living sky on every tab.** Orbit lab, Moon phases, Eclipses, and
+  Lessons now render the Planetarium's layered WebGL star field — far dust, the
+  galactic band and its soft glows, mid and bright stars, slow rotation,
+  twinkle, and rare distant meteors — as a full-window background. The 2D labs
+  draw only their diagrams
+  over this sky; the Lessons frame keeps its drifting asteroids. Pausing motion
+  freezes the sky on every tab, and reduced motion renders a still frame. When
+  WebGL is unavailable, the 2D labs fall back to their Canvas 2D backdrop.
+- **Nine real deep-sky objects.** Orion (M42), Lagoon (M8), Eagle (M16),
+  Omega (M17), Ring (M57), Dumbbell (M27), and Owl (M97) nebulae, the Crab
+  Nebula (M1), and the Pleiades (M45) are placed at their real right ascension
+  and declination, with approximate distances and angular sizes. Each is a
+  procedurally generated soft glow — emission clouds, hollow rings, twin lobes,
+  warm filaments, or a blue cluster haze — so no external nebula imagery is
+  bundled. Distances are compressed onto a shell outside the nearby stars;
+  apparent sizes are exaggerated about three times with a small minimum so
+  even tiny planetary nebulae remain visible.
+- **Nebula names and fact cards.** Hovering a deep-sky object, or tapping it
+  on a touch screen, shows its localized name; clicking or tapping pins the
+  glow and opens a card with the object type, catalog number, distance,
+  apparent size, a short description, and a highlight, in all four languages.
+  Close it with the 44 px button, `Escape`, or a click on empty sky. The Owl
+  Nebula sits beside the Big Dipper and is visible in the default view.
+- **A realistic photo-mode sky.** Photo mode now hides the schematic
+  constellation lines, their glow, and every label, leaving only the real
+  stars and nebulae. Exiting restores the atlas.
+
+### Changed
+
+- **A light, on-demand shared sky.** The shared backdrop is created lazily the
+  first time a non-Planetarium tab is opened, so the main screen pays no extra
+  WebGL startup cost. It renders at 15 fps on a GPU; on software rasterizers
+  it drops to half resolution and 10 fps to stay responsive.
+- **Labs are transparent over the shared sky.** Orbit lab, Moon phases, and
+  Eclipses no longer repaint their own opaque star field by default; their
+  Canvas 2D layer contains only the diagram and labels.
+- **Lessons star layers replaced.** The five CSS star layers are gone; the
+  glass Lesson frame is slightly more transparent so the shared twinkling sky
+  and its slow drift read through it behind the asteroids and lesson content.
+- Picking between an overlapping star, constellation line, and nebula now uses
+  normalized closeness, so tapping a Big Dipper star still chooses the star
+  even where the Owl Nebula's halo overlaps it on screen.
+- The version label is now v0.14.0 Nebula / Nebulosa / Туманность / Bulutsu.
+
+### Tests
+
+- The unit suite grows from 114 to **120 checks** with the nine-object
+  deep-sky catalog, valid coordinates and colors, localized names,
+  descriptions, highlights, and fact labels, monotonic distance compression,
+  and exaggerated size ordering.
+- Playwright grows from 44 to **46 scenarios**. The lesson ambience test now
+  verifies the shared WebGL backdrop, its twinkle clock, and its freeze under
+  reduced motion; the 2D-sky test checks the shared backdrop in every Canvas
+  lab; the photo-mode test asserts that constellation lines disappear; a new
+  deep-sky scenario covers the Owl Nebula's default visibility, hover label,
+  fact card, close button, `Escape`, empty-sky dismissal, and photo-mode
+  behaviour.
+
 ## [0.13.0] — 2027-01-02
 
 ### Added

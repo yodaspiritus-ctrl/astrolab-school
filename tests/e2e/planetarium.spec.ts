@@ -200,6 +200,8 @@ test.describe('AstroLab School v0.2 Solar System labs', () => {
   });
 
   test('explores Kepler orbits in the Orbit lab', async ({ page }) => {
+    // The shared WebGL sky adds a second context; software rendering is slow.
+    test.setTimeout(120_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -305,6 +307,8 @@ test.describe('AstroLab School v0.2 Solar System labs', () => {
   });
 
   test('explores Moon phases and the view from Earth', async ({ page }) => {
+    // The shared WebGL sky adds a second context; software rendering is slow.
+    test.setTimeout(120_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -1653,32 +1657,37 @@ test.describe('AstroLab School lesson ambience', () => {
         .sort((a, b) => a - b),
     );
     expect(sizes).toEqual([9, 18, 32]);
-    await expect(page.locator('.lesson-star-layer')).toHaveCount(5);
-    const sky = await page.evaluate(() => {
-      const layers = Array.from(
-        document.querySelectorAll<HTMLElement>('.lesson-star-layer'),
-      );
-      const rocks = Array.from(document.querySelectorAll<HTMLElement>('.lesson-rock'));
-      return {
-        animationNames: layers.map((layer) => getComputedStyle(layer).animationName),
-        opacities: layers.map((layer) => Number(getComputedStyle(layer).opacity)),
-        durations: rocks.map((rock) =>
-          Number.parseFloat(getComputedStyle(rock).animationDuration),
-        ),
-      };
-    });
-    expect(
-      sky.animationNames.every(
-        (name) =>
-          name.includes('lesson-star-twinkle') && name.includes('lesson-star-drift'),
+    const rockDurations = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('.lesson-rock')).map((rock) =>
+        Number.parseFloat(getComputedStyle(rock).animationDuration),
       ),
-    ).toBe(true);
-    expect(sky.durations[0]).toBeGreaterThanOrEqual(23);
-    expect(sky.durations[0]).toBeLessThan(28);
-    expect(sky.durations[1]).toBeGreaterThanOrEqual(30);
-    expect(sky.durations[1]).toBeLessThan(35);
-    expect(sky.durations[2]).toBeGreaterThanOrEqual(39);
-    expect(sky.durations[2]).toBeLessThan(44);
+    );
+    expect(rockDurations[0]).toBeGreaterThanOrEqual(23);
+    expect(rockDurations[0]).toBeLessThan(28);
+    expect(rockDurations[1]).toBeGreaterThanOrEqual(30);
+    expect(rockDurations[1]).toBeLessThan(35);
+    expect(rockDurations[2]).toBeGreaterThanOrEqual(39);
+    expect(rockDurations[2]).toBeLessThan(44);
+
+    // The live star field is now the same WebGL deep-sky background used by
+    // the Planetarium; the old CSS star layers are gone.
+    await expect(page.locator('.lesson-star-layer')).toHaveCount(0);
+    await expect(page.locator('.deep-sky-canvas')).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getDeepSkyBackdropState()?.active))
+      .toBe(true);
+    const firstSkyTime = await page.evaluate(
+      () => window.__astrolab?.getDeepSkyBackdropState()?.timeSeconds ?? 0,
+    );
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () => window.__astrolab?.getDeepSkyBackdropState()?.timeSeconds ?? 0,
+          ),
+        { timeout: 10_000 },
+      )
+      .toBeGreaterThan(firstSkyTime);
     await expect
       .poll(() => page.evaluate(() => window.__astrolab?.getState().lessonSpaceActive))
       .toBe(true);
@@ -1687,19 +1696,9 @@ test.describe('AstroLab School lesson ambience', () => {
       .toBe(true);
 
     const first = await lessonRockPosition(page);
-    await page.waitForTimeout(650);
-    expect(await lessonRockPosition(page)).not.toEqual(first);
-    const opacitiesAfter = await page.evaluate(() =>
-      Array.from(document.querySelectorAll<HTMLElement>('.lesson-star-layer')).map(
-        (layer) => Number(getComputedStyle(layer).opacity),
-      ),
-    );
-    expect(
-      opacitiesAfter.some(
-        (opacity, index) => Math.abs(opacity - (sky.opacities[index] ?? opacity)) > 0.005,
-      ),
-    ).toBe(true);
-
+    await expect
+      .poll(() => lessonRockPosition(page), { timeout: 6_000 })
+      .not.toEqual(first);
     await page.evaluate(() => {
       const frame = document.getElementById('lesson-frame');
       if (!frame) throw new Error('Lesson frame is missing');
@@ -1777,14 +1776,18 @@ test.describe('AstroLab School lesson ambience', () => {
         'animation-play-state',
         'paused',
       );
-      await expect(page.locator('.lesson-star-layer')).toHaveCount(5);
+      await expect(page.locator('.lesson-star-layer')).toHaveCount(0);
+      const firstSky = await page.evaluate(
+        () => window.__astrolab?.getDeepSkyBackdropState() ?? null,
+      );
+      expect(firstSky?.active).toBe(true);
+      expect(firstSky?.running).toBe(false);
+      await page.waitForTimeout(400);
       expect(
-        await page.evaluate(() =>
-          Array.from(document.querySelectorAll<HTMLElement>('.lesson-star-layer')).every(
-            (layer) => getComputedStyle(layer).animationName === 'none',
-          ),
+        await page.evaluate(
+          () => window.__astrolab?.getDeepSkyBackdropState()?.timeSeconds ?? -1,
         ),
-      ).toBe(true);
+      ).toBe(firstSky?.timeSeconds ?? -2);
     });
   });
 });
@@ -1827,6 +1830,12 @@ test.describe('AstroLab School 2D star fields', () => {
         )
         .toBe(true);
       await page.waitForTimeout(300);
+      expect(
+        await page.evaluate(
+          () => window.__astrolab?.getDeepSkyBackdropState()?.active,
+        ),
+        lab.mode,
+      ).toBe(true);
 
       const before = await page.evaluate(
         () => window.__astrolab?.getState().backdropTime ?? 0,
@@ -1958,6 +1967,11 @@ test.describe('AstroLab School photo mode', () => {
     }
     await expect(page.locator('.skip-link')).toHaveAttribute('inert', '');
     await expect(page.locator('.label-layer')).toBeHidden();
+    // Photo mode hides the schematic constellation figures but keeps the real
+    // stars and the deep-sky nebulae in the scene.
+    expect(
+      await page.evaluate(() => window.__astrolab?.getConstellationState()?.linesVisible),
+    ).toBe(false);
 
     // The whole scene-control cluster fades away and returns on pointer input.
     await expect(controls).toHaveCSS('opacity', '0', { timeout: 5_000 });
@@ -1975,6 +1989,11 @@ test.describe('AstroLab School photo mode', () => {
     }
     await expect(page.locator('.skip-link')).not.toHaveAttribute('inert', '');
     await expect(page.locator('.label-layer')).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() => window.__astrolab?.getConstellationState()?.linesVisible),
+      )
+      .toBe(true);
 
     await photoSwitch.click();
     await expect
@@ -2324,6 +2343,190 @@ test.describe('AstroLab School VR notice', () => {
       .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
       .toBe('orbit-lab');
     await expect(vr).toBeHidden();
+
+    expect(errors).toEqual([]);
+  });
+});
+
+
+test.describe('AstroLab School deep-sky nebulae', () => {
+  test('reveals the Owl Nebula, labels it on hover, and opens its fact card', async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto('/#planetarium');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().sceneReady))
+      .toBe(true);
+
+    const deepState = () =>
+      page.evaluate(() => window.__astrolab?.getDeepSkyState() ?? null);
+    await expect
+      .poll(async () => (await deepState())?.objects.map((object) => object.id))
+      .toEqual(['m42', 'm1', 'm45', 'm8', 'm16', 'm17', 'm57', 'm27', 'm97']);
+    const initial = await deepState();
+    expect(initial?.hovered).toBeNull();
+    expect(initial?.pinned).toBeNull();
+    for (const object of initial?.objects ?? []) {
+      expect(object.labelVisible).toBe(false);
+      expect(object.opacity).toBeGreaterThan(0.2);
+    }
+
+    // The Owl Nebula lies in Ursa Major, so it is visible in the default view
+    // just above the Big Dipper's bowl.
+    const target = await page.evaluate(() => {
+      const point = window.__astrolab?.projectDeepSky('m97');
+      if (!point) return null;
+      const element = document.elementFromPoint(point.x, point.y);
+      return {
+        x: point.x,
+        y: point.y,
+        hittable: element?.classList.contains('planetarium-canvas') ?? false,
+      };
+    });
+    expect(target).not.toBeNull();
+    if (!target) return;
+    expect(target.hittable).toBe(true);
+
+    const touch = test.info().project.name.startsWith('mobile');
+    const label = page.locator('.deep-sky-label[data-deep-sky="m97"]');
+    const panel = page.locator('#deep-sky-panel');
+    const infoPanel = page.locator('#info-panel');
+    await expect(label).toBeHidden();
+
+    if (touch) {
+      await page.touchscreen.tap(target.x, target.y);
+    } else {
+      await page.mouse.move(target.x, target.y);
+    }
+    await expect
+      .poll(async () => {
+        const state = await deepState();
+        return state ? state.hovered ?? state.pinned : null;
+      })
+      .toBe('m97');
+    await expect(label).toBeVisible();
+    await expect(label).toHaveText('Owl Nebula');
+    const labelBox = await label.boundingBox();
+    const viewport = page.viewportSize();
+    expect(labelBox).not.toBeNull();
+    if (labelBox && viewport) {
+      expect(labelBox.x).toBeGreaterThanOrEqual(0);
+      expect(labelBox.x + labelBox.width).toBeLessThanOrEqual(viewport.width + 1);
+      expect(labelBox.y).toBeGreaterThanOrEqual(0);
+      expect(labelBox.y + labelBox.height).toBeLessThanOrEqual(viewport.height + 1);
+    }
+    // Hovering the nebula leaves the constellation hover and world selection alone.
+    expect(await page.evaluate(() => window.__astrolab?.getConstellationState()?.hovered)).toBeNull();
+    expect(await page.evaluate(() => window.__astrolab?.getState().selected)).toBe('overview');
+
+    if (!touch) {
+      expect(await page.evaluate(() => window.__astrolab?.getState().deepSkyId)).toBeNull();
+      await page.mouse.click(target.x, target.y);
+    }
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().deepSkyId))
+      .toBe('m97');
+    await expect(panel).toBeVisible();
+    await expect(infoPanel).toBeHidden();
+    await expect(page.locator('#constellation-panel')).toBeHidden();
+    await expect(page.locator('#deep-sky-title')).toHaveText('Owl Nebula');
+    await expect(page.locator('#deep-sky-tagline')).toHaveText('M97 · Planetary nebula');
+    await expect(page.locator('#deep-sky-description')).not.toBeEmpty();
+    await expect(page.locator('#deep-sky-highlight')).not.toBeEmpty();
+    await expect(page.locator('#deep-sky-facts .fact')).toHaveCount(4);
+    await expect(page.locator('#deep-sky-facts')).toContainText('Planetary nebula');
+    await expect(page.locator('#deep-sky-facts')).toContainText('2,600 light-years');
+    await expect(page.locator('#deep-sky-facts')).toContainText('3.4 arcmin');
+    const closeBox = await page.locator('#deep-sky-close').boundingBox();
+    expect(closeBox?.width).toBeGreaterThanOrEqual(44);
+    expect(closeBox?.height).toBeGreaterThanOrEqual(44);
+
+    await page.locator('#deep-sky-close').click();
+    await expect(panel).toBeHidden();
+    await expect(infoPanel).toBeVisible();
+    await expect
+      .poll(async () => (await deepState())?.pinned)
+      .toBeNull();
+
+    // Reopen by click/tap, then close with Escape.
+    if (touch) {
+      await page.touchscreen.tap(target.x, target.y);
+    } else {
+      await page.mouse.click(target.x, target.y);
+    }
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().deepSkyId))
+      .toBe('m97');
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().deepSkyId))
+      .toBeNull();
+
+    // Reopen, then click/tap empty sky to close.
+    if (touch) {
+      await page.touchscreen.tap(target.x, target.y);
+    } else {
+      await page.mouse.click(target.x, target.y);
+    }
+    await expect(panel).toBeVisible();
+    const empty = await page.evaluate(() => {
+      for (const y of [190, 200, 210, 220, 300, 620]) {
+        for (const x of [20, window.innerWidth - 20]) {
+          if (document.elementFromPoint(x, y)?.classList.contains('planetarium-canvas')) {
+            return { x, y };
+          }
+        }
+      }
+      return null;
+    });
+    expect(empty).not.toBeNull();
+    if (empty) {
+      if (touch) await page.touchscreen.tap(empty.x, empty.y);
+      else await page.mouse.click(empty.x, empty.y);
+    }
+    await expect(panel).toBeHidden();
+    await expect(infoPanel).toBeVisible();
+    await expect
+      .poll(async () => (await deepState())?.pinned)
+      .toBeNull();
+
+    // Photo mode leaves the nebulae in the sky but silences every label and
+    // hides the constellation lines.
+    const photoSwitch = page.getByRole('switch', { name: 'Photo mode', exact: true });
+    await photoSwitch.click();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().photoMode))
+      .toBe(true);
+    await page.mouse.move(target.x, target.y);
+    await page.waitForTimeout(500);
+    const photoState = await deepState();
+    expect(photoState?.hovered).toBeNull();
+    expect(photoState?.pinned).toBeNull();
+    for (const object of photoState?.objects ?? []) {
+      expect(object.labelVisible).toBe(false);
+    }
+    await expect(label).toBeHidden();
+    expect(
+      await page.evaluate(() => window.__astrolab?.getConstellationState()?.linesVisible),
+    ).toBe(false);
+    await page.keyboard.press('Escape');
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().photoMode))
+      .toBe(false);
+    await expect
+      .poll(() =>
+        page.evaluate(() => window.__astrolab?.getConstellationState()?.linesVisible),
+      )
+      .toBe(true);
 
     expect(errors).toEqual([]);
   });

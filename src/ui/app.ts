@@ -10,6 +10,7 @@ import { findMiniLesson } from '../data/lessons';
 import { findMiniQuiz } from '../data/quizzes';
 import type { MiniLesson } from '../domain/lessons';
 import { getFacts, type Fact } from '../domain/facts';
+import { getDeepSkyObject } from '../domain/deepSky';
 import { getConstellationSummary } from '../domain/nearbySky';
 import {
   getLocalizedBodies,
@@ -43,8 +44,14 @@ import {
 import type { TimeMode } from '../domain/time';
 import { MOON_ORBIT_INCLINATION_DEG } from '../domain/eclipses';
 import { EclipseLab, type EclipseReadout, type EclipsesKind } from '../scene/EclipseLab';
+import {
+  createDeepSkyBackground,
+  type DeepSkyBackground,
+  type DeepSkyBackgroundState,
+} from '../scene/deepSkyBackground';
 import { MoonPhases } from '../scene/MoonPhases';
 import type { NearbyConstellationDebugState } from '../scene/nearbyConstellations';
+import type { DeepSkyObjectDebugState } from '../scene/deepSkyObjects';
 import { OrbitLab, type OrbitReadout } from '../scene/OrbitLab';
 import { Planetarium } from '../scene/Planetarium';
 import type { StarFieldDebugState } from '../scene/starfield';
@@ -78,6 +85,8 @@ interface AppState {
   timeMode: TimeMode;
   /** Constellation whose info panel is open, or null for the world panel. */
   constellationId: string | null;
+  /** Deep-sky object whose info panel is open, or null. */
+  deepSkyId: string | null;
 }
 
 interface DebugState {
@@ -106,10 +115,11 @@ interface DebugState {
   readonly quizzesAttempted: number;
   readonly lessonSpaceActive: boolean;
   readonly lessonSpaceAnimating: boolean;
-  /** Active 2D lab's twinkle clock; null in Planetarium and Lessons. */
+  /** Shared deep-sky background clock; null in the Planetarium. */
   readonly backdropTime: number | null;
   readonly photoMode: boolean;
   readonly constellationId: string | null;
+  readonly deepSkyId: string | null;
 }
 
 interface AstrolabDebugApi {
@@ -129,6 +139,9 @@ interface AstrolabDebugApi {
   projectConstellation: (id: string) => { x: number; y: number } | null;
   projectNearbyStar: (starId: string) => { x: number; y: number } | null;
   getConstellationState: () => NearbyConstellationDebugState | null;
+  projectDeepSky: (id: string) => { x: number; y: number } | null;
+  getDeepSkyState: () => DeepSkyObjectDebugState | null;
+  getDeepSkyBackdropState: () => DeepSkyBackgroundState | null;
   getState: () => DebugState;
 }
 
@@ -208,6 +221,19 @@ export function createAstroLabApp(): void {
     'constellation-highlight',
   );
   const constellationClose = requireElement<HTMLButtonElement>('constellation-close');
+  const deepSkyPanel = requireElement<HTMLElement>('deep-sky-panel');
+  const deepSkyKicker = requireElement<HTMLParagraphElement>('deep-sky-kicker');
+  const deepSkyTitle = requireElement<HTMLHeadingElement>('deep-sky-title');
+  const deepSkyTagline = requireElement<HTMLParagraphElement>('deep-sky-tagline');
+  const deepSkyDescription = requireElement<HTMLParagraphElement>(
+    'deep-sky-description',
+  );
+  const deepSkyFacts = requireElement<HTMLDListElement>('deep-sky-facts');
+  const deepSkyHighlightLabel = requireElement<HTMLSpanElement>(
+    'deep-sky-highlight-label',
+  );
+  const deepSkyHighlight = requireElement<HTMLParagraphElement>('deep-sky-highlight');
+  const deepSkyClose = requireElement<HTMLButtonElement>('deep-sky-close');
   const loadingScreen = requireElement<HTMLDivElement>('loading-screen');
   const fallback = requireElement<HTMLDivElement>('viewport-fallback');
   const sceneStatus = requireElement<HTMLDivElement>('scene-status');
@@ -223,6 +249,7 @@ export function createAstroLabApp(): void {
     worldNav,
     infoPanel,
     constellationPanel,
+    deepSkyPanel,
     interactionHint,
     ...(skipLink ? [skipLink] : []),
   ];
@@ -296,6 +323,7 @@ export function createAstroLabApp(): void {
     eclipseExpanded: true,
     timeMode: 'simulation',
     constellationId: null,
+    deepSkyId: null,
   };
 
   // Keep the leave duration aligned with the lesson-frame-leave keyframes in
@@ -343,6 +371,22 @@ export function createAstroLabApp(): void {
   let orbitLab: OrbitLab | null = null;
   let moonLab: MoonPhases | null = null;
   let eclipseLab: EclipseLab | null = null;
+  // Created on demand for the tabs after the Planetarium, so the main screen
+  // never pays for a second WebGL context during first load.
+  let deepSky: DeepSkyBackground | null | undefined;
+
+  function ensureDeepSky(): void {
+    if (deepSky !== undefined) return;
+    deepSky = createDeepSkyBackground(viewport, {
+      reducedMotion: prefersReducedMotion,
+    });
+    if (!deepSky) {
+      // No WebGL: the Canvas 2D labs keep their own painted star backdrop.
+      orbitLab?.setFallbackBackdrop(true);
+      moonLab?.setFallbackBackdrop(true);
+      eclipseLab?.setFallbackBackdrop(true);
+    }
+  }
   const initializingLabs = new Set<ModeId>();
   const ambientMusic = new AmbientMusic();
   const lessonsView = new LessonsView(
@@ -546,32 +590,108 @@ export function createAstroLabApp(): void {
     constellationPanel.scrollTop = 0;
   }
 
-  function updateConstellationPanels(): void {
+  function renderDeepSkyInfo(id: string): void {
+    const object = getDeepSkyObject(id);
+    if (!object) return;
+    deepSkyKicker.textContent = t('deepSky.kicker');
+    deepSkyTitle.textContent = t(`deepSky.${id}`);
+    deepSkyTagline.textContent = `${object.catalog} · ${t(
+      `deepSky.kind.${object.kind}`,
+    )}`;
+    deepSkyDescription.textContent = t(`deepSky.${id}.description`);
+    deepSkyHighlightLabel.textContent = t('info.highlight');
+    deepSkyHighlight.textContent = t(`deepSky.${id}.highlight`);
+    deepSkyPanel.setAttribute('aria-label', t('deepSky.aria'));
+    deepSkyClose.setAttribute('aria-label', t('deepSky.close'));
+    deepSkyClose.title = t('deepSky.close');
+    renderFacts(deepSkyFacts, [
+      {
+        label: t('deepSky.fact.type'),
+        value: t(`deepSky.kind.${object.kind}`),
+      },
+      {
+        label: t('deepSky.fact.catalog'),
+        value: object.catalog,
+      },
+      {
+        label: t('deepSky.fact.distance'),
+        value: `${formatFixed(object.distanceLy, 0)} ${t('deepSky.lightYears')}`,
+      },
+      {
+        label: t('deepSky.fact.size'),
+        value: `${formatFixed(object.angularSizeArcMin, 1)} ${t(
+          'deepSky.arcMinutes',
+        )}`,
+      },
+    ]);
+    deepSkyPanel.scrollTop = 0;
+  }
+
+  function updateSkyPanels(): void {
     const inPlanetarium = state.mode === 'planetarium';
-    infoPanel.hidden = !inPlanetarium || state.constellationId !== null;
+    const panelOpen =
+      state.constellationId !== null || state.deepSkyId !== null;
+    infoPanel.hidden = !inPlanetarium || panelOpen;
     constellationPanel.hidden = !inPlanetarium || state.constellationId === null;
+    deepSkyPanel.hidden = !inPlanetarium || state.deepSkyId === null;
   }
 
   function closeConstellation(announce = false): void {
     if (state.constellationId === null) {
-      updateConstellationPanels();
+      updateSkyPanels();
       return;
     }
     state.constellationId = null;
     planetarium?.setPinnedConstellation(null);
-    updateConstellationPanels();
+    updateSkyPanels();
     if (announce) sceneStatus.textContent = t('constellation.closed');
   }
 
   function openConstellation(id: string): void {
     if (state.mode !== 'planetarium') return;
+    closeDeepSky();
     state.constellationId = id;
     renderConstellationInfo(id);
     planetarium?.setPinnedConstellation(id);
-    updateConstellationPanels();
+    updateSkyPanels();
     sceneStatus.textContent = t('constellation.opened', {
       name: t(`constellation.${id}`),
     });
+  }
+
+  function closeDeepSky(announce = false): void {
+    if (state.deepSkyId === null) {
+      updateSkyPanels();
+      return;
+    }
+    state.deepSkyId = null;
+    planetarium?.setPinnedDeepSky(null);
+    updateSkyPanels();
+    if (announce) sceneStatus.textContent = t('deepSky.closed');
+  }
+
+  function openDeepSky(id: string): void {
+    if (state.mode !== 'planetarium') return;
+    closeConstellation();
+    state.deepSkyId = id;
+    renderDeepSkyInfo(id);
+    planetarium?.setPinnedDeepSky(id);
+    updateSkyPanels();
+    sceneStatus.textContent = t('deepSky.opened', {
+      name: t(`deepSky.${id}`),
+    });
+  }
+
+  function closeSkyPanels(): void {
+    if (state.deepSkyId !== null) {
+      state.deepSkyId = null;
+      planetarium?.setPinnedDeepSky(null);
+    }
+    if (state.constellationId !== null) {
+      state.constellationId = null;
+      planetarium?.setPinnedConstellation(null);
+    }
+    updateSkyPanels();
   }
 
   function updateInfoExpanded(): void {
@@ -904,6 +1024,7 @@ export function createAstroLabApp(): void {
   function applyMotion(running: boolean, announce = true): void {
     state.motionOn = running;
     planetarium?.setRunning(running);
+    deepSky?.setRunning(running);
     orbitLab?.setRunning(running);
     moonLab?.setRunning(running);
     eclipseLab?.setRunning(running);
@@ -1090,7 +1211,7 @@ export function createAstroLabApp(): void {
     app.dataset.photo = active ? 'true' : 'false';
     planetarium?.setPhotoMode(active);
     if (active) {
-      closeConstellation();
+      closeSkyPanels();
       for (const element of photoHiddenElements) element.setAttribute('inert', '');
       if (focusWasInHiddenUi) photoToggle.focus({ preventScroll: true });
       revealPhotoModeUi(true);
@@ -1112,11 +1233,15 @@ export function createAstroLabApp(): void {
   function applyMode(): void {
     app.dataset.mode = state.mode;
     worldNav.hidden = state.mode !== 'planetarium';
-    if (state.mode !== 'planetarium' && state.constellationId !== null) {
-      state.constellationId = null;
-      planetarium?.setPinnedConstellation(null);
+    if (state.mode !== 'planetarium') {
+      if (state.constellationId !== null || state.deepSkyId !== null) {
+        state.constellationId = null;
+        state.deepSkyId = null;
+        planetarium?.setPinnedConstellation(null);
+        planetarium?.setPinnedDeepSky(null);
+      }
     }
-    updateConstellationPanels();
+    updateSkyPanels();
     interactionHint.hidden = state.mode !== 'planetarium';
     orbitPanel.hidden = state.mode !== 'orbit-lab';
     moonPanel.hidden = state.mode !== 'moon-phases';
@@ -1137,11 +1262,14 @@ export function createAstroLabApp(): void {
       }
     }
     planetarium?.setActive(state.mode === 'planetarium');
+    if (state.mode !== 'planetarium' && state.loadingDone) ensureDeepSky();
+    deepSky?.setActive(state.mode !== 'planetarium' && state.loadingDone);
     orbitLab?.setActive(state.mode === 'orbit-lab');
     moonLab?.setActive(state.mode === 'moon-phases');
     eclipseLab?.setActive(state.mode === 'eclipses');
     // Keep every lab's clock state in sync with the active mode.
     planetarium?.setRunning(state.motionOn);
+    deepSky?.setRunning(state.motionOn);
     orbitLab?.setRunning(state.motionOn);
     moonLab?.setRunning(state.motionOn);
     eclipseLab?.setRunning(state.motionOn);
@@ -1175,6 +1303,8 @@ export function createAstroLabApp(): void {
   }
 
   function activeBackdropTime(): number | null {
+    if (state.mode === 'planetarium') return null;
+    if (deepSky) return deepSky.debugState().timeSeconds;
     if (state.mode === 'orbit-lab') return orbitLab?.debugBackdropTime() ?? null;
     if (state.mode === 'moon-phases') return moonLab?.debugBackdropTime() ?? null;
     if (state.mode === 'eclipses') return eclipseLab?.debugBackdropTime() ?? null;
@@ -1197,7 +1327,7 @@ export function createAstroLabApp(): void {
   }
 
   function selectView(viewId: ViewId, writeLocation = true): void {
-    closeConstellation();
+    closeSkyPanels();
     state.selected = viewId;
     if (state.mode !== 'planetarium') {
       state.mode = 'planetarium';
@@ -1386,6 +1516,7 @@ export function createAstroLabApp(): void {
     if (photoMode) revealPhotoModeUi(true);
   });
   constellationClose.addEventListener('click', () => closeConstellation(true));
+  deepSkyClose.addEventListener('click', () => closeDeepSky(true));
   vrButton.addEventListener('click', () => {
     if (vrDialog.open) return;
     vrDialog.showModal();
@@ -1427,12 +1558,15 @@ export function createAstroLabApp(): void {
   document.addEventListener('keydown', (event) => {
     if (
       event.key !== 'Escape' ||
-      state.constellationId === null ||
       vrDialog.open
     ) {
       return;
     }
-    closeConstellation(true);
+    if (state.constellationId !== null) {
+      closeConstellation(true);
+    } else if (state.deepSkyId !== null) {
+      closeDeepSky(true);
+    }
   });
 
   orbitAInput.addEventListener('input', () => {
@@ -1508,6 +1642,9 @@ export function createAstroLabApp(): void {
     projectConstellation: (id) => planetarium?.debugProjectConstellation(id) ?? null,
     projectNearbyStar: (starId) => planetarium?.debugProjectNearbyStar(starId) ?? null,
     getConstellationState: () => planetarium?.debugConstellationState() ?? null,
+    projectDeepSky: (id) => planetarium?.debugProjectDeepSky(id) ?? null,
+    getDeepSkyState: () => planetarium?.debugDeepSkyState() ?? null,
+    getDeepSkyBackdropState: () => deepSky?.debugState() ?? null,
     getState: () => ({
       selected: state.selected,
       mode: state.mode,
@@ -1537,6 +1674,7 @@ export function createAstroLabApp(): void {
       backdropTime: activeBackdropTime(),
       photoMode,
       constellationId: state.constellationId,
+      deepSkyId: state.deepSkyId,
     }),
   };
 
@@ -1547,6 +1685,10 @@ export function createAstroLabApp(): void {
       onPickConstellation: (id) => {
         if (id) openConstellation(id);
         else closeConstellation();
+      },
+      onPickDeepSky: (id) => {
+        if (id) openDeepSky(id);
+        else closeDeepSky();
       },
       onPhotoModeRequest: () => setPhotoMode(true),
     });
@@ -1696,6 +1838,9 @@ export function createAstroLabApp(): void {
         state.loadingDone &&
         !loadingScreen.isConnected &&
         !document.hidden,
+    );
+    deepSky?.setActive(
+      state.mode !== 'planetarium' && state.loadingDone && !document.hidden,
     );
   });
 }

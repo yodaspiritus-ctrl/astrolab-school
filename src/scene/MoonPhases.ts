@@ -34,6 +34,7 @@ export class MoonPhases {
   private readonly container: HTMLElement;
   private readonly options: MoonPhasesOptions;
   private readonly backdrop = new CanvasBackdrop(781, 200);
+  private fallbackBackdrop = false;
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private resizeObserver: ResizeObserver | null = null;
@@ -107,6 +108,13 @@ export class MoonPhases {
       this.lastFrameTime = null;
     }
     this.updateLoop();
+  }
+
+  /** Use the Canvas 2D sky when the shared WebGL backdrop is unavailable. */
+  setFallbackBackdrop(active: boolean): void {
+    if (this.fallbackBackdrop === active) return;
+    this.fallbackBackdrop = active;
+    if (this.active) this.draw();
   }
 
   setRunning(running: boolean): void {
@@ -204,7 +212,9 @@ export class MoonPhases {
     const { width, height, dpr } = this;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    this.backdrop.draw(ctx, width, height, this.starTime);
+    if (this.fallbackBackdrop) {
+      this.backdrop.draw(ctx, width, height, this.starTime);
+    }
 
     const safe = getSafeCanvasArea(width, height, this.options.panelId, this.options.modeNavId);
     const phase = moonPhaseForDay(this.day, getLocale());

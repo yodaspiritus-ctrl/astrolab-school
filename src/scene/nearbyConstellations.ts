@@ -87,6 +87,8 @@ export interface NearbyConstellationDebugState {
   readonly hovered: string | null;
   readonly pinned: string | null;
   readonly timeSeconds: number;
+  /** False in photo mode, where the schematic figures are hidden. */
+  readonly linesVisible: boolean;
   readonly constellations: readonly {
     readonly id: string;
     readonly lineOpacity: number;
@@ -103,6 +105,8 @@ export interface NearbyConstellations {
   readonly pinned: string | null;
   setHovered(id: string | null): void;
   setPinned(id: string | null): void;
+  /** Hide the schematic lines, glow, and labels while keeping the stars. */
+  setPhotoMode(active: boolean): void;
   /** Advance the twinkle clock and hover fades; the flag pauses the sky clock. */
   update(deltaSeconds: number, animateSky: boolean): void;
   debugState(): NearbyConstellationDebugState;
@@ -161,7 +165,7 @@ function createStarMaterial(pixelRatio: number, opacity: number): THREE.ShaderMa
  * background direction and lays its handle horizontally to the right. The
  * bowl's topside then stays above the handle, matching the familiar sky view.
  */
-function buildFramingQuaternion(
+export function buildFramingQuaternion(
   layout: NearbySkyLayout,
   targetDirection: THREE.Vector3,
 ): THREE.Quaternion {
@@ -269,13 +273,23 @@ export function createNearbyConstellations(
   let hoveredId: string | null = null;
   let pinnedId: string | null = null;
   let timeSeconds = 0;
+  let photoMode = false;
 
   function setHovered(id: string | null): void {
-    hoveredId = id !== null && views.has(id) ? id : null;
+    hoveredId = !photoMode && id !== null && views.has(id) ? id : null;
   }
 
   function setPinned(id: string | null): void {
-    pinnedId = id !== null && views.has(id) ? id : null;
+    pinnedId = !photoMode && id !== null && views.has(id) ? id : null;
+  }
+
+  function setPhotoMode(active: boolean): void {
+    if (photoMode === active) return;
+    photoMode = active;
+    if (active) {
+      hoveredId = null;
+      pinnedId = null;
+    }
   }
 
   function update(deltaSeconds: number, animateSky: boolean): void {
@@ -295,6 +309,7 @@ export function createNearbyConstellations(
           : constellationLineOpacity(timeSeconds, view.pulsePhase);
       view.lineOpacity += (targetLine - view.lineOpacity) * step;
       view.line.material.opacity = view.lineOpacity;
+      view.line.visible = !photoMode;
       const color = active ? LINE_HOVER_COLOR : LINE_BASE_COLOR;
       if (view.line.material.color.getHex() !== color) {
         view.line.material.color.setHex(color);
@@ -303,10 +318,10 @@ export function createNearbyConstellations(
       const targetGlow = active ? 1 : 0;
       view.glowOpacity += (targetGlow - view.glowOpacity) * step;
       view.glow.material.uniforms.uOpacity.value = view.glowOpacity;
-      view.glow.visible = view.glowOpacity > 0.005;
+      view.glow.visible = !photoMode && view.glowOpacity > 0.005;
 
-      view.label.visible = active;
-      view.labelElement.classList.toggle('is-visible', active);
+      view.label.visible = !photoMode && active;
+      view.labelElement.classList.toggle('is-visible', !photoMode && active);
     }
   }
 
@@ -315,6 +330,7 @@ export function createNearbyConstellations(
       hovered: hoveredId,
       pinned: pinnedId,
       timeSeconds,
+      linesVisible: !photoMode,
       constellations: [...views.values()].map((view) => ({
         id: view.data.constellation.id,
         lineOpacity: view.lineOpacity,
@@ -336,6 +352,7 @@ export function createNearbyConstellations(
     },
     setHovered,
     setPinned,
+    setPhotoMode,
     update,
     debugState,
   };

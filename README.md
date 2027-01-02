@@ -6,24 +6,27 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.13.0 Atlas** is implemented on `main`. All four
+> **Project status:** **v0.14.0 Nebula** is implemented on `main`. All four
 > labs are playable locally, and the **Lessons** tab includes the full
 > ten-lesson course and three unit quizzes in **English, Spanish, Russian, and
 > Turkish**, with a unified progress summary, daily streaks, a confirmed reset,
 > and ten achievement badges. The 2D lab backgrounds and the Lessons sky now
-> twinkle, the glass Lessons frame fades and tilts into view, and the drifting
-> asteroids are slower. The Planetarium adds a photo mode that hides the entire
-> interface and enters automatically at maximum mouse-wheel zoom-out. A catalog
-> of real nearby stars now sits around the Sun; eight constellations are drawn
-> as slowly breathing three-dimensional figures that glow on hover or tap and
-> open a short fact card on click. The photo control is now a labelled on/off
-> switch, and a VR button explains that an external headset is required. The
-> interface also offers a localized skip link, a main landmark, visible
-> keyboard focus, and touch targets of at least 44 px with layouts checked down
-> to 320 px. The project is not yet publicly deployed; **v1.0** is the
-> public-launch and teacher-pilot milestone.
+> share the Planetarium's twinkling, slowly drifting, meteor-crossed star field.
+> A catalog of real nearby stars sits around the Sun; eight constellations are
+> drawn as slowly breathing three-dimensional figures that glow on hover or tap
+> and open a short fact card on click. Nine real deep-sky objects — including
+> the Orion, Lagoon, Eagle, Omega, Ring, Dumbbell, Crab, and Owl nebulae and
+> the Pleiades — appear as soft procedural glows with their own labels and fact
+> cards. Photo mode hides the interface and the schematic constellation lines,
+> leaving only stars and nebulae, and it enters automatically at maximum
+> mouse-wheel zoom-out. The photo control is a labelled on/off switch, and a VR
+> button explains that an external headset is required. The interface also
+> offers a localized skip link, a main landmark, visible keyboard focus, and
+> touch targets of at least 44 px with layouts checked down to 320 px. The
+> project is not yet publicly deployed; **v1.0** is the public-launch and
+> teacher-pilot milestone.
 
-![AstroLab School v0.13.0: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
+![AstroLab School v0.14.0: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
 
 *The 3D planetarium. Sizes, distances, positions, and motion are schematic; the
 open fact card uses NASA reference data.*
@@ -74,7 +77,7 @@ Astronomy is one of the most visual subjects in school, yet it is often taught t
 
 As a result, topics from Moon phases to Kepler's laws can become a list of facts to memorize instead of a living picture of the world. AstroLab School aims to make that picture interactive and accessible.
 
-## What you can do in v0.13.0
+## What you can do in v0.14.0
 
 Use the tabs under the header to move between the four labs and the guided **Lessons** section.
 
@@ -98,6 +101,14 @@ Use the tabs under the header to move between the four labs and the guided **Les
   soft galactic glow patches, and brighter nearby stars in cool blue-white to
   warm orange tones. Some stars twinkle slowly, and a faint distant meteor
   crosses the background every 8–20 seconds. The sky pauses with the scene.
+- **The same living sky on every tab** — Orbit lab, Moon phases, Eclipses, and
+  Lessons now share the Planetarium's WebGL deep-sky background: the same star
+  layers, slow drift, twinkle, galactic band, and rare meteors. The 2D labs
+  draw only their diagrams over this sky, and the Lessons frame sits over it
+  with its drifting asteroids. Pausing motion freezes the sky everywhere;
+  `prefers-reduced-motion` shows a still sky. The shared background is created
+  on demand for the tabs after the Planetarium, runs at 15 fps on a GPU, and
+  drops to half resolution and 10 fps under software rendering.
 - **See real nearby constellations** — sixty-eight named stars around the Sun
   use their real right ascension, declination, apparent magnitude, and
   approximate distance. Eight well-known figures — Ursa Major (the Big
@@ -113,13 +124,26 @@ Use the tabs under the header to move between the four labs and the guided **Les
   System; directions and the relative placement of the constellations are
   real, while the whole shell is turned so the Big Dipper sits above the Solar
   System in the default view.
+- **Observe real nebulae and a star cluster** — nine deep-sky objects sit on
+  the outer sky shell at their real right ascension and declination: the Orion,
+  Lagoon, Eagle, Omega, Ring, Dumbbell, and Owl nebulae, the Crab Nebula, and
+  the Pleiades. Each is a soft procedural glow — emission clouds, hollow
+  planetary rings, the Crab's warm filaments, or the Pleiades' blue haze and
+  bright stars — so no external nebula imagery is needed. Hover or tap one to
+  see its localized name; click or tap to pin it and open a fact card with the
+  type, catalog number, distance, apparent size, description, and a short
+  highlight. The Owl Nebula (M97) lies beside the Big Dipper and is visible in
+  the default view; the others are found by orbiting the camera. Real angular
+  sizes are exaggerated about three times, with a small minimum, so even tiny
+  planetary nebulae remain visible at this illustrative scale.
 - **Switch photo mode on or off** — the labelled **Photo mode** switch in the
   lower-right corner hides the top bar, navigation, fact cards, interaction
-  hint, and scene labels, leaving only the universe. Scrolling out until the
-  camera reaches its farthest distance turns it on automatically. The switch
-  fades away with the rest of the scene controls and returns when the pointer
-  moves, the screen is tapped, or a key is pressed; `Escape` turns photo mode
-  off and returns the full interface.
+  hint, and scene labels, and it hides the schematic constellation lines and
+  glows, leaving real stars and nebulae against the dark sky. Scrolling out
+  until the camera reaches its farthest distance turns it on automatically.
+  The switch fades away with the rest of the scene controls and returns when
+  the pointer moves, the screen is tapped, or a key is pressed; `Escape` turns
+  photo mode off and returns the full interface.
 - **VR mode explains what it needs** — the **VR** button next to the photo
   switch opens a small dialog explaining that VR mode requires an external VR
   headset connected. No headset is connected yet, and this web build does not
@@ -130,6 +154,17 @@ Use the tabs under the header to move between the four labs and the guided **Les
 
 *Photo mode leaves the 3D universe alone on screen; the switch and VR button
 fade out and return when the pointer moves or the screen is tapped.*
+
+![The Owl Nebula with its hover label near the Big Dipper](docs/screenshots/showcase/deep-sky-nebula.jpg)
+
+*The Owl Nebula (M97) is a real planetary nebula beside the Big Dipper. Its
+procedural glow is deliberately soft and illustrative; hovering shows its
+localized name.*
+
+![The Owl Nebula fact card](docs/screenshots/showcase/deep-sky-panel.jpg)
+
+*Clicking a nebula pins its glow and opens a fact card with its type, catalog
+number, distance, apparent size, and a short explanation.*
 
 ![The Big Dipper highlighted in the 3D planetarium](docs/screenshots/showcase/constellation-hover.jpg)
 
@@ -437,7 +472,7 @@ pnpm exec playwright install chromium   # first browser-test run only
 pnpm test:e2e
 ```
 
-The unit suite currently includes **114 checks**: the reference dataset, fact
+The unit suite currently includes **120 checks**: the reference dataset, fact
 formatting, illustrative motion, the seeded generator, ambient harmony, a
 Kepler-equation solver, Kepler's third law, the vis-viva speed law, equal-area
 sector comparison, the Moon phase model, the real-time pace helpers, and the
@@ -451,7 +486,10 @@ It also checks the nearby-star catalog's equatorial directions, monotonic
 distance compression, connected figure completeness, the slow line-pulse
 curve, derived constellation summaries, and localized constellation names and
 panel text.
-The Playwright suite runs **44 scenarios** in desktop and mobile Chromium:
+The deep-sky checks cover the nine-object catalog, types, localized names and
+descriptions, monotonic distance compression onto the outer shell, and the
+exaggerated apparent sizes.
+The Playwright suite runs **46 scenarios** in desktop and mobile Chromium:
 the 3D scene and direct picking, deep links, the music toggle and audio state,
 Orbit lab presets/sliders/live
 readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, the
@@ -466,16 +504,19 @@ checks the star-field clock, its pause behaviour, and a distant meteor, and
 checks a seeded progress dashboard and its confirmed reset, and switches among
 all four languages while verifying translated hubs, achievements, lessons,
 quizzes, fact cards, language persistence, and the shared URL state. It also
-checks that the lesson sky animates, pauses outside Lessons, and stays still
-under reduced motion. New checks cover the five twinkling lesson-star layers,
-the frame's entry and exit animations, and the twinkle clock across the three
-Canvas labs. A photo-mode check covers the labelled on/off switch, `Escape`
-exit, the auto-hiding scene controls, and automatic entry at maximum wheel
-zoom-out. A nearby-sky check covers the eight slow-breathing figures, the Big
-Dipper highlight on hover and tap, its label, the click-to-open fact card,
-its close button, `Escape` and empty-sky dismissal, and the suppression of
-hover in photo mode. A VR check covers the modal notice, its close button,
-and `Escape`. The
+checks that the lesson sky uses the shared WebGL backdrop, animates, pauses
+when motion stops, and stays still under reduced motion; the frame's entry and
+exit animations are still covered. The shared sky is verified across Orbit
+lab, Moon phases, and Eclipses, including its twinkle clock. A photo-mode check
+covers the labelled on/off switch, `Escape` exit, the auto-hiding scene
+controls, automatic entry at maximum wheel zoom-out, and the hidden
+constellation lines. A nearby-sky check covers the eight slow-breathing
+figures, the Big Dipper highlight on hover and tap, its label, the
+click-to-open fact card, its close button, `Escape` and empty-sky dismissal,
+and the suppression of hover in photo mode. A deep-sky check covers the Owl
+Nebula's default visibility, hover label, click-to-open fact card, its close
+button, `Escape`, empty-sky dismissal, and label suppression in photo mode. A
+VR check covers the modal notice, its close button, and `Escape`. The
 accessibility scenarios verify the main landmark, the localized skip link and
 its keyboard focus handoff, and 44 px touch targets with no overlap at 390 and
 320 px.
@@ -496,15 +537,18 @@ The main modules are:
 | [`src/data/lessons.ts`](src/data/lessons.ts) | Authored mini-lesson content and the curriculum target |
 | [`src/data/quizzes.ts`](src/data/quizzes.ts) | Three unit quizzes with questions, options, and explanations |
 | [`src/data/nearbySky.ts`](src/data/nearbySky.ts) | Curated equatorial catalog of 68 nearby stars and the stick figures of eight constellations |
+| [`src/data/deepSky.ts`](src/data/deepSky.ts) | Curated equatorial catalog of nine real nebulae and star clusters with distances, sizes, and procedural color hints |
 | [`src/i18n/`](src/i18n) | Locale selection, UI dictionaries, translated lesson, quiz, and body overlays, and static-shell localization |
 | [`src/domain/`](src/domain) | Fact formatting, illustrative motion, Kepler solver, Moon-phase model, eclipse geometry, real-time pace helpers, star-layer generation, lesson and quiz progress, daily activity, unified progress summary, achievement evaluation, seeded PRNG |
 | [`src/scene/Planetarium.ts`](src/scene/Planetarium.ts) | Three.js scene, labels, camera choreography, picking, animation |
 | [`src/scene/OrbitLab.ts`](src/scene/OrbitLab.ts) | Canvas 2D orbit diagram, Kepler motion, velocity arrow, equal-area wedges |
 | [`src/scene/MoonPhases.ts`](src/scene/MoonPhases.ts) | Canvas 2D Earth–Moon geometry and Earth-view phase inset |
 | [`src/scene/EclipseLab.ts`](src/scene/EclipseLab.ts) | Canvas 2D eclipse diagram: node line, inclined orbit, shadow cones |
-| [`src/scene/canvasSupport.ts`](src/scene/canvasSupport.ts) | Shared canvas backdrop, labels, layout safety area, sphere drawing |
+| [`src/scene/canvasSupport.ts`](src/scene/canvasSupport.ts) | Canvas 2D fallback backdrop, shared labels, layout safety area, sphere drawing |
 | [`src/scene/starfield.ts`](src/scene/starfield.ts) | Layered star shader, soft galactic glows, slow twinkle, and quiet distant meteors |
 | [`src/scene/nearbyConstellations.ts`](src/scene/nearbyConstellations.ts) | Nearby-star markers, breathing stick figures, hover and pinned glow, and localized labels |
+| [`src/scene/deepSkyObjects.ts`](src/scene/deepSkyObjects.ts) | Procedural nebula sprites, slow shimmer, hover and pinned labels, and the deep-sky layer |
+| [`src/scene/deepSkyBackground.ts`](src/scene/deepSkyBackground.ts) | Shared full-window WebGL star field for Orbit lab, Moon phases, Eclipses, and Lessons |
 | [`src/scene/sunGlow.ts`](src/scene/sunGlow.ts) | Procedural solar halo |
 | [`src/audio/ambientMusic.ts`](src/audio/ambientMusic.ts) | Generative Web Audio space-ambient soundtrack |
 | [`src/ui/app.ts`](src/ui/app.ts) | Lab modes, controls, readouts, URL state, loading/fallback states |
@@ -555,6 +599,7 @@ installation, accounts, ads, or tracking.
 | **v0.11** | Photo mode with maximum-zoom auto entry | 1 day | Implemented on `main` (release 0.11.0) |
 | **v0.12** | Nearby stars and three real constellations with hover labels | 1 day | Implemented on `main` (release 0.12.0) |
 | **v0.13** | Eight constellations, breathing lines, fact cards, photo switch, VR notice | 1 day | Implemented on `main` (release 0.13.0) |
+| **v0.14** | Shared living deep-sky background, realistic photo mode, nine real nebulae | 1 day | Implemented on `main` (release 0.14.0) |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list of goals and scientific

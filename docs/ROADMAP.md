@@ -23,7 +23,11 @@ figures that light up on hover or tap. Release 0.13.0 grows the catalog to
 sixty-eight stars and eight constellations, makes the figures breathe slowly,
 adds click-to-open fact cards, replaces the photo button with a labelled
 on/off switch, and adds a VR notice that explains the external-headset
-requirement. The application has not yet been publicly deployed.
+requirement. Release 0.14.0 shares the Planetarium's living WebGL star field
+with every other tab, adds nine real nebulae and a star cluster as procedural
+deep-sky glows with labels and fact cards, and hides the schematic
+constellation lines in photo mode. The application has not yet been publicly
+deployed.
 Timelines are planning estimates, not commitments. Progress is tracked through
 issues and milestones in this repository. See [CHANGELOG.md](../CHANGELOG.md)
 for what is currently implemented.
@@ -44,6 +48,7 @@ for what is currently implemented.
 | **v0.11** | Photo mode with maximum-zoom auto entry | 1 day | Implemented on `main` (release 0.11.0) |
 | **v0.12** | Nearby stars and three real constellations with hover labels | 1 day | Implemented on `main` (release 0.12.0) |
 | **v0.13** | Eight constellations, breathing lines, fact cards, photo switch, VR notice | 1 day | Implemented on `main` (release 0.13.0) |
+| **v0.14** | Shared living deep-sky background, realistic photo mode, nine real nebulae | 1 day | Implemented on `main` (release 0.14.0) |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
 
 ## Short-term goals (6–12 months)
@@ -292,6 +297,36 @@ head tracking, controller input, in-world rather than DOM panels, and a
   a localized dialog explaining that VR needs an external headset and that
   the web build does not start a VR session. The notice is a placeholder, not
   WebXR support.
+
+The next milestone, v1.0, is public launch with a teacher pilot and
+ready-to-teach methodological materials.
+
+## Deep sky and living backgrounds (release 0.14.0)
+
+- **One living sky on every tab** — Orbit lab, Moon phases, Eclipses, and
+  Lessons reuse the Planetarium's WebGL star field as a full-window
+  background: the same layered stars, slow drift, twinkle, galactic glow, and
+  rare distant meteors. The 2D labs draw only their diagrams over it, the
+  Lessons frame keeps its asteroids but drops the old CSS star layers, and
+  every tab freezes the sky when motion is paused. If WebGL is missing, the
+  2D labs keep their Canvas 2D fallback.
+- **Nine real deep-sky objects** — the Orion, Lagoon, Eagle, Omega, Ring,
+  Dumbbell, and Owl nebulae, the Crab Nebula, and the Pleiades are placed at
+  their real right ascension and declination with approximate distances and
+  angular sizes. Soft procedural sprites suggest emission clouds, planetary
+  rings, the Crab's filaments, and the Pleiades' blue haze; no external nebula
+  imagery is bundled. The Owl Nebula lies beside the Big Dipper and is visible
+  in the default view.
+- **Names and fact cards** — hovering or tapping a deep-sky object shows its
+  localized name; clicking or tapping pins it and opens a card with type,
+  catalog, distance, apparent size, a description, and a highlight. The same
+  close conventions as the constellation card apply.
+- **Honest photo mode** — photo mode hides the schematic constellation lines,
+  glows, and labels, leaving real stars and nebulae against the dark sky.
+- **Limits** — the nebulae and constellations are a curated educational
+  catalog, not a live ephemeris; deep-sky distances and apparent sizes are
+  schematic (sizes exaggerated about three times), and there is no seasonal
+  sky rotation, proper motion, or observer location.
 
 The next milestone, v1.0, is public launch with a teacher pilot and
 ready-to-teach methodological materials.

@@ -22,11 +22,17 @@ import {
   type NearbyConstellations,
 } from './nearbyConstellations';
 import { createSunGlow } from './sunGlow';
+import {
+  createDeepSkyObjects,
+  type DeepSkyObjectDebugState,
+  type DeepSkyObjects,
+} from './deepSkyObjects';
 
 interface PlanetariumOptions {
   reducedMotion: boolean;
   onPickBody: (id: BodyId) => void;
   onPickConstellation?: (id: string | null) => void;
+  onPickDeepSky?: (id: string | null) => void;
   onPhotoModeRequest?: () => void;
 }
 
@@ -121,7 +127,9 @@ export class Planetarium {
   private controls!: OrbitControls;
   private starField!: StarField;
   private constellations!: NearbyConstellations;
+  private deepSkyObjects!: DeepSkyObjects;
   private hoveredConstellation: string | null = null;
+  private hoveredDeepSky: string | null = null;
   private photoMode = false;
   private readonly loader = new THREE.TextureLoader();
   private readonly bodyViews = new Map<BodyId, BodyView>();
@@ -208,6 +216,7 @@ export class Planetarium {
       this.startLoop();
     } else {
       this.setHoveredConstellation(null);
+      this.setHoveredDeepSky(null);
       this.stopLoop();
     }
   }
@@ -215,12 +224,22 @@ export class Planetarium {
   /** Photo mode keeps the sky calm: no constellation hover labels. */
   setPhotoMode(active: boolean): void {
     this.photoMode = active;
-    if (active) this.setHoveredConstellation(null);
+    if (active) {
+      this.setHoveredConstellation(null);
+      this.setHoveredDeepSky(null);
+    }
+    this.constellations?.setPhotoMode(active);
+    this.deepSkyObjects?.setPhotoMode(active);
   }
 
   /** Keep a clicked constellation highlighted while its info panel is open. */
   setPinnedConstellation(id: string | null): void {
     this.constellations?.setPinned(id);
+  }
+
+  /** Keep a clicked nebula pinned while its fact card is open. */
+  setPinnedDeepSky(id: string | null): void {
+    this.deepSkyObjects?.setPinned(this.photoMode ? null : id);
   }
 
   isRunning(): boolean {
@@ -293,12 +312,19 @@ export class Planetarium {
 
     this.starField = createStarField(Math.min(window.devicePixelRatio || 1, 2));
     this.scene.add(this.starField.group);
+    const framingDirection = this.getNearbySkyFramingDirection();
     this.constellations = createNearbyConstellations({
       pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       reducedMotion: this.options.reducedMotion,
-      framingDirection: this.getNearbySkyFramingDirection(),
+      framingDirection,
     });
     this.scene.add(this.constellations.group);
+    this.deepSkyObjects = createDeepSkyObjects({
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      reducedMotion: this.options.reducedMotion,
+      framingDirection,
+    });
+    this.scene.add(this.deepSkyObjects.group);
 
     // A gentle ambient fill keeps the night sides readable in a classroom,
     // while the Sun remains the dominant light source.
@@ -564,6 +590,7 @@ export class Planetarium {
     const canvas = this.renderer.domElement;
     const onPointerDown = (event: PointerEvent) => {
       this.setHoveredConstellation(null);
+      this.setHoveredDeepSky(null);
       this.pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
       canvas.style.cursor = 'grabbing';
     };
@@ -580,14 +607,20 @@ export class Planetarium {
         return;
       }
       if (this.photoMode) return;
-      const constellation = this.pickConstellation(
+      const sky = this.resolveSkyPick(
         event.clientX,
         event.clientY,
         event.pointerType,
       );
+      const deepSky = sky.deepSky;
+      const constellation = sky.constellation;
       if (event.pointerType === 'touch' || !constellation) {
         this.setHoveredConstellation(null);
       }
+      if (event.pointerType === 'touch' || !deepSky) {
+        this.setHoveredDeepSky(null);
+      }
+      this.options.onPickDeepSky?.(deepSky);
       this.options.onPickConstellation?.(constellation);
     };
     const onPointerMove = (event: PointerEvent) => {
@@ -597,11 +630,23 @@ export class Planetarium {
       if (this.photoMode) return;
       if (picked) {
         this.setHoveredConstellation(null);
+        this.setHoveredDeepSky(null);
         return;
       }
-      this.setHoveredConstellation(
-        this.pickConstellation(event.clientX, event.clientY, event.pointerType),
+      const sky = this.resolveSkyPick(
+        event.clientX,
+        event.clientY,
+        event.pointerType,
       );
+      if (sky.deepSky || sky.constellation) {
+        this.setHoveredDeepSky(sky.deepSky);
+        this.setHoveredConstellation(sky.constellation);
+        canvas.style.cursor = 'pointer';
+        return;
+      }
+      this.setHoveredDeepSky(null);
+      this.setHoveredConstellation(null);
+      canvas.style.cursor = 'grab';
     };
     const onPointerCancel = () => {
       this.pointerStart = null;
@@ -615,6 +660,7 @@ export class Planetarium {
       this.pointerStart = null;
       canvas.style.cursor = 'grab';
       this.setHoveredConstellation(null);
+      this.setHoveredDeepSky(null);
     };
     const onContextLost = (event: Event) => {
       event.preventDefault();
@@ -728,6 +774,7 @@ export class Planetarium {
     }
     this.starField.update(this.running ? delta : 0, this.camera);
     this.constellations.update(delta, this.running);
+    this.deepSkyObjects.update(delta, this.running);
     this.updateBodies(this.running ? delta : 0);
     this.updateCamera(now);
     this.checkPhotoZoomOut(now);
@@ -1056,6 +1103,13 @@ export class Planetarium {
     this.constellations?.setHovered(next);
   }
 
+  private setHoveredDeepSky(id: string | null): void {
+    const next = this.photoMode ? null : id;
+    if (this.hoveredDeepSky === next) return;
+    this.hoveredDeepSky = next;
+    this.deepSkyObjects?.setHovered(next);
+  }
+
   private projectToViewport(position: THREE.Vector3): { x: number; y: number } | null {
     this.projection.copy(position).project(this.camera);
     if (
@@ -1072,15 +1126,16 @@ export class Planetarium {
     };
   }
 
-  private pickConstellation(
+  private scoreConstellation(
     clientX: number,
     clientY: number,
     pointerType: string,
-  ): string | null {
+  ): { id: string; score: number } | null {
     const rect = this.renderer.domElement.getBoundingClientRect();
     const pointerX = clientX - rect.left;
     const pointerY = clientY - rect.top;
-    let best = pointerType === 'touch' ? 34 : 16;
+    const limit = pointerType === 'touch' ? 34 : 16;
+    let best = limit;
     let picked: string | null = null;
     for (const geometry of this.constellations.geometries) {
       for (const member of geometry.members) {
@@ -1110,7 +1165,62 @@ export class Planetarium {
         }
       }
     }
-    return picked;
+    return picked ? { id: picked, score: best / limit } : null;
+  }
+
+  private scoreDeepSkyObject(
+    clientX: number,
+    clientY: number,
+    pointerType: string,
+  ): { id: string; score: number } | null {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const pointerX = clientX - rect.left;
+    const pointerY = clientY - rect.top;
+    const focalPixels =
+      rect.height / (2 * Math.tan(degToRad(this.camera.fov) / 2));
+    this.camera.getWorldDirection(this.cameraDirection);
+    let picked: string | null = null;
+    let bestScore = Number.POSITIVE_INFINITY;
+    for (const geometry of this.deepSkyObjects.geometries) {
+      this.toPoint.copy(geometry.worldPosition).sub(this.camera.position);
+      if (this.toPoint.dot(this.cameraDirection) <= 0) continue;
+      const point = this.projectToViewport(geometry.worldPosition);
+      if (!point) continue;
+      const distance = Math.hypot(pointerX - point.x, pointerY - point.y);
+      const cameraDistance = geometry.worldPosition.distanceTo(this.camera.position);
+      const projectedRadius = (geometry.visualSize / 2 / cameraDistance) * focalPixels;
+      const minimumTarget = pointerType === 'touch' ? 30 : 16;
+      const threshold = Math.max(minimumTarget, projectedRadius + 6);
+      const score = distance / threshold;
+      if (score <= 1 && score < bestScore) {
+        bestScore = score;
+        picked = geometry.id;
+      }
+    }
+    return picked ? { id: picked, score: bestScore } : null;
+  }
+
+  /**
+   * Pick between a constellation and a deep-sky object by normalized
+   * closeness, so a tap near a star keeps choosing the star while a tap on a
+   * nebula chooses the nebula, even where their halos overlap on screen.
+   */
+  private resolveSkyPick(
+    clientX: number,
+    clientY: number,
+    pointerType: string,
+  ): { deepSky: string | null; constellation: string | null } {
+    const deepSky = this.scoreDeepSkyObject(clientX, clientY, pointerType);
+    const constellation = this.scoreConstellation(clientX, clientY, pointerType);
+    if (deepSky && constellation) {
+      return deepSky.score <= constellation.score
+        ? { deepSky: deepSky.id, constellation: null }
+        : { deepSky: null, constellation: constellation.id };
+    }
+    return {
+      deepSky: deepSky?.id ?? null,
+      constellation: constellation?.id ?? null,
+    };
   }
 
   private getNearbySkyFramingDirection(): THREE.Vector3 {
@@ -1171,5 +1281,15 @@ export class Planetarium {
 
   debugConstellationState(): NearbyConstellationDebugState | null {
     return this.constellations ? this.constellations.debugState() : null;
+  }
+
+  /** Test hooks for the procedural deep-sky nebula layer. */
+  debugProjectDeepSky(id: string): { x: number; y: number } | null {
+    const geometry = this.deepSkyObjects.geometries.find((item) => item.id === id);
+    return geometry ? this.projectToViewport(geometry.worldPosition) : null;
+  }
+
+  debugDeepSkyState(): DeepSkyObjectDebugState | null {
+    return this.deepSkyObjects ? this.deepSkyObjects.debugState() : null;
   }
 }

@@ -44,6 +44,7 @@ export class OrbitLab {
   private readonly container: HTMLElement;
   private readonly options: OrbitLabOptions;
   private readonly backdrop = new CanvasBackdrop(2026, 230);
+  private fallbackBackdrop = false;
   private readonly images = new Map<string, HTMLImageElement>();
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
@@ -128,6 +129,13 @@ export class OrbitLab {
       this.lastFrameTime = null;
     }
     this.updateLoop();
+  }
+
+  /** Use the Canvas 2D sky when the shared WebGL backdrop is unavailable. */
+  setFallbackBackdrop(active: boolean): void {
+    if (this.fallbackBackdrop === active) return;
+    this.fallbackBackdrop = active;
+    if (this.active) this.draw();
   }
 
   setRunning(running: boolean): void {
@@ -240,7 +248,9 @@ export class OrbitLab {
     const { width, height, dpr } = this;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    this.backdrop.draw(ctx, width, height, this.starTime);
+    if (this.fallbackBackdrop) {
+      this.backdrop.draw(ctx, width, height, this.starTime);
+    }
 
     const safe = getSafeCanvasArea(width, height, this.options.panelId, this.options.modeNavId);
     const state = this.currentState();
