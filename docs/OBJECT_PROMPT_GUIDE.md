@@ -55,7 +55,7 @@ Two visual layers, one catalog:
 | Sun, planets, and Moon | Flat 2:1 equirectangular surface map, full 360° × 180°, seamless left/right, north pole at the top | 4096 × 2048 px | 2048 × 1024 WebP |
 | Sun corona (optional) | Soft square sprite on transparent/black | 1024 × 1024 px | 512 × 512 WebP |
 | Deep-sky objects | Soft square sprite on a pure black background, centered, additive in the app | 2048 × 2048 px | 1024 × 1024 WebP |
-| Ships (Stage 3) | Three-quarter beauty render plus a clean side profile on transparent/black | 2048 × 2048 px | WebP + SVG emblem |
+| Ships (Stage 2) | Three-quarter beauty render plus a clean side profile on transparent/black; prompts are in [`STARSHIPS.md`](STARSHIPS.md) | 2048 × 2048 px | WebP + SVG emblem |
 
 Equirectangular maps are **flat rectangular texture maps**, not pictures of a
 sphere: no black space, no terminator, no vignette, no moons or rings painted

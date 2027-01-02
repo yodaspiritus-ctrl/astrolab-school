@@ -6,7 +6,7 @@
 
 The application is intended to run in any modern browser, with no installation and no account required. Open source, open educational content, zero ads, and zero tracking.
 
-> **Project status:** **v0.14.1 Nebula** is implemented on `main`. All four
+> **Project status:** **v0.16.0 Starflight** is implemented on `main`. All four
 > labs are playable locally, and the **Lessons** tab includes the full
 > ten-lesson course and three unit quizzes in **English, Spanish, Russian, and
 > Turkish**, with a unified progress summary, daily streaks, a confirmed reset,
@@ -26,7 +26,7 @@ The application is intended to run in any modern browser, with no installation a
 > project is not yet publicly deployed; **v1.0** is the public-launch and
 > teacher-pilot milestone.
 
-![AstroLab School v0.14.1: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
+![AstroLab School: the desktop 3D planetarium](docs/screenshots/showcase/hero-overview.jpg)
 
 *The 3D planetarium. Sizes, distances, positions, and motion are schematic; the
 open fact card uses NASA reference data.*
@@ -77,9 +77,9 @@ Astronomy is one of the most visual subjects in school, yet it is often taught t
 
 As a result, topics from Moon phases to Kepler's laws can become a list of facts to memorize instead of a living picture of the world. AstroLab School aims to make that picture interactive and accessible.
 
-## What you can do in v0.14.1
+## What you can do in v0.16.0
 
-Use the tabs under the header to move between the four labs and the guided **Lessons** section.
+Use the tabs under the header to move between the four labs, the **Compendium**, the **Starship**, and the guided **Lessons** section.
 
 ### Planetarium
 
@@ -237,6 +237,55 @@ Deep link: add `#moon-phases` to the local preview URL.
   plain-language explanation.
 
 Deep link: add `#eclipses` to the local preview URL.
+
+### Compendium
+
+- **Browse all 19 celestial objects in one place** — the Sun, eight planets,
+  the Moon, and nine deep-sky objects. Each entry shows a live preview (a
+  generated runtime asset when one exists, otherwise a CC BY 4.0 texture or a
+  procedural sprite), the localized description and facts, the copy-ready AI
+  image prompt with a copy button, the negative prompt, the procedural recipe,
+  and the master/runtime/agent-prompt paths.
+- Deep links: `#compendium-mars`, `#compendium-m42`, and so on.
+
+### Starship
+
+- **A separate Starflight tab** — `#starship` opens the cockpit. The tab shows
+  a hover/focus tooltip explaining that it will open after passing at least
+  one unit quiz and that new quests and missions await; this preview build
+  keeps it active immediately so the flight can be tried.
+- **Three views** — cockpit, left porthole, and right porthole, switched by
+  the on-screen buttons or `V`.
+- **Three flight modes** — **Hover** drifts on gravity and light with no
+  main-engine energy; **Flagship speed** is an efficient cruise; **Overdrive**
+  is a warp burn that needs charge above the threshold and a short cooldown.
+- **Hold-to-burn warp plaque** — hold it (mouse, touch, or Space/Enter on the
+  plaque) to accelerate and drain the warp charge; release to settle. A full
+  charge lasts about 2.6–4.6 seconds depending on the ship.
+- **22 destinations** — the Sun, planets, and Moon from the Solar System,
+  the nine deep-sky objects, and three outer-sky waypoints (Vega, Sirius,
+  Betelgeuse).
+- **Missions and flight log** — First Flight (Moon), Red Frontier (Mars), Star
+  Nursery (Orion Nebula), and Ring Runner (Ring Nebula). Arrivals, visited
+  destinations, ship choice, and comfort preference stay in the browser.
+- **Three ships** — **Vesper** (light scout: fastest, smallest warp reserve),
+  **Wayfarer** (medium explorer: balanced), and **Leviathan** (heavy cruiser:
+  slowest, largest reserve). Their specs and art prompts are in
+  [`docs/STARSHIPS.md`](docs/STARSHIPS.md).
+- **Honest readouts** — real distance in AU or light-years and real
+  light-travel time at the current speed, next to the compressed game route
+  time and a note explaining the compression.
+- **Comfort mode** — keeps the cockpit still and turns off warp streaks and
+  shake; `prefers-reduced-motion` follows it by default.
+- **Controls** — click/tap the HUD; `H`/`F`/`O` select the flight mode, `V`
+  cycles views, arrow keys or WASD look around, and dragging the view turns
+  the camera.
+
+![The Starship in Overdrive, with the warp plaque held, the HUD, and the destination preview](docs/screenshots/showcase/starship-overdrive.jpg)
+
+*The Starship in Overdrive en route to the Orion Nebula: the warp plaque is held, the charge drains, and the HUD shows both the real distance and the compressed game route.*
+
+Deep link: `#starship`.
 
 ### Lessons
 
@@ -473,11 +522,13 @@ pnpm exec playwright install chromium   # first browser-test run only
 pnpm test:e2e
 pnpm docs:objects                       # regenerate compendium + agent prompts
 pnpm docs:objects:check                 # verify generated files are current
+pnpm docs:starships                     # regenerate STARSHIPS.md from the ship data
+pnpm docs:starships:check               # verify STARSHIPS.md is current
 pnpm assets:validate                    # check art-source manifests and runtime assets
 pnpm assets:validate:check              # verify the runtime asset index is current
 ```
 
-The unit suite currently includes **137 checks**: the reference dataset, fact
+The unit suite currently includes **155 checks**: the reference dataset, fact
 formatting, illustrative motion, the seeded generator, ambient harmony, a
 Kepler-equation solver, Kepler's third law, the vis-viva speed law, equal-area
 sector comparison, the Moon phase model, the real-time pace helpers, and the
@@ -502,8 +553,12 @@ The asset checks cover the PNG/WebP/JPEG header reader, the runtime manifest
 schema, expected master/runtime dimensions per style, and the shipped
 `assets/objects/manifest.json` index. The visual-prompt checks verify that the
 standalone file carries every prompt, negative prompt, exact size, and file
-name and contains no repository or GitHub instructions.
-The Playwright suite runs **48 scenarios** in desktop and mobile Chromium:
+name and contains no repository or GitHub instructions. The Starflight checks
+cover ship trade-offs, destination distances, the Hover/Flagship/Overdrive
+energy model and cooldown, honest travel-time conversion, route compression,
+missions and progress parsing, the unlock rule, camera drift, and
+comfort-mode engine effects.
+The Playwright suite runs **50 scenarios** in desktop and mobile Chromium:
 the 3D scene and direct picking, deep links, the music toggle and audio state,
 Orbit lab presets/sliders/live
 readouts/sectors/pause-resume, Moon phases milestones/slider/auto-cycle, the
@@ -536,6 +591,10 @@ its keyboard focus handoff, and 44 px touch targets with no overlap at 390 and
 320 px. The compendium scenario deep-links to Mars, checks the 19-item list and
 four groups, opens the prompt details, switches to Earth and to the Orion
 Nebula (procedural canvas preview), and confirms the tab hides when leaving.
+A Starflight scenario deep-links to the Starship, reads the unlock tooltip,
+holds the warp plaque in Flagship and Overdrive, switches ships and views,
+enables comfort mode, lands on the Moon, logs the mission, sets a course to
+Mars, and jumps into its Compendium entry.
 
 ## Under the hood
 
@@ -555,6 +614,8 @@ The main modules are:
 | [`src/data/nearbySky.ts`](src/data/nearbySky.ts) | Curated equatorial catalog of 68 nearby stars and the stick figures of eight constellations |
 | [`src/data/deepSky.ts`](src/data/deepSky.ts) | Curated equatorial catalog of nine real nebulae and star clusters with distances, sizes, and procedural color hints |
 | [`src/data/celestialCatalog.ts`](src/data/celestialCatalog.ts) | Sun + planet AI prompts, output specs, and procedural recipes for the object compendium |
+| [`src/data/starships.ts`](src/data/starships.ts) | Three ship specs, flight trade-offs, and English ship art prompts |
+| [`src/data/destinations.ts`](src/data/destinations.ts) | Flight destinations derived from the body, deep-sky, and outer-sky catalogs |
 | [`src/i18n/`](src/i18n) | Locale selection, UI dictionaries, translated lesson, quiz, and body overlays, and static-shell localization |
 | [`src/domain/`](src/domain) | Fact formatting, illustrative motion, Kepler solver, Moon-phase model, eclipse geometry, real-time pace helpers, star-layer generation, lesson and quiz progress, daily activity, unified progress summary, achievement evaluation, seeded PRNG |
 | [`src/scene/Planetarium.ts`](src/scene/Planetarium.ts) | Three.js scene, labels, camera choreography, picking, animation |
@@ -575,6 +636,13 @@ The main modules are:
 | [`src/domain/objectAssets.ts`](src/domain/objectAssets.ts) | Runtime asset manifest schema, validation, and resolver shared by the app and the validator |
 | [`src/domain/imageSize.ts`](src/domain/imageSize.ts) | Header-only PNG, WebP, and JPEG dimension reader used by the asset validator |
 | [`src/domain/nebulaPainter.ts`](src/domain/nebulaPainter.ts) | Shared procedural deep-sky sprite painter for the sky layer and the compendium preview |
+| [`src/domain/flight.ts`](src/domain/flight.ts) | Pure flight model: Hover/Flagship/Overdrive, warp charge, cooldown, real-versus-game travel |
+| [`src/domain/missions.ts`](src/domain/missions.ts) | Four Starflight missions, arrival log, and browser-local flight progress |
+| [`src/domain/starshipAccess.ts`](src/domain/starshipAccess.ts) | Unit-quiz unlock rule with the preview override |
+| [`src/scene/starship/StarshipScene.ts`](src/scene/starship/StarshipScene.ts) | Canvas 2D star flight: parallax stars, destination preview, warp streaks, engine glow |
+| [`src/scene/starship/cameraRig.ts`](src/scene/starship/cameraRig.ts) | View definitions, look angles, and lightweight cockpit drift |
+| [`src/scene/starship/engineEffects.ts`](src/scene/starship/engineEffects.ts) | Warp-streak and engine-glow levels, with comfort-mode overrides |
+| [`src/ui/StarshipView.ts`](src/ui/StarshipView.ts) | Starflight HUD, destination/ship/view/mode controls, warp plaque, missions, and announcements |
 | [`tests/unit/`](tests/unit) | Vitest checks for data and pure helpers |
 | [`tests/e2e/`](tests/e2e) | Playwright browser scenarios |
 
@@ -622,14 +690,31 @@ image dimensions and formats, the runtime size budget, and rewrites the compact
 runtime index; with no generated assets yet the index is empty and the app
 falls back to the built-in previews.
 
+### Starflight
+
+The **Starship** tab is a separate mode (`#starship`). The pure flight model in
+[`src/domain/flight.ts`](src/domain/flight.ts) covers Hover, Flagship speed,
+Overdrive, the shared warp charge, the cooldown, and the real-versus-game
+travel conversion. Destinations come from
+[`src/data/destinations.ts`](src/data/destinations.ts); missions and local
+progress live in [`src/domain/missions.ts`](src/domain/missions.ts); the
+Canvas 2D parallax scene, camera rig, and engine effects are under
+[`src/scene/starship/`](src/scene/starship); and the HUD, controls, warp plaque,
+and announcements are built by
+[`src/ui/StarshipView.ts`](src/ui/StarshipView.ts). The unlock rule is in
+[`src/domain/starshipAccess.ts`](src/domain/starshipAccess.ts);
+`STARSHIP_PREVIEW_UNLOCKED` is `true` in this preview build while the tooltip
+already explains the quiz gate. The three ship specs and their English art
+prompts are in [`docs/STARSHIPS.md`](docs/STARSHIPS.md).
+
 The curriculum, progress, achievements, accessibility, and visual-depth pass
-are in place. The next planned stages — a celestial compendium with AI and
-procedural visual recipes, a three-mode Starship with cockpit and side views,
-and a rewards system with artifacts and ships — are described in
-[docs/NEXT_STAGES.md](docs/NEXT_STAGES.md). Public deployment and a teacher
-pilot remain the v1.0 goal; longer-term plans add more lessons, languages, and
-classroom materials. Everything is intended to stay in one browser tab, on
-any device, without installation, accounts, ads, or tracking.
+are in place, and the Compendium and Starflight stages are implemented. The
+next planned stage is a rewards system with artifacts and ships, followed by
+the VR bridge; see [docs/NEXT_STAGES.md](docs/NEXT_STAGES.md). Public
+deployment and a teacher pilot remain the v1.0 goal; longer-term plans add
+more lessons, languages, and classroom materials. Everything is intended to
+stay in one browser tab, on any device, without installation, accounts, ads,
+or tracking.
 
 ## Who it is for
 
@@ -670,7 +755,7 @@ any device, without installation, accounts, ads, or tracking.
 | **v0.14** | Shared living deep-sky background, realistic photo mode, nine real nebulae | 1 day | Implemented on `main` (release 0.14.0) |
 | **v0.14.1** | Photo mode hides the planet and Moon orbit lines | 1 hour | Implemented on `main` (release 0.14.1) |
 | **v0.15.0** | Celestial compendium, AI image prompts, procedural object recipes | 2–3 days | Implemented on `main` |
-| **v0.16.0** | Starship: three flight modes, cockpit and left/right porthole views | 3–5 days | Planned |
+| **v0.16.0** | Starship: three flight modes, cockpit and left/right porthole views | 3–5 days | Implemented on `main` |
 | **v0.17.0** | Flight achievements, artifacts, 3–4 unlockable ships, hangar | 2–4 days | Planned |
 | **v0.18.0** | WebXR bridge with head tracking and controllers; projector mode | 1–2 weeks | Planned |
 | **v1.0** | Public launch, teacher pilot, methodology materials | 4 weeks | Planned |
@@ -713,14 +798,16 @@ astrolab-school/
 ├── art-source/
 │   └── objects/<id>/         Generated masters (not shipped), manifest, and report
 ├── scripts/
-│   └── generate-celestial-doc.mjs  Builds the compendium and agent prompts
+│   ├── generate-celestial-doc.mjs  Builds the compendium, agent prompts, and visual prompts
+│   ├── generate-starships-doc.mjs  Builds STARSHIPS.md from the ship data
+│   └── validate-assets.mjs         Checks art-source manifests and writes the runtime index
 ├── src/
 │   ├── audio/               Generative Web Audio ambient soundtrack
-│   ├── data/                NASA reference data, scene definitions, orbit presets, lessons, quizzes, celestial catalog
-│   ├── domain/              Fact formatting, motion, Kepler orbits, Moon phases, eclipses, lesson and quiz progress, activity, summary, achievements
+│   ├── data/                NASA reference data, scene definitions, orbit presets, lessons, quizzes, celestial catalog, ship specs, destinations
+│   ├── domain/              Fact formatting, motion, Kepler orbits, Moon phases, eclipses, flight model, missions, progress, achievements
 │   ├── i18n/                Language selection, UI dictionaries, translated lesson, quiz, and body content
-│   ├── scene/               Three.js planetarium and Canvas 2D labs
-│   ├── ui/                  Accessible interface state, lesson player, rendering
+│   ├── scene/               Three.js planetarium, Canvas 2D labs, and the starship flight scene
+│   ├── ui/                  Accessible interface state, lesson player, compendium, starship HUD, rendering
 │   ├── main.ts              Browser entry point
 │   └── styles.css           Responsive visual system
 ├── tests/
@@ -733,6 +820,7 @@ astrolab-school/
     ├── CELESTIAL_OBJECTS.md Generated object descriptions, prompts, and recipes (19 objects)
     ├── OBJECT_AGENT_PROMPTS.md Self-contained per-object task prompts for AI agents
     ├── OBJECT_VISUAL_PROMPTS.md Standalone image-model prompts with exact sizes
+    ├── STARSHIPS.md            Three ships, trade-offs, and ship art prompts
     ├── agent-prompts/       local/ + github/ prompt variants, one file per object each
     ├── OBJECT_PROMPT_GUIDE.md Prompt style, formats, and asset validation
     └── screenshots/         Interface screenshots used in the docs

@@ -28,7 +28,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <span class="version-pill">v0.14.1 · Nebula</span>
+          <span class="version-pill">v0.16.0 · Starflight</span>
           <select
             id="language-select"
             class="language-select"
@@ -80,6 +80,18 @@
         </button>
         <button class="mode-button" type="button" data-mode="compendium" aria-label="Compendium">
           <span class="mode-label-full">Compendium</span><span class="mode-label-short" aria-hidden="true">Catalog</span>
+        </button>
+        <button
+          class="mode-button mode-button--starship"
+          type="button"
+          data-mode="starship"
+          aria-label="Starship"
+          aria-describedby="starship-lock-hint"
+        >
+          <span class="mode-label-full">Starship</span><span class="mode-label-short" aria-hidden="true">Ship</span>
+          <span id="starship-lock-hint" class="mode-tooltip" role="tooltip"
+            >Starship opens after passing at least one unit quiz — new quests and missions await. Open now in this preview.</span
+          >
         </button>
         <button class="mode-button mode-button--lessons" type="button" data-mode="lessons" aria-label="Lessons">
           <span class="mode-label-full">Lessons</span><span class="mode-label-short" aria-hidden="true">Lessons</span>
@@ -522,6 +534,24 @@
         hidden
       >
         <div id="compendium-view" class="compendium-view"></div>
+      </section>
+
+      <section
+        id="starship-frame"
+        class="starship-frame"
+        aria-label="Starship flight"
+        hidden
+      >
+        <div id="starship-stage" class="starship-stage" data-view="cockpit" data-mode="hover">
+          <div id="starship-canvas-host" class="starship-canvas-host"></div>
+          <div class="starship-frame-art" aria-hidden="true">
+            <span class="starship-window"></span>
+            <span class="starship-dashboard"></span>
+            <span class="starship-strut starship-strut--left"></span>
+            <span class="starship-strut starship-strut--right"></span>
+          </div>
+          <div id="starship-hud" class="starship-hud"></div>
+        </div>
       </section>
 
       <div id="interaction-hint" class="interaction-hint" aria-hidden="true">

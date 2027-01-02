@@ -1,6 +1,6 @@
 {
   "name": "astrolab-school",
-  "version": "0.14.1",
+  "version": "0.16.0",
   "private": true,
   "description": "A free, interactive astronomy learning experience for students in grades 5-11.",
   "type": "module",
@@ -17,6 +17,8 @@
     "test:e2e": "playwright test",
     "docs:objects": "node scripts/generate-celestial-doc.mjs",
     "docs:objects:check": "node scripts/generate-celestial-doc.mjs --check",
+    "docs:starships": "node scripts/generate-starships-doc.mjs",
+    "docs:starships:check": "node scripts/generate-starships-doc.mjs --check",
     "assets:validate": "node scripts/validate-assets.mjs",
     "assets:validate:check": "node scripts/validate-assets.mjs --check"
   },

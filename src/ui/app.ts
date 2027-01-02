@@ -59,8 +59,11 @@ import type { DeepSkyObjectDebugState } from '../scene/deepSkyObjects';
 import { OrbitLab, type OrbitReadout } from '../scene/OrbitLab';
 import { Planetarium } from '../scene/Planetarium';
 import type { StarFieldDebugState } from '../scene/starfield';
-import { LessonsView } from './LessonsView';
+import { LessonsView, QUIZ_STORAGE_KEY } from './LessonsView';
 import { LessonSpace } from './lessonSpace';
+import { parseQuizProgress } from '../domain/quizzes';
+import { isStarshipUnlocked } from '../domain/starshipAccess';
+import { StarshipView, type StarshipDebugState } from './StarshipView';
 import {
   CompendiumView,
   compendiumObjectName,
@@ -73,6 +76,7 @@ type ModeId =
   | 'moon-phases'
   | 'eclipses'
   | 'compendium'
+  | 'starship'
   | 'lessons';
 
 interface AppState {
@@ -155,6 +159,7 @@ interface AstrolabDebugApi {
   openLessonHub: () => void;
   openQuiz: (quizId: string) => void;
   openCompendium: (id: CatalogObjectId) => void;
+  getStarshipState: () => StarshipDebugState;
   spawnMeteor: () => boolean;
   getStarFieldState: () => StarFieldDebugState | null;
   projectConstellation: (id: string) => { x: number; y: number } | null;
@@ -185,6 +190,7 @@ function isModeId(value: string | undefined): value is ModeId {
     value === 'moon-phases' ||
     value === 'eclipses' ||
     value === 'compendium' ||
+    value === 'starship' ||
     value === 'lessons'
   );
 }
@@ -264,6 +270,7 @@ export function createAstroLabApp(): void {
   const lessonSpaceRoot = requireElement<HTMLDivElement>('lesson-space');
   const compendiumFrame = requireElement<HTMLElement>('compendium-frame');
   const compendiumViewRoot = requireElement<HTMLDivElement>('compendium-view');
+  const starshipFrame = requireElement<HTMLElement>('starship-frame');
   const skipLink = document.querySelector<HTMLAnchorElement>('.skip-link');
   const mainContent = document.querySelector<HTMLElement>('#main-content');
   const photoHiddenElements: HTMLElement[] = [
@@ -386,6 +393,8 @@ export function createAstroLabApp(): void {
     state.mode = 'lessons';
   } else if (initialHash === 'compendium') {
     state.mode = 'compendium';
+  } else if (initialHash === 'starship') {
+    state.mode = 'starship';
   } else if (initialCompendiumId && isCatalogObjectId(initialCompendiumId)) {
     state.mode = 'compendium';
     state.compendiumId = initialCompendiumId;
@@ -451,6 +460,13 @@ export function createAstroLabApp(): void {
   });
   compendiumView.select(state.compendiumId);
   void loadObjectManifest().then((manifest) => compendiumView.setManifest(manifest));
+  const starshipView = new StarshipView(starshipFrame, {
+    reducedMotion: prefersReducedMotion,
+    onOpenCompendium: (id) => openCompendium(id),
+    onAnnounce: (message) => {
+      sceneStatus.textContent = message;
+    },
+  });
   const modeButtons = Array.from(
     modeNav.querySelectorAll<HTMLButtonElement>('.mode-button'),
   );
@@ -1000,6 +1016,7 @@ export function createAstroLabApp(): void {
   function isModeReady(mode: ModeId): boolean {
     if (mode === 'lessons') return true;
     if (mode === 'compendium') return true;
+    if (mode === 'starship') return true;
     if (mode === 'planetarium') return state.sceneReady;
     if (mode === 'orbit-lab') return state.orbitReady;
     if (mode === 'eclipses') return state.eclipseReady;
@@ -1016,6 +1033,9 @@ export function createAstroLabApp(): void {
     if (mode === 'moon-phases') {
       return t(running ? 'motion.pauseLunar' : 'motion.resumeLunar');
     }
+    if (mode === 'starship') {
+      return t(running ? 'motion.pauseFlight' : 'motion.resumeFlight');
+    }
     return t(running ? 'motion.pauseAnimation' : 'motion.resumeAnimation');
   }
 
@@ -1028,6 +1048,9 @@ export function createAstroLabApp(): void {
     }
     if (state.mode === 'moon-phases') {
       return t(state.motionOn ? 'motion.lunarResumed' : 'motion.lunarPaused');
+    }
+    if (state.mode === 'starship') {
+      return t(state.motionOn ? 'motion.flightResumed' : 'motion.flightPaused');
     }
     return t(state.motionOn ? 'motion.animationResumed' : 'motion.animationPaused');
   }
@@ -1070,6 +1093,7 @@ export function createAstroLabApp(): void {
     orbitLab?.setRunning(running);
     moonLab?.setRunning(running);
     eclipseLab?.setRunning(running);
+    starshipView.setRunning(running);
     updateMotionButton();
     if (announce) sceneStatus.textContent = motionStatusMessage();
   }
@@ -1291,6 +1315,7 @@ export function createAstroLabApp(): void {
     moonPanel.hidden = state.mode !== 'moon-phases';
     eclipsePanel.hidden = state.mode !== 'eclipses';
     compendiumFrame.hidden = state.mode !== 'compendium';
+    starshipFrame.hidden = state.mode !== 'starship';
     if (state.mode === 'lessons') showLessonFrame();
     else hideLessonFrame();
     if (state.mode !== 'planetarium' && photoMode) setPhotoMode(false, false);
@@ -1298,7 +1323,10 @@ export function createAstroLabApp(): void {
     lessonSpace.setActive(
       state.mode === 'lessons' && state.loadingDone && !loadingScreen.isConnected,
     );
-    timeNav.hidden = state.mode === 'lessons' || state.mode === 'compendium';
+    timeNav.hidden =
+      state.mode === 'lessons' ||
+      state.mode === 'compendium' ||
+      state.mode === 'starship';
     for (const button of modeButtons) {
       if (button.dataset.mode === state.mode) {
         button.setAttribute('aria-current', 'page');
@@ -1307,17 +1335,31 @@ export function createAstroLabApp(): void {
       }
     }
     planetarium?.setActive(state.mode === 'planetarium');
-    if (state.mode !== 'planetarium' && state.loadingDone) ensureDeepSky();
-    deepSky?.setActive(state.mode !== 'planetarium' && state.loadingDone);
+    if (
+      state.mode !== 'planetarium' &&
+      state.mode !== 'starship' &&
+      state.loadingDone
+    ) {
+      ensureDeepSky();
+    }
+    deepSky?.setActive(
+      state.mode !== 'planetarium' &&
+        state.mode !== 'starship' &&
+        state.loadingDone,
+    );
     orbitLab?.setActive(state.mode === 'orbit-lab');
     moonLab?.setActive(state.mode === 'moon-phases');
     eclipseLab?.setActive(state.mode === 'eclipses');
+    starshipView.setActive(
+      state.mode === 'starship' && state.loadingDone && !document.hidden,
+    );
     // Keep every lab's clock state in sync with the active mode.
     planetarium?.setRunning(state.motionOn);
     deepSky?.setRunning(state.motionOn);
     orbitLab?.setRunning(state.motionOn);
     moonLab?.setRunning(state.motionOn);
     eclipseLab?.setRunning(state.motionOn);
+    starshipView.setRunning(state.motionOn);
     updateFallback();
     updateMotionButton();
   }
@@ -1347,6 +1389,7 @@ export function createAstroLabApp(): void {
         name: compendiumObjectName(state.compendiumId),
       });
     }
+    if (state.mode === 'starship') return starshipView.statusMessage();
     if (state.mode === 'orbit-lab') return t('status.orbitReady');
     if (state.mode === 'moon-phases') return t('status.moonReady');
     return t('status.eclipseReady');
@@ -1354,6 +1397,7 @@ export function createAstroLabApp(): void {
 
   function activeBackdropTime(): number | null {
     if (state.mode === 'planetarium') return null;
+    if (state.mode === 'starship') return null;
     if (deepSky) return deepSky.debugState().timeSeconds;
     if (state.mode === 'orbit-lab') return orbitLab?.debugBackdropTime() ?? null;
     if (state.mode === 'moon-phases') return moonLab?.debugBackdropTime() ?? null;
@@ -1361,7 +1405,26 @@ export function createAstroLabApp(): void {
     return null;
   }
 
+  function starshipUnlocked(): boolean {
+    try {
+      return isStarshipUnlocked(
+        parseQuizProgress(window.localStorage.getItem(QUIZ_STORAGE_KEY)),
+      );
+    } catch {
+      return isStarshipUnlocked(parseQuizProgress(null));
+    }
+  }
+
   function selectMode(mode: ModeId, writeLocation = true): void {
+    if (mode === 'starship' && !starshipUnlocked()) {
+      const button = modeNav.querySelector<HTMLButtonElement>(
+        '.mode-button[data-mode="starship"]',
+      );
+      button?.classList.add('is-visible');
+      window.setTimeout(() => button?.classList.remove('is-visible'), 3200);
+      sceneStatus.textContent = t('starship.locked');
+      return;
+    }
     const changed = state.mode !== mode;
     state.mode = mode;
     if (mode === 'lessons') lessonsView.activate();
@@ -1396,10 +1459,9 @@ export function createAstroLabApp(): void {
 
   function openCompendium(id: CatalogObjectId, writeLocation = true): void {
     state.compendiumId = id;
+    compendiumView.select(id);
     if (state.mode !== 'compendium') {
       selectMode('compendium', false);
-    } else {
-      compendiumView.select(id);
     }
     if (writeLocation) updateLocation();
     sceneStatus.textContent = t('status.compendium', {
@@ -1685,6 +1747,10 @@ export function createAstroLabApp(): void {
   vrDialogClose.textContent = t('vr.close');
   constellationPanel.setAttribute('aria-label', t('constellation.aria'));
   compendiumFrame.setAttribute('aria-label', t('compendium.aria'));
+  starshipFrame.setAttribute('aria-label', t('starship.aria'));
+  if (state.mode === 'starship' && !starshipUnlocked()) {
+    state.mode = 'planetarium';
+  }
   renderInfo();
   applyMode();
 
@@ -1704,6 +1770,7 @@ export function createAstroLabApp(): void {
     openLessonHub: () => openLessonHubView(),
     openQuiz: (quizId) => openQuizView(quizId),
     openCompendium: (id) => openCompendium(id),
+    getStarshipState: () => starshipView.debugState(),
     spawnMeteor: () => planetarium?.debugSpawnMeteor() ?? false,
     getStarFieldState: () => planetarium?.debugStarFieldState() ?? null,
     projectConstellation: (id) => planetarium?.debugProjectConstellation(id) ?? null,
@@ -1853,6 +1920,7 @@ export function createAstroLabApp(): void {
   function modeInitializer(mode: ModeId): () => Promise<void> {
     if (mode === 'lessons') return () => Promise.resolve();
     if (mode === 'compendium') return () => Promise.resolve();
+    if (mode === 'starship') return () => Promise.resolve();
     if (mode === 'planetarium') return initPlanetarium;
     if (mode === 'orbit-lab') return initOrbitLab;
     if (mode === 'moon-phases') return initMoonLab;
@@ -1910,7 +1978,13 @@ export function createAstroLabApp(): void {
         !document.hidden,
     );
     deepSky?.setActive(
-      state.mode !== 'planetarium' && state.loadingDone && !document.hidden,
+      state.mode !== 'planetarium' &&
+        state.mode !== 'starship' &&
+        state.loadingDone &&
+        !document.hidden,
+    );
+    starshipView.setActive(
+      state.mode === 'starship' && state.loadingDone && !document.hidden,
     );
   });
 }

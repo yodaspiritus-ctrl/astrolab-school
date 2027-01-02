@@ -17,7 +17,7 @@ at a time; nothing described here is implemented yet.
   and a VR button that honestly explains that an external headset is required.
 - Local-only progress, no backend, no accounts, no tracking; the app is not
   publicly deployed; 120 unit checks, 46 browser scenarios, 460 layout states,
-  26 publication screenshots.
+  27 publication screenshots.
 
 ## 2. Design principles for the next stages
 
@@ -48,9 +48,9 @@ at a time; nothing described here is implemented yet.
 | Release | Theme | Main outcome | Estimate |
 |---|---|---|---|
 | **v0.14.1** | Nebula | Current baseline, clean photo mode, backup (`v0.14.1-lite`) | done |
-| **v0.15.0** | Compendium | Celestial object catalog, prompts for AI image generation, procedural recipes, asset manifest and preview | 2–3 days |
-| **v0.16.0** | Starflight | Starship mode: cockpit and left/right porthole views, three flight modes, HUD, energy, navigation | 3–5 days |
-| **v0.16.x** | Starflight+ | Expeditions tied to lessons and the sky atlas, local mission progress | 2–3 days |
+| **v0.15.0** | Compendium | Celestial object catalog, prompts for AI image generation, procedural recipes, asset manifest and preview | done |
+| **v0.16.0** | Starflight | Starship mode: cockpit and left/right porthole views, three flight modes, HUD, energy, navigation | done |
+| **v0.16.x** | Starflight+ | Missions and local flight progress; expeditions tied to lessons and the sky atlas | missions done, deeper quests next |
 | **v0.17.0** | Starfleet | Flight/exploration achievements, artifacts, 3–4 unlockable ships, hangar | 2–4 days |
 | **v0.18.0** | VR bridge | WebXR stereo views, head tracking, controller input, in-world UI; full-screen projector mode | 1–2 weeks |
 | **v1.0** | Launch | Public deployment, teacher pilot, methodology materials, final QA | 4 weeks |
@@ -202,6 +202,19 @@ seed/version, and license in the manifest.
 - **Next for Stage 1:** the procedural object generators that render the code
   recipes in the app (the previews currently use the existing textures and the
   deep-sky painter), and generated screenshots of the Compendium.
+
+### 5.6 Progress
+
+- **Delivered (2 January 2027):** Starflight v0.16.0 — the separate **Starship**
+  tab (`#starship`) with cockpit and left/right porthole views, Hover /
+  Flagship / Overdrive modes, the hold-to-burn warp plaque, 22 destinations,
+  four missions with browser-local flight progress and log, three ships
+  (Vesper, Wayfarer, Leviathan), comfort mode and reduced-motion support, the
+  Canvas 2D parallax scene, and the hover/focus unlock tooltip (preview active
+  now, quiz gate ready to enable). `docs/STARSHIPS.md` and its generator
+  document the ships and English art prompts. The unit suite is at 155 checks
+  and the browser suite at 50 scenarios. Next: Stage 3 (Starfleet rewards,
+  artifacts, hangar) and the optional ship-art hand-off.
 
 ## 5. Stage 2 — Starflight (v0.16.0)
 

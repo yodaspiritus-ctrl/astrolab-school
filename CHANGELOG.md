@@ -4,9 +4,42 @@ All notable changes to AstroLab School are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.16.0] — 2027-01-02
 
 ### Added
+
+- **Starflight — the Starship tab (v0.16.0).** A new separate **Starship** mode
+  with three views (cockpit, left porthole, right porthole), three flight modes
+  (Hover, Flagship speed, Overdrive), a hold-to-burn warp-engine plaque, and a
+  HUD showing speed, warp charge, real distance, real light-travel time, and
+  the compressed game route time with an honest note. The tab shows a
+  hover/focus tooltip explaining the future unlock rule (pass at least one unit
+  quiz) and the new quests and missions; this preview build keeps the tab
+  active immediately. Destinations come from the existing planets, Moon, and
+  deep-sky catalogs plus three outer-sky waypoints (Vega, Sirius, Betelgeuse).
+  Hover never sits still: a cheap Canvas 2D parallax star field, destination
+  preview, engine glow, and warp streaks carry the motion, and Comfort mode
+  (also the `prefers-reduced-motion` default) stills the cockpit and turns the
+  streaks and shake off.
+- **Flight model and missions.** `src/domain/flight.ts` is a pure, unit-tested
+  energy/speed model with real-versus-game travel conversions;
+  `src/domain/missions.ts` adds four missions (First Flight, Red Frontier, Star
+  Nursery, Ring Runner) and browser-local flight progress, visited log, ship
+  choice, and comfort preference. Deep link: `#starship`.
+- **Three ships and their art prompts.** Vesper (light scout), Wayfarer
+  (medium explorer), and Leviathan (heavy cruiser) differ in cruise speed,
+  warp speed, burn reserve, recharge, and turning. `src/data/starships.ts`
+  holds the specs; `docs/STARSHIPS.md` is generated from it with descriptions,
+  exact 2048 × 2048 master / 1024 × 1024 WebP sizes, and English beauty-render
+  and side-profile prompts. `pnpm docs:starships` / `docs:starships:check`
+  keep it current.
+- **Starflight unit and browser checks.** The unit suite grows to **155
+  checks** with ship trade-offs, destination distances, the flight model,
+  cooldowns, honest travel-time conversions, route compression, missions and
+  progress parsing, the unlock rule, camera drift, and comfort-mode effects.
+  The Playwright suite grows to **50 scenarios** with a Starflight scenario
+  that flies the ship, burns warp, switches ships and views, logs an arrival,
+  and opens the destination's Compendium entry.
 
 - **Celestial Objects Compendium, complete.** The canonical
   `src/data/celestialCatalog.ts` now documents all 19 objects: the Sun, the
@@ -38,7 +71,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   and file names, then one copy-ready image prompt and negative prompt per
   object. The compendium links to it, and a new unit check verifies the file
   has every prompt, size, and file name and no agent/GitHub instructions.
-- - **Compendium tooling.** `scripts/generate-celestial-doc.mjs` and the
+- **Compendium tooling.** `scripts/generate-celestial-doc.mjs` and the
   `pnpm docs:objects` / `pnpm docs:objects:check` commands keep the Markdown in
   sync with the catalog.
 - **In-app Compendium tab.** A new **Compendium** mode lists all 19 objects in
@@ -67,7 +100,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   prompts/recipes, science cues, generated Markdown, the agent prompts and
   index, and the complete style assignment. Nine more asset checks cover the
   image header reader, manifest schema, expected sizes, and the shipped index.
-  The unit suite grows from 120 to **137 checks**.
+  The unit suite grows from 120 to **155 checks**.
 - The next-stage plan now records the confirmed decisions: Batch 1 starts with
   the Sun and planets; the Starship is a separate quiz-gated tab with a preview
   unlock; hovering uses cheap relative parallax; warp energy is a hold-to-burn

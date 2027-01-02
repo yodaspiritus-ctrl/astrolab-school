@@ -1358,6 +1358,7 @@ test.describe('AstroLab School accessibility', () => {
         'moon-phases',
         'eclipses',
         'compendium',
+        'starship',
         'lessons',
       ]) {
         await page.locator(`.mode-button[data-mode="${mode}"]`).click();
@@ -2611,6 +2612,109 @@ test.describe('AstroLab School celestial compendium', () => {
       .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
       .toBe('planetarium');
     await expect(page.locator('#compendium-frame')).toBeHidden();
+
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('AstroLab School Starflight', () => {
+  test('flies the Starship, burns warp energy, switches views and ships, and logs an arrival', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    const shipState = () =>
+      page.evaluate(() => window.__astrolab!.getStarshipState());
+
+    await page.goto('/?lang=en#starship');
+    await expect(page.locator('#loading-screen')).toBeHidden({ timeout: 30_000 });
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+      .toBe('starship');
+    await expect(page.locator('#starship-frame')).toBeVisible();
+    await expect(page.locator('.starship-heading')).toHaveText('Moon');
+    await expect(page.locator('.starship-mission-title')).toHaveText('First Flight');
+    await expect(page.locator('.starship-charge-value')).toHaveText('100%');
+    await expect(page.locator('.starship-warp')).toBeDisabled();
+
+    // The tab tooltip explains the future unlock condition and new quests.
+    const tooltip = page.locator('#starship-lock-hint');
+    await page.locator('.mode-button--starship').hover();
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toContainText('passing at least one unit quiz');
+    await expect(tooltip).toContainText('new quests and missions');
+    await page.mouse.move(10, 400);
+
+    // Flagship speed: hold the plaque and watch speed rise while charge falls.
+    await page.getByRole('button', { name: 'Flagship speed', exact: true }).click();
+    await expect.poll(async () => (await shipState()).mode).toBe('flagship');
+    const warp = page.locator('.starship-warp');
+    await warp.scrollIntoViewIfNeeded();
+    let box = await warp.boundingBox();
+    if (!box) throw new Error('Warp plaque has no layout box');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await expect
+      .poll(async () => (await shipState()).charge, { timeout: 10_000 })
+      .toBeLessThan(0.995);
+    await expect
+      .poll(async () => (await shipState()).speedC, { timeout: 10_000 })
+      .toBeGreaterThan(0.1);
+    await page.mouse.up();
+    await expect.poll(async () => (await shipState()).warpHeld).toBe(false);
+
+    // Ship picker and the three views.
+    await page.getByRole('button', { name: /Vesper/ }).click();
+    await expect.poll(async () => (await shipState()).shipId).toBe('vesper');
+    await page.getByRole('button', { name: 'Left porthole view', exact: true }).click();
+    await expect(page.locator('#starship-stage')).toHaveAttribute('data-view', 'left');
+    await page.getByRole('button', { name: 'Right porthole view', exact: true }).click();
+    await expect(page.locator('#starship-stage')).toHaveAttribute('data-view', 'right');
+    await page.getByRole('button', { name: 'Cockpit view', exact: true }).click();
+    await expect(page.locator('#starship-stage')).toHaveAttribute('data-view', 'cockpit');
+
+    // Comfort mode keeps the cockpit still and is remembered.
+    await page.locator('.starship-comfort input').check();
+    await expect.poll(async () => (await shipState()).comfort).toBe(true);
+
+    // Overdrive: burns the remaining charge and arrives at the Moon.
+    await page.getByRole('button', { name: 'Overdrive', exact: true }).click();
+    await expect.poll(async () => (await shipState()).mode).toBe('overdrive');
+    await warp.scrollIntoViewIfNeeded();
+    box = await warp.boundingBox();
+    if (!box) throw new Error('Warp plaque has no layout box');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await expect
+      .poll(async () => {
+        const state = await shipState();
+        return state.arrived && state.currentLocation === 'moon';
+      }, { timeout: 40_000 })
+      .toBe(true);
+    await page.mouse.up();
+    await expect(page.locator('.starship-status')).toHaveText('At Moon');
+    await expect(page.locator('.starship-mission-title')).toHaveText('Red Frontier');
+    await expect(page.locator('.starship-mission-progress')).toHaveText('1 of 4 missions');
+    await expect(page.locator('.starship-log-list')).toContainText('Moon');
+    expect((await shipState()).completedMissions).toContain('first-flight');
+
+    // Set a new course and jump to the destination's Compendium entry.
+    await page.locator('#starship-destination').selectOption('mars');
+    await expect(page.locator('.starship-heading')).toHaveText('Mars');
+    await expect.poll(async () => (await shipState()).destinationId).toBe('mars');
+    await page.locator('.starship-compendium').click();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+      .toBe('compendium');
+    await expect(page.locator('.compendium-name')).toHaveText('Mars');
+    await page.locator('button[data-mode="starship"]').click();
+    await expect
+      .poll(() => page.evaluate(() => window.__astrolab?.getState().mode))
+      .toBe('starship');
 
     expect(errors).toEqual([]);
   });

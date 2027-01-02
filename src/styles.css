@@ -4712,3 +4712,722 @@ input:focus-visible {
     letter-spacing: 0;
   }
 }
+
+/* ---------- v0.16: Starflight ---------- */
+
+/* The seventh mode tab still has to fit a 320px screen. */
+@media (max-width: 360px) {
+  .mode-nav {
+    gap: 0;
+    padding: 2px 1px;
+  }
+
+  .mode-button {
+    min-width: 44px;
+    padding: 6px 3px;
+  }
+}
+
+.mode-button {
+  position: relative;
+}
+
+.mode-tooltip {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 12px);
+  right: -8px;
+  width: min(264px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border: 1px solid rgba(173, 199, 255, 0.32);
+  border-radius: 12px;
+  color: #dbe3f5;
+  background: rgba(6, 12, 28, 0.96);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.5);
+  font-size: 0.66rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0.18s ease;
+}
+
+.mode-button--starship:hover .mode-tooltip,
+.mode-button--starship:focus-visible .mode-tooltip,
+.mode-button--starship.is-visible .mode-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.starship-frame {
+  position: absolute;
+  z-index: 29;
+  top: 98px;
+  right: 0;
+  bottom: 20px;
+  left: 0;
+  width: min(1240px, calc(100vw - 40px));
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid rgba(173, 199, 255, 0.28);
+  border-radius: 28px;
+  background: #02040c;
+  box-shadow:
+    0 34px 100px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.025),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.starship-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  user-select: none;
+}
+
+.starship-canvas-host {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #02040c;
+}
+
+.starship-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.starship-frame-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.starship-frame-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 46%, rgba(2, 4, 10, 0.45) 100%),
+    linear-gradient(180deg, rgba(2, 4, 12, 0.35), transparent 18%);
+}
+
+.starship-window {
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(173, 199, 255, 0.16);
+  border-radius: 22px;
+  box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.55);
+  transition:
+    inset 0.35s ease,
+    border-radius 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.starship-strut {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 7%;
+  background: linear-gradient(
+    90deg,
+    rgba(2, 4, 10, 0.92),
+    rgba(22, 32, 58, 0.6) 45%,
+    rgba(2, 4, 10, 0.9)
+  );
+  border-inline: 1px solid rgba(160, 186, 255, 0.16);
+  transition: opacity 0.3s ease;
+}
+
+.starship-strut--left {
+  left: 0;
+  transform: skewX(-9deg) translateX(-18%);
+}
+
+.starship-strut--right {
+  right: 0;
+  transform: skewX(9deg) translateX(18%);
+}
+
+.starship-dashboard {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 13%;
+  border-top: 1px solid rgba(130, 168, 255, 0.22);
+  border-radius: 50% 50% 0 0 / 22% 22% 0 0;
+  background: linear-gradient(180deg, rgba(8, 14, 30, 0.15), rgba(3, 6, 14, 0.94) 38%);
+  box-shadow: inset 0 12px 34px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.3s ease;
+}
+
+.starship-stage[data-view='left'] .starship-window,
+.starship-stage[data-view='right'] .starship-window {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: min(58vh, 62vw);
+  aspect-ratio: 1;
+  border: 10px solid rgba(18, 28, 52, 0.92);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 9999px rgba(2, 4, 10, 0.78),
+    inset 0 0 60px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -50%);
+}
+
+.starship-stage[data-view='left'] .starship-dashboard,
+.starship-stage[data-view='right'] .starship-dashboard,
+.starship-stage[data-view='left'] .starship-strut,
+.starship-stage[data-view='right'] .starship-strut {
+  opacity: 0;
+}
+
+.starship-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-color: rgba(165, 190, 240, 0.28) transparent;
+  scrollbar-width: thin;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.starship-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.starship-header-text {
+  min-width: 0;
+  max-width: 62ch;
+}
+
+.starship-kicker {
+  margin: 0;
+  color: var(--amber);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.starship-heading {
+  margin: 2px 0 0;
+  font-size: clamp(1.35rem, 2.7vw, 2rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.starship-subtitle {
+  margin: 4px 0 0;
+  color: #c3cfe7;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.starship-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.starship-status {
+  margin: 0;
+  padding: 5px 10px;
+  border: 1px solid rgba(143, 227, 255, 0.28);
+  border-radius: 999px;
+  color: #bfeaff;
+  background: rgba(8, 20, 38, 0.6);
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.starship-compendium {
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid rgba(255, 204, 127, 0.34);
+  border-radius: 999px;
+  color: #fff2d8;
+  background: rgba(255, 197, 107, 0.13);
+  font-size: 0.66rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.starship-compendium:hover {
+  background: rgba(255, 197, 107, 0.24);
+}
+
+.starship-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 290px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.starship-controls,
+.starship-main {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid rgba(173, 199, 255, 0.16);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(13, 22, 46, 0.8), rgba(4, 8, 20, 0.82));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.starship-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.starship-label {
+  margin: 0;
+  padding: 0;
+  color: #8e9cba;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.starship-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid rgba(173, 199, 255, 0.22);
+  border-radius: 10px;
+  color: #e8eeff;
+  background: rgba(4, 8, 20, 0.78);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.starship-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.starship-fieldset legend {
+  margin-bottom: 4px;
+}
+
+.starship-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.starship-ship,
+.starship-view-button,
+.starship-mode-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid rgba(173, 199, 255, 0.18);
+  border-radius: 10px;
+  color: #c3cfe7;
+  background: rgba(7, 13, 30, 0.6);
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.starship-ship {
+  flex: 1 1 30%;
+}
+
+.starship-view-button,
+.starship-mode-button {
+  flex: 1 1 auto;
+}
+
+.starship-ship:hover,
+.starship-view-button:hover,
+.starship-mode-button:hover {
+  color: #fff;
+  background: rgba(144, 176, 255, 0.1);
+}
+
+.starship-ship[aria-pressed='true'],
+.starship-view-button[aria-pressed='true'],
+.starship-mode-button[aria-pressed='true'] {
+  border-color: rgba(255, 204, 127, 0.34);
+  color: #fff6e2;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 197, 107, 0.18),
+    rgba(255, 197, 107, 0.08)
+  );
+}
+
+.starship-ship-name {
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.starship-ship-class {
+  color: #93a2c0;
+  font-size: 0.55rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.starship-ship-tagline,
+.starship-mode-hint {
+  margin: 2px 0 0;
+  color: #93a2c0;
+  font-size: 0.63rem;
+  line-height: 1.45;
+}
+
+.starship-comfort {
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 4px 0;
+}
+
+.starship-note {
+  margin: 0;
+  color: #8f9dbb;
+  font-size: 0.63rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.starship-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+
+.starship-speed {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+}
+
+.starship-speed-label {
+  color: #8e9cba;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.starship-speed-value {
+  color: #fff6e2;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.starship-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  flex: 1 1 240px;
+  margin: 0;
+}
+
+.starship-fact {
+  min-width: 0;
+}
+
+.starship-fact dt {
+  color: #8e9cba;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.starship-fact dd {
+  margin: 2px 0 0;
+  color: #e1e9fb;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.starship-warp-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.starship-warp {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 204, 127, 0.4);
+  border-radius: 14px;
+  color: #fff4de;
+  background: linear-gradient(160deg, rgba(64, 43, 20, 0.85), rgba(22, 16, 10, 0.86));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 12px 30px rgba(0, 0, 0, 0.3);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  touch-action: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.starship-warp[data-mode='overdrive'] {
+  border-color: rgba(143, 227, 255, 0.5);
+  color: #e8fbff;
+  background: linear-gradient(160deg, rgba(18, 52, 76, 0.88), rgba(8, 16, 32, 0.9));
+}
+
+.starship-warp[aria-pressed='true'] {
+  border-color: rgba(255, 224, 164, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 30px rgba(255, 197, 107, 0.3);
+}
+
+.starship-warp:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+
+.starship-warp-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 197, 107, 0.22), rgba(143, 227, 255, 0.14));
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.starship-warp-label {
+  position: relative;
+  z-index: 1;
+}
+
+.starship-charge-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: #8e9cba;
+  font-size: 0.62rem;
+}
+
+.starship-charge-value {
+  color: #e8eeff;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.starship-charge-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.starship-charge-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7fe3ff, #ffc56b);
+  transition: width 0.12s linear;
+}
+
+.starship-mission {
+  padding-top: 10px;
+  border-top: 1px solid rgba(173, 199, 255, 0.12);
+}
+
+.starship-mission-title {
+  margin: 3px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.starship-mission-brief {
+  margin: 4px 0 0;
+  color: #c3cfe7;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.starship-mission-progress {
+  margin: 6px 0 0;
+  color: #8e9cba;
+  font-size: 0.6rem;
+  font-weight: 600;
+}
+
+.starship-log {
+  margin-top: 9px;
+}
+
+.starship-log-label {
+  display: block;
+  margin-bottom: 5px;
+  color: #8e9cba;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.starship-log-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.starship-log-item {
+  padding: 3px 8px;
+  border: 1px solid rgba(173, 199, 255, 0.18);
+  border-radius: 999px;
+  color: #c9d6f2;
+  background: rgba(7, 13, 30, 0.55);
+  font-size: 0.58rem;
+  line-height: 1.35;
+}
+
+.starship-log-empty {
+  color: #7f8cab;
+  font-size: 0.62rem;
+}
+
+@media (max-width: 1080px) {
+  .starship-frame {
+    top: 128px;
+    bottom: 8px;
+    width: calc(100vw - 24px);
+    border-radius: 24px;
+  }
+
+  .starship-hud {
+    padding: 14px 14px 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  .starship-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .starship-frame {
+    top: 128px;
+    bottom: 6px;
+    width: calc(100vw - 16px);
+    border-radius: 22px;
+  }
+
+  .starship-hud {
+    padding: 12px 12px 10px;
+    gap: 9px;
+  }
+
+  .starship-controls,
+  .starship-main {
+    padding: 11px 12px;
+    gap: 9px;
+  }
+
+  .starship-heading {
+    font-size: 1.4rem;
+  }
+
+  .starship-facts {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    flex-basis: 100%;
+  }
+
+  .starship-speed-value {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-height: 620px) {
+  .starship-frame {
+    top: 128px;
+    bottom: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starship-charge-fill,
+  .starship-window,
+  .starship-dashboard,
+  .starship-strut,
+  .mode-tooltip {
+    transition: none;
+  }
+}
